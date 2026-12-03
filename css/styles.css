@@ -10393,7 +10393,7 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 280px;
+  max-height: 360px;
   overflow-y: auto;
 }
 
@@ -10557,4 +10557,69 @@ textarea:focus-visible {
 .trk-row-del-btn:hover {
   background: #dc2626;
   color: #ffffff;
+}
+
+.trk-person-link {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: #0f172a;
+  font-family: inherit;
+  transition: color 0.15s ease;
+}
+
+.trk-person-link:hover {
+  color: #003da5;
+  text-decoration: underline;
+}
+
+.trk-quick-note-btn {
+  margin-top: 5px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.trk-quick-note-btn:hover {
+  border-color: #003da5;
+  color: #003da5;
+  background: #eff6ff;
+}
+
+.trk-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 0.35rem;
+}
+
+.trk-card-badge {
+  font-size: 0.68rem !important;
+  padding: 1px 6px !important;
+}
+
+.trk-note-index {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.trk-helper-hint {
+  font-size: 0.76rem;
+  color: #64748b;
+  margin-bottom: 8px;
+  line-height: 1.35;
 }

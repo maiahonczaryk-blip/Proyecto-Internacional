@@ -589,7 +589,7 @@
       'App.views.agentInmomas.showClientDetail',
       getRealtorName,
       'App.views.agentInmomas.handleClientDrop',
-      { users: allUsers, showUmbrellaSubBadge: true }
+      { users: allUsers, showUmbrellaSubBadge: true, showTrackingBadges: Boolean(currentUser && currentUser.role === 'agent_inmomas') }
     );
   }
 
@@ -701,6 +701,18 @@
         </div>
       `).join('');
 
+      const embeddedTrackingHtml = (currentUser && currentUser.role !== 'colaborador' && App.views.tracking && typeof App.views.tracking.renderEmbeddedTrackingPanel === 'function')
+        ? App.views.tracking.renderEmbeddedTrackingPanel(client, {
+            onUpdated: (patch) => {
+              Object.assign(client, patch);
+              const local = agentClients.find(cl => cl.id === clientId);
+              if (local) Object.assign(local, patch);
+              filterClients();
+              showClientDetail(clientId);
+            }
+          })
+        : '';
+
       App.utils.showModal({
         title: 'Client Details (Assigned to you)',
         body: `
@@ -713,6 +725,8 @@
               ${(App.utils && App.utils.renderClientOriginTagBadge) ? App.utils.renderClientOriginTagBadge(client, allUsers, { showUmbrellaSubBadge: true }) : ''}
             </div>
           </div>
+
+          ${embeddedTrackingHtml}
 
           ${currentUser && currentUser.role === 'colaborador' ? `
           <div style="background: rgba(91, 33, 182, 0.05); border: 1px solid rgba(91, 33, 182, 0.15); padding: 14px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 0.85rem; color: #4c1d95;">

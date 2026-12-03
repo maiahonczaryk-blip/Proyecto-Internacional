@@ -17,6 +17,7 @@ App.views.tracking = (function() {
   // Filtered/computed caches for modals & Excel export
   let cachedB2BRows = [];
   let cachedClientRows = [];
+  let embeddedOnUpdated = null;
 
   const B2B_ROLES = ['embajador', 'broker', 'realtor', 'colaborador'];
 
@@ -49,20 +50,51 @@ App.views.tracking = (function() {
     return list.map(v => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${v ? esc(v) : '— Seleccionar —'}</option>`).join('');
   }
 
+  function renderCumulativeNotesList(updates, { emptyText, onDeleteFn, entityId, editable }) {
+    if (!Array.isArray(updates) || updates.length === 0) {
+      return `<div class="trk-empty-log">${esc(emptyText)}</div>`;
+    }
+    const total = updates.length;
+    return updates.map((up, idx) => {
+      const ch = CHANNEL_META[up.channel] || CHANNEL_META.otro;
+      const noteNum = total - idx;
+      return `
+        <div class="trk-log-item">
+          <div class="trk-log-item__header">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="trk-note-index">#${noteNum}</span>
+              <span class="trk-date-chip">📅 ${formatShortDate(up.date)}</span>
+              <span class="trk-channel-chip">${ch.icon} ${ch.es}</span>
+              <span style="font-size:0.76rem;color:#64748b;">por <strong>${esc(up.authorName || 'Equipo')}</strong></span>
+            </div>
+            ${editable ? `<button type="button" class="trk-del-btn" onclick="${onDeleteFn}('${esc(entityId)}', '${esc(up.id)}')" title="Eliminar nota">🗑️</button>` : ''}
+          </div>
+          <div class="trk-log-item__body">${esc(up.note).replace(/\n/g, '<br>')}</div>
+        </div>`;
+    }).join('');
+  }
+
   function esc(v) {
     return App.utils && App.utils.escapeHtml ? App.utils.escapeHtml(String(v ?? '')) : String(v ?? '');
   }
 
+  function getActiveUser() {
+    return (App.auth && App.auth.getCurrentUser ? App.auth.getCurrentUser() : null) || currentUser;
+  }
+
   function canEditB2B() {
-    return Boolean(currentUser && currentUser.role === 'agent_inmomas');
+    const u = getActiveUser();
+    return Boolean(u && (u.role === 'agent_inmomas' || u.role === 'admin'));
   }
 
   function canEditClients() {
-    return Boolean(currentUser && (currentUser.role === 'agent_inmomas' || currentUser.role === 'admin'));
+    const u = getActiveUser();
+    return Boolean(u && (u.role === 'agent_inmomas' || u.role === 'admin'));
   }
 
   function canDeleteClients() {
-    return Boolean(currentUser && currentUser.role === 'admin');
+    const u = getActiveUser();
+    return Boolean(u && u.role === 'admin');
   }
 
   function normalizePipelinePhase(status) {
@@ -349,10 +381,13 @@ App.views.tracking = (function() {
     const subtitleEl = document.getElementById('trk-b2b-subtitle');
     if (subtitleEl) {
       subtitleEl.innerHTML = currentUser.role === 'admin'
-        ? `<span class="lang-en">Global B2B supervision (read-only) — updates are managed exclusively by each Inmomás Agent.</span>
-           <span class="lang-es">Supervisión global B2B (solo lectura) — visualizas todos los Embajadores, Brokers, Agentes y Colaboradores; las actualizaciones las gestiona cada Agente Inmomás.</span>`
-        : `<span class="lang-en">Track conversations with your linked Ambassadors, Brokers, Realtors & Collaborators, newsletter status and registered network.</span>
+        ? `<span class="lang-en">Global B2B follow-up — manage newsletter status, view registered networks and log dated follow-up notes across all Ambassadors, Brokers, Realtors &amp; Collaborators.</span>
+           <span class="lang-es">Seguimiento global B2B — gestiona el estado de newsletter, visualiza redes registradas y registra notas acumulativas con fecha de todos los Embajadores, Brokers, Agentes y Colaboradores.</span>`
+        : `<span class="lang-en">Track conversations with your linked Ambassadors, Brokers, Realtors &amp; Collaborators, newsletter status and registered network.</span>
            <span class="lang-es">Registra conversaciones con fecha de tus Embajadores, Brokers, Agentes y Colaboradores, estado de newsletter y cartera registrada a su nombre.</span>`;
+      if (window.App && typeof window.App.updateLangDisplay === 'function') {
+        window.App.updateLangDisplay();
+      }
     }
 
     const regSel = document.getElementById('trk-b2b-filter-region');
@@ -483,7 +518,7 @@ App.views.tracking = (function() {
             ? `<span class="trk-news-btn trk-news-btn--yes trk-news-btn--readonly" title="Solo los Agentes Inmomás pueden modificar este estado">✅ Suscripto</span>`
             : `<span class="trk-news-btn trk-news-btn--no trk-news-btn--readonly" title="Solo los Agentes Inmomás pueden modificar este estado">⛔ No suscripto</span>`);
 
-      let lastUpdateHtml = `<span style="color:#94a3b8;font-size:0.8rem;font-style:italic;">Sin seguimiento aún</span>`;
+      let lastUpdateHtml = `<span style="color:#94a3b8;font-size:0.8rem;font-style:italic;">Sin notas aún</span>`;
       if (r.latestUpdate) {
         const ch = CHANNEL_META[r.latestUpdate.channel] || CHANNEL_META.otro;
         const snippet = r.latestUpdate.note.length > 80
@@ -499,11 +534,19 @@ App.views.tracking = (function() {
             <div class="trk-last-update__note">${esc(snippet)}</div>
           </div>`;
       }
+      if (editable) {
+        lastUpdateHtml += `
+          <div>
+            <button type="button" class="trk-quick-note-btn" onclick="App.views.tracking.openB2BModal('${esc(u.id)}', { focusNote: true })" title="Agregar nota de seguimiento por fecha">
+              💬 + Nota
+            </button>
+          </div>`;
+      }
 
       return `
         <tr>
           <td>
-            <div class="trk-person-name">${esc(fullName)}</div>
+            <button type="button" class="trk-person-name trk-person-link" onclick="App.views.tracking.openB2BModal('${esc(u.id)}')" title="Clic para ver historial y registrar seguimiento">${esc(fullName)}</button>
             <div style="margin-top:4px; display:flex; flex-wrap:wrap; gap:4px; align-items:center;">
               ${renderRoleBadge(u.role)}
               ${regBadge}
@@ -531,7 +574,7 @@ App.views.tracking = (function() {
 
   async function toggleNewsletter(userId, nextSubscribed) {
     if (!canEditB2B()) {
-      App.utils.showToast('Solo los Agentes Inmomás pueden actualizar el seguimiento.', 'info');
+      App.utils.showToast('Solo los Agentes Inmomás o Administradores pueden actualizar el seguimiento.', 'info');
       return;
     }
     try {
@@ -557,7 +600,7 @@ App.views.tracking = (function() {
     }
   }
 
-  function openB2BModal(userId) {
+  function openB2BModal(userId, options = {}) {
     const user = allUsers.find(u => u.id === userId);
     if (!user) {
       App.utils.showToast('Contacto B2B no encontrado.', 'error');
@@ -570,23 +613,14 @@ App.views.tracking = (function() {
     const isSub = user.newsletterConsent === true;
 
     const editable = canEditB2B();
-    const historyHtml = updates.length === 0
-      ? `<div class="trk-empty-log">${editable ? 'Aún no hay conversaciones registradas con este contacto. Añade la primera actualización arriba.' : 'Aún no hay conversaciones registradas por el Agente Inmomás.'}</div>`
-      : updates.map(up => {
-          const ch = CHANNEL_META[up.channel] || CHANNEL_META.otro;
-          return `
-            <div class="trk-log-item">
-              <div class="trk-log-item__header">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span class="trk-date-chip">📅 ${formatShortDate(up.date)}</span>
-                  <span class="trk-channel-chip">${ch.icon} ${ch.es}</span>
-                  <span style="font-size:0.76rem;color:#64748b;">por <strong>${esc(up.authorName || 'Equipo')}</strong></span>
-                </div>
-                ${editable ? `<button type="button" class="trk-del-btn" onclick="App.views.tracking.deleteB2BUpdate('${esc(user.id)}', '${esc(up.id)}')" title="Eliminar registro">🗑️</button>` : ''}
-              </div>
-              <div class="trk-log-item__body">${esc(up.note).replace(/\n/g, '<br>')}</div>
-            </div>`;
-        }).join('');
+    const historyHtml = renderCumulativeNotesList(updates, {
+      emptyText: editable
+        ? 'Aún no hay notas registradas con este contacto. Añade la primera arriba.'
+        : 'Aún no hay conversaciones registradas.',
+      onDeleteFn: 'App.views.tracking.deleteB2BUpdate',
+      entityId: user.id,
+      editable
+    });
 
     const channelOptions = Object.entries(CHANNEL_META)
       .map(([k, v]) => `<option value="${k}">${v.icon} ${v.es}</option>`)
@@ -602,8 +636,9 @@ App.views.tracking = (function() {
          </span>`;
 
     const b2bFormSectionHtml = editable
-      ? `<div class="trk-form-box">
-          <h4 class="trk-section-title">➕ Registrar Actualización de Conversación</h4>
+      ? `<div id="trk-b2b-updates-box" class="trk-form-box">
+          <h4 class="trk-section-title">➕ Añadir Nota de Seguimiento por Fecha</h4>
+          <div class="trk-helper-hint">Cada registro se acumula con su fecha en el historial sin sobrescribir los anteriores.</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
             <div>
               <label class="trk-label">Fecha de la conversación</label>
@@ -620,12 +655,12 @@ App.views.tracking = (function() {
             <label class="trk-label">Resumen / Próximos pasos</label>
             <textarea id="trk-b2b-update-note" class="form-input" rows="3" style="margin-bottom:0;" placeholder="Ej. Llamada de seguimiento, interesado en traer 2 compradores en Q2, enviado material de Marketing Lab..."></textarea>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="App.views.tracking.submitB2BUpdate('${esc(user.id)}')">
-            💾 Guardar Actualización
+          <button type="button" id="trk-b2b-note-save-btn" class="btn btn-primary btn-sm" style="width:100%;" onclick="App.views.tracking.submitB2BUpdate('${esc(user.id)}')">
+            💾 Guardar Nota en Historial
           </button>
         </div>`
       : `<div class="trk-readonly-banner">
-          👁️ <strong>Vista de supervisión (Solo lectura):</strong> Solo los Agentes Inmomás pueden registrar o modificar actualizaciones de seguimiento y estado de newsletter.
+          👁️ <strong>Vista de supervisión (Solo lectura):</strong> Solo los Agentes Inmomás o Administradores pueden registrar o modificar actualizaciones de seguimiento.
         </div>`;
 
     App.utils.showModal({
@@ -659,12 +694,23 @@ App.views.tracking = (function() {
         ${b2bFormSectionHtml}
 
         <div style="margin-top:16px;">
-          <h4 class="trk-section-title">📜 Historial de Conversaciones (${updates.length})</h4>
+          <h4 class="trk-section-title">📜 Historial Acumulativo de Seguimiento (${updates.length})</h4>
           <div class="trk-log-list">${historyHtml}</div>
         </div>
       `,
       footer: `<button class="btn btn-outline btn-sm" onclick="App.utils.closeModal()">Cerrar</button>`
     });
+
+    if (options && options.focusNote) {
+      setTimeout(() => {
+        const box = document.getElementById('trk-b2b-updates-box');
+        const ta = document.getElementById('trk-b2b-update-note');
+        if (box && typeof box.scrollIntoView === 'function') {
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (ta) ta.focus();
+      }, 60);
+    }
   }
 
   async function submitB2BUpdate(userId) {
@@ -678,6 +724,9 @@ App.views.tracking = (function() {
       return;
     }
 
+    const saveBtn = document.getElementById('trk-b2b-note-save-btn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; }
+
     try {
       const res = await App.auth.addB2BTrackingUpdate(userId, {
         date: dateVal,
@@ -689,12 +738,13 @@ App.views.tracking = (function() {
         localU.b2bUpdates = res.b2bUpdates;
         localU.b2bLastContactAt = res.b2bUpdates[0]?.date || null;
       }
-      App.utils.showToast('✅ Actualización B2B guardada.', 'success');
+      App.utils.showToast('✅ Nota B2B acumulada en el historial.', 'success');
       renderB2BTable();
       openB2BModal(userId);
     } catch (err) {
       console.error('[Tracking] submitB2BUpdate error:', err);
       App.utils.showToast('Error guardando la actualización.', 'error');
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.style.opacity = ''; }
     }
   }
 
@@ -975,7 +1025,7 @@ App.views.tracking = (function() {
       // Latest tracking update
       const updates = Array.isArray(c.trackingUpdates) ? c.trackingUpdates : [];
       const latest = updates[0] || null;
-      let lastUpdateHtml = `<span style="color:#94a3b8;font-size:0.8rem;font-style:italic;">Sin updates aún</span>`;
+      let lastUpdateHtml = `<span style="color:#94a3b8;font-size:0.8rem;font-style:italic;">Sin notas aún</span>`;
       if (latest) {
         const ch = CHANNEL_META[latest.channel] || CHANNEL_META.otro;
         const snippet = latest.note.length > 75 ? latest.note.slice(0, 75) + '…' : latest.note;
@@ -989,11 +1039,19 @@ App.views.tracking = (function() {
             <div class="trk-last-update__note">${esc(snippet)}</div>
           </div>`;
       }
+      if (editable) {
+        lastUpdateHtml += `
+          <div>
+            <button type="button" class="trk-quick-note-btn" onclick="App.views.tracking.openClientModal('${esc(c.id)}', { focusNote: true })" title="Agregar nota de seguimiento por fecha">
+              💬 + Nota
+            </button>
+          </div>`;
+      }
 
       return `
         <tr>
           <td>
-            <div class="trk-person-name">${esc(fullName)}</div>
+            <button type="button" class="trk-person-name trk-person-link" onclick="App.views.tracking.openClientModal('${esc(c.id)}')" title="Clic para ver/editar Tipo, Temperatura y notas de seguimiento">${esc(fullName)}</button>
             <div class="trk-submeta">${esc(c.email || '—')}${c.phone ? ` · ${esc(c.phone)}` : ''}</div>
             ${agentLine}
           </td>
@@ -1016,7 +1074,7 @@ App.views.tracking = (function() {
     }).join('');
   }
 
-  function openClientModal(clientId) {
+  function openClientModal(clientId, options = {}) {
     const c = allClients.find(cl => cl.id === clientId);
     if (!c) {
       App.utils.showToast('Cliente no encontrado.', 'error');
@@ -1047,23 +1105,22 @@ App.views.tracking = (function() {
 
     const editable = canEditClients();
     const deletable = canDeleteClients();
-    const updatesHtml = updates.length === 0
-      ? `<div class="trk-empty-log">${editable ? 'Aún no hay updates registrados para este cliente.' : 'Aún no hay updates registrados por el Agente Inmomás.'}</div>`
-      : updates.map(up => {
-          const ch = CHANNEL_META[up.channel] || CHANNEL_META.otro;
-          return `
-            <div class="trk-log-item">
-              <div class="trk-log-item__header">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <span class="trk-date-chip">📅 ${formatShortDate(up.date)}</span>
-                  <span class="trk-channel-chip">${ch.icon} ${ch.es}</span>
-                  <span style="font-size:0.76rem;color:#64748b;">por <strong>${esc(up.authorName || 'Equipo')}</strong></span>
-                </div>
-                ${editable ? `<button type="button" class="trk-del-btn" onclick="App.views.tracking.deleteClientUpdate('${esc(c.id)}', '${esc(up.id)}')" title="Eliminar update">🗑️</button>` : ''}
-              </div>
-              <div class="trk-log-item__body">${esc(up.note).replace(/\n/g, '<br>')}</div>
-            </div>`;
-        }).join('');
+    const updatesHtml = renderCumulativeNotesList(updates, {
+      emptyText: editable
+        ? 'Aún no hay notas de seguimiento registradas para este cliente. Añade la primera arriba.'
+        : 'Aún no hay notas de seguimiento registradas.',
+      onDeleteFn: 'App.views.tracking.deleteClientUpdate',
+      entityId: c.id,
+      editable
+    });
+    const initialNoteHtml = c.notes && String(c.notes).trim()
+      ? `<div class="trk-log-item" style="border-left-color:#94a3b8;background:#f1f5f9;margin-top:8px;">
+           <div class="trk-log-item__header">
+             <span class="trk-date-chip">📌 Nota inicial de registro (${formatShortDate(c.createdAt)})</span>
+           </div>
+           <div class="trk-log-item__body">${esc(c.notes).replace(/\n/g, '<br>')}</div>
+         </div>`
+      : '';
 
     const tm = currentTemp && TEMP_META[currentTemp] ? TEMP_META[currentTemp] : null;
     const typeReadOnlyHtml = c.clientType === 'A'
@@ -1170,9 +1227,10 @@ App.views.tracking = (function() {
           </button>
         </div>
 
-        <!-- 3. Actualizaciones / Updates con Fecha -->
-        <div class="trk-form-box" style="margin-top:12px;">
-          <h4 class="trk-section-title">💬 Añadir Update de Seguimiento</h4>
+        <!-- 3. Notas de Seguimiento por Fecha -->
+        <div id="trk-cli-updates-box" class="trk-form-box" style="margin-top:12px;">
+          <h4 class="trk-section-title">💬 Añadir Nota de Seguimiento por Fecha</h4>
+          <div class="trk-helper-hint">Cada nota se acumula por fecha sin sobrescribir las anteriores.</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
             <div>
               <label class="trk-label">Fecha</label>
@@ -1186,11 +1244,11 @@ App.views.tracking = (function() {
             </div>
           </div>
           <div style="margin-bottom:10px;">
-            <label class="trk-label">Actualización / Próximo paso</label>
+            <label class="trk-label">Nota / Próximo paso</label>
             <textarea id="trk-cli-update-note" class="form-input" rows="2" style="margin-bottom:0;" placeholder="Ej. Enviadas 3 propiedades en Playa San Juan, confirma viaje a España en abril..."></textarea>
           </div>
-          <button type="button" class="btn btn-primary btn-sm" style="width:100%;" onclick="App.views.tracking.submitClientUpdate('${esc(c.id)}')">
-            ➕ Guardar Update
+          <button type="button" id="trk-cli-note-save-btn" class="btn btn-primary btn-sm" style="width:100%;" onclick="App.views.tracking.submitClientUpdate('${esc(c.id)}')">
+            ➕ Guardar Nota de Seguimiento
           </button>
         </div>`
       : `
@@ -1240,8 +1298,9 @@ App.views.tracking = (function() {
         ${clientBodyMainHtml}
 
         <div style="margin-top:14px;">
-          <h4 class="trk-section-title">📜 Historial de Updates (${updates.length})</h4>
+          <h4 class="trk-section-title">📜 Historial Acumulativo de Notas (${updates.length})</h4>
           <div class="trk-log-list">${updatesHtml}</div>
+          ${initialNoteHtml}
         </div>
       `,
       footer: `
@@ -1249,6 +1308,17 @@ App.views.tracking = (function() {
         <button class="btn btn-outline btn-sm" onclick="App.utils.closeModal()">Cerrar</button>
       `
     });
+
+    if (options && options.focusNote) {
+      setTimeout(() => {
+        const box = document.getElementById('trk-cli-updates-box');
+        const ta = document.getElementById('trk-cli-update-note');
+        if (box && typeof box.scrollIntoView === 'function') {
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        if (ta) ta.focus();
+      }, 60);
+    }
   }
 
   function previewTempDeadline(tempSelectId, dateInputId, previewId) {
@@ -1642,6 +1712,9 @@ App.views.tracking = (function() {
       return;
     }
 
+    const saveBtn = document.getElementById('trk-cli-note-save-btn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; }
+
     try {
       const res = await App.auth.addClientTrackingUpdate(clientId, {
         date: dateVal,
@@ -1653,12 +1726,13 @@ App.views.tracking = (function() {
         localC.trackingUpdates = res.trackingUpdates;
         localC.lastTrackingAt = res.trackingUpdates[0]?.date || null;
       }
-      App.utils.showToast('✅ Update guardado en el historial del cliente.', 'success');
+      App.utils.showToast('✅ Nota acumulada en el historial del cliente.', 'success');
       renderClientsTable();
       openClientModal(clientId);
     } catch (err) {
       console.error('[Tracking] submitClientUpdate error:', err);
       App.utils.showToast('Error guardando el update.', 'error');
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.style.opacity = ''; }
     }
   }
 
@@ -1742,6 +1816,194 @@ App.views.tracking = (function() {
     App.utils.showToast(`✅ Exportados ${rows.length} registros a CSV.`, 'success');
   }
 
+  function renderEmbeddedTrackingPanel(client, options = {}) {
+    if (!client || !canEditClients()) return '';
+    embeddedOnUpdated = typeof options.onUpdated === 'function' ? options.onUpdated : null;
+
+    const updates = Array.isArray(client.trackingUpdates) ? client.trackingUpdates : [];
+    const tempHistory = Array.isArray(client.temperatureHistory) ? client.temperatureHistory : [];
+    const currentTemp = client.temperature || '';
+    const currentSetAt = client.temperatureSetAt || (currentTemp ? todayIso() : '');
+    const dl = computeTemperatureDeadline(currentTemp, currentSetAt);
+
+    const channelOptions = Object.entries(CHANNEL_META)
+      .map(([k, v]) => `<option value="${k}">${v.icon} ${v.es}</option>`)
+      .join('');
+
+    const tempHistoryHtml = tempHistory.length > 0
+      ? `<div class="trk-temp-history">
+           <div style="font-size:0.75rem;font-weight:700;color:#475569;margin-bottom:4px;">📈 Historial de cambios de temperatura:</div>
+           ${tempHistory.slice(0, 4).map(h => {
+             const m = TEMP_META[h.temperature] || { icon: '•', es: h.temperature };
+             return `<div style="font-size:0.76rem;color:#64748b;">${m.icon} <strong>${m.es}</strong> · Seteado: ${formatShortDate(h.setAt)} <span style="opacity:0.8;">(${esc(h.changedBy || '')})</span></div>`;
+           }).join('')}
+         </div>`
+      : '';
+
+    const updatesHtml = renderCumulativeNotesList(updates, {
+      emptyText: 'Aún no hay notas de seguimiento registradas para este cliente.',
+      onDeleteFn: 'App.views.tracking.deleteEmbeddedTrackingNote',
+      entityId: client.id,
+      editable: true
+    });
+    const initialNoteHtml = client.notes && String(client.notes).trim()
+      ? `<div class="trk-log-item" style="border-left-color:#94a3b8;background:#f1f5f9;margin-top:8px;">
+           <div class="trk-log-item__header">
+             <span class="trk-date-chip">📌 Nota inicial de registro (${formatShortDate(client.createdAt)})</span>
+           </div>
+           <div class="trk-log-item__body">${esc(client.notes).replace(/\n/g, '<br>')}</div>
+         </div>`
+      : '';
+
+    return `
+      <div class="trk-form-box" style="margin-bottom:14px;">
+        <h4 class="trk-section-title">🌡️ Tipo (A/B) y Temperatura (Seguimiento)</h4>
+        <div style="display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-bottom:10px;" class="trk-grid-3">
+          <div>
+            <label class="trk-label">Tipo de Cliente</label>
+            <select id="trk-emb-type" class="form-input" style="margin-bottom:0;">
+              <option value="" ${!client.clientType ? 'selected' : ''}>— Sin definir —</option>
+              <option value="A" ${client.clientType === 'A' ? 'selected' : ''}>⭐ Tipo A</option>
+              <option value="B" ${client.clientType === 'B' ? 'selected' : ''}>🔹 Tipo B</option>
+            </select>
+          </div>
+          <div>
+            <label class="trk-label">Temperatura (Plazo de mudanza)</label>
+            <select id="trk-emb-temp" class="form-input" style="margin-bottom:0;" onchange="App.views.tracking.onEmbeddedTempChange()">
+              <option value="" ${!currentTemp ? 'selected' : ''}>— Sin definir —</option>
+              <option value="hot" ${currentTemp === 'hot' ? 'selected' : ''}>🔥 Caliente (0 a 6 meses)</option>
+              <option value="warm" ${currentTemp === 'warm' ? 'selected' : ''}>🌤️ Templado (6 a 12 meses)</option>
+              <option value="cold" ${currentTemp === 'cold' ? 'selected' : ''}>❄️ Frío (+ de 12 meses)</option>
+            </select>
+          </div>
+          <div>
+            <label class="trk-label">Fecha de seteo</label>
+            <input type="date" id="trk-emb-temp-date" class="form-input" style="margin-bottom:0;" value="${esc(currentSetAt)}" onchange="App.views.tracking.onEmbeddedTempChange()">
+          </div>
+        </div>
+        <div id="trk-emb-deadline-preview" class="trk-deadline-preview ${dl.hasData ? dl.statusCls : ''}" style="${dl.hasData ? '' : 'display:none;'}">
+          ${dl.hasData ? `<strong>Plazo / Expectativa:</strong> ${esc(dl.elapsedLabel)} · ${esc(dl.deadlineLabel)}` : ''}
+        </div>
+        ${tempHistoryHtml}
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-top:8px;background:#0f766e;border-color:#0f766e;" onclick="App.views.tracking.saveEmbeddedTrackingProfile('${esc(client.id)}')">
+          💾 Guardar Tipo y Temperatura
+        </button>
+      </div>
+
+      <div class="trk-form-box" style="margin-bottom:20px;">
+        <h4 class="trk-section-title">💬 Notas de Seguimiento por Fecha (${updates.length})</h4>
+        <div class="trk-helper-hint">Cada nota se acumula por fecha en el historial del cliente sin sobrescribir las anteriores.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
+            <label class="trk-label">Fecha</label>
+            <input type="date" id="trk-emb-note-date" class="form-input" style="margin-bottom:0;" value="${todayIso()}">
+          </div>
+          <div>
+            <label class="trk-label">Canal</label>
+            <select id="trk-emb-note-channel" class="form-input" style="margin-bottom:0;">
+              ${channelOptions}
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="trk-label">Nota / Próximo paso</label>
+          <textarea id="trk-emb-note-text" class="form-input" rows="2" style="margin-bottom:0;" placeholder="Ej. Llamada realizada, interesado en visitar Costa Blanca..."></textarea>
+        </div>
+        <button type="button" id="trk-emb-note-save-btn" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px;" onclick="App.views.tracking.submitEmbeddedTrackingNote('${esc(client.id)}')">
+          ➕ Guardar Nota de Seguimiento
+        </button>
+        <div style="font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:6px;">📜 Historial acumulativo (${updates.length})</div>
+        <div class="trk-log-list">${updatesHtml}</div>
+        ${initialNoteHtml}
+      </div>
+    `;
+  }
+
+  function onEmbeddedTempChange() {
+    previewTempDeadline('trk-emb-temp', 'trk-emb-temp-date', 'trk-emb-deadline-preview');
+  }
+
+  async function saveEmbeddedTrackingProfile(clientId) {
+    if (!canEditClients()) return;
+    const clientType = document.getElementById('trk-emb-type')?.value || '';
+    const temperature = document.getElementById('trk-emb-temp')?.value || '';
+    let temperatureSetAt = document.getElementById('trk-emb-temp-date')?.value || '';
+    if (temperature && !temperatureSetAt) {
+      temperatureSetAt = todayIso();
+    }
+
+    try {
+      const updated = await App.auth.updateClientTrackingProfile(clientId, {
+        clientType,
+        temperature,
+        temperatureSetAt
+      });
+      const idx = allClients.findIndex(c => c.id === clientId);
+      if (idx !== -1) {
+        allClients[idx] = { ...allClients[idx], ...updated };
+      }
+      App.utils.showToast('✅ Tipo y temperatura guardados.', 'success');
+      if (embeddedOnUpdated) embeddedOnUpdated(updated);
+    } catch (err) {
+      console.error('[Tracking] saveEmbeddedTrackingProfile error:', err);
+      App.utils.showToast('Error guardando Tipo y Temperatura.', 'error');
+    }
+  }
+
+  async function submitEmbeddedTrackingNote(clientId) {
+    if (!canEditClients()) return;
+    const dateVal = document.getElementById('trk-emb-note-date')?.value || todayIso();
+    const channelVal = document.getElementById('trk-emb-note-channel')?.value || 'llamada';
+    const noteVal = (document.getElementById('trk-emb-note-text')?.value || '').trim();
+
+    if (!noteVal) {
+      App.utils.showToast('Escribe una nota antes de guardar.', 'error');
+      return;
+    }
+
+    const saveBtn = document.getElementById('trk-emb-note-save-btn');
+    if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; }
+
+    try {
+      const res = await App.auth.addClientTrackingUpdate(clientId, {
+        date: dateVal,
+        channel: channelVal,
+        note: noteVal
+      });
+      const patch = {
+        trackingUpdates: res.trackingUpdates,
+        lastTrackingAt: res.trackingUpdates[0]?.date || null
+      };
+      const localC = allClients.find(c => c.id === clientId);
+      if (localC) Object.assign(localC, patch);
+      App.utils.showToast('✅ Nota de seguimiento acumulada.', 'success');
+      if (embeddedOnUpdated) embeddedOnUpdated(patch);
+    } catch (err) {
+      console.error('[Tracking] submitEmbeddedTrackingNote error:', err);
+      App.utils.showToast('Error guardando la nota de seguimiento.', 'error');
+      if (saveBtn) { saveBtn.disabled = false; saveBtn.style.opacity = ''; }
+    }
+  }
+
+  async function deleteEmbeddedTrackingNote(clientId, updateId) {
+    if (!canEditClients()) return;
+    if (!confirm('¿Eliminar esta nota de seguimiento?')) return;
+    try {
+      const res = await App.auth.deleteClientTrackingUpdate(clientId, updateId);
+      const patch = {
+        trackingUpdates: res.trackingUpdates,
+        lastTrackingAt: res.trackingUpdates[0]?.date || null
+      };
+      const localC = allClients.find(c => c.id === clientId);
+      if (localC) Object.assign(localC, patch);
+      App.utils.showToast('Nota eliminada.', 'info');
+      if (embeddedOnUpdated) embeddedOnUpdated(patch);
+    } catch (err) {
+      console.error('[Tracking] deleteEmbeddedTrackingNote error:', err);
+      App.utils.showToast('Error eliminando la nota.', 'error');
+    }
+  }
+
   return {
     initB2B,
     renderB2BTable,
@@ -1764,6 +2026,11 @@ App.views.tracking = (function() {
     saveClientProfile,
     submitClientUpdate,
     deleteClientUpdate,
-    exportClientsExcel
+    exportClientsExcel,
+    renderEmbeddedTrackingPanel,
+    onEmbeddedTempChange,
+    saveEmbeddedTrackingProfile,
+    submitEmbeddedTrackingNote,
+    deleteEmbeddedTrackingNote
   };
 })();
