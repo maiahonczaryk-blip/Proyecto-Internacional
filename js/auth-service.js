@@ -3204,35 +3204,90 @@ App.auth = (function() {
     const user = getCurrentUser();
     if (!user) throw new Error('Not authenticated.');
 
+    const nowIso = new Date().toISOString();
+    const authorName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email || 'Equipo Inmomás';
+    const initialStatus = String(clientData.status || 'contacted').trim() || 'contacted';
+
+    const cleanType = String(clientData.clientType || '').toUpperCase().trim();
+    const validType = (cleanType === 'A' || cleanType === 'B') ? cleanType : '';
+
+    const cleanTemp = String(clientData.temperature || '').toLowerCase().trim();
+    const validTemp = ['hot', 'warm', 'cold'].includes(cleanTemp) ? cleanTemp : '';
+    const tempSetAt = validTemp ? (String(clientData.temperatureSetAt || '').trim() || nowIso.slice(0, 10)) : null;
+    const tempHistory = validTemp ? [{
+      temperature: validTemp,
+      setAt: tempSetAt,
+      changedBy: authorName,
+      recordedAt: nowIso
+    }] : [];
+
+    let sanitizedSearchCriteria = null;
+    if (clientData.searchCriteria && typeof clientData.searchCriteria === 'object') {
+      sanitizedSearchCriteria = {
+        zones: String(clientData.searchCriteria.zones || '').trim(),
+        propertyType: String(clientData.searchCriteria.propertyType || '').trim(),
+        budget: String(clientData.searchCriteria.budget || '').trim(),
+        bedrooms: String(clientData.searchCriteria.bedrooms || '').trim(),
+        bathrooms: String(clientData.searchCriteria.bathrooms || '').trim(),
+        operationPurpose: String(clientData.searchCriteria.operationPurpose || '').trim(),
+        financing: String(clientData.searchCriteria.financing || '').trim(),
+        mustHaves: String(clientData.searchCriteria.mustHaves || '').trim()
+      };
+    }
+
+    const localAgentId = (user.role === 'agent_inmomas')
+      ? user.id
+      : (user.role === 'admin' ? (clientData.localAgentId || null) : null);
+    const localAgentName = (user.role === 'agent_inmomas')
+      ? (`${user.firstName || ''} ${user.lastName || ''}`.trim() || null)
+      : (user.role === 'admin' ? (clientData.localAgentName || null) : null);
+
+    const effectiveInterestArea = (clientData.interestArea && clientData.interestArea !== '—')
+      ? clientData.interestArea
+      : (sanitizedSearchCriteria && sanitizedSearchCriteria.zones) || '—';
+    const effectiveBudget = (clientData.budget && clientData.budget !== '—')
+      ? clientData.budget
+      : (sanitizedSearchCriteria && sanitizedSearchCriteria.budget) || '—';
+    const effectiveObjective = (clientData.objective && clientData.objective !== '—')
+      ? clientData.objective
+      : (sanitizedSearchCriteria && sanitizedSearchCriteria.operationPurpose) || '—';
+    const effectivePropType = clientData.propertyType || (sanitizedSearchCriteria && sanitizedSearchCriteria.propertyType) || '';
+
     const newClient = {
       id: 'client_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-      firstName: clientData.firstName,
-      lastName: clientData.lastName,
-      email: clientData.email,
+      firstName: (clientData.firstName || '').trim(),
+      lastName: (clientData.lastName || '').trim(),
+      email: (clientData.email || '').trim(),
       phone: clientData.phone || '—',
       country: clientData.country || '—',
       region: clientData.region || (App.utils && App.utils.resolveRegionFromCountry ? App.utils.resolveRegionFromCountry(clientData.country || '') : '') || '',
-      budget: clientData.budget || '—',
-      interestArea: clientData.interestArea || '—',
+      budget: effectiveBudget,
+      interestArea: effectiveInterestArea,
+      propertyType: effectivePropType,
       notes: clientData.notes || '',
       timeline: clientData.timeline || '—',
-      objective: clientData.objective || '—',
+      objective: effectiveObjective,
       needsUCI: clientData.needsUCI || false,
       needsFuster: clientData.needsFuster || false,
       needsHolidays: clientData.needsHolidays || false,
-      status: 'contacted',
+      status: initialStatus,
+      clientType: validType,
+      temperature: validTemp,
+      temperatureSetAt: tempSetAt,
+      temperatureHistory: tempHistory,
+      ...(sanitizedSearchCriteria ? { searchCriteria: sanitizedSearchCriteria } : {}),
       referredBy: (user.role === 'realtor' || user.role === 'colaborador' || user.role === 'embajador') ? user.id : null,
       brokerId: (user.role === 'broker') ? user.id : (user.brokerId || null),
       embajadorId: (user.role === 'embajador') ? user.id : (user.embajadorId || null),
-      localAgentId: (user.role === 'agent_inmomas') ? user.id : null,
-      localAgentName: (user.role === 'agent_inmomas') ? (user.firstName + ' ' + user.lastName) : null,
+      localAgentId,
+      localAgentName,
       addedManuallyBy: user.id,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: nowIso,
+      updatedAt: nowIso,
       statusHistory: [{
-        status: 'contacted',
-        date: new Date().toISOString(),
-        note: 'Added manually by ' + user.firstName + ' ' + user.lastName
+        status: initialStatus,
+        date: nowIso,
+        note: 'Added manually by ' + authorName
       }]
     };
 
@@ -3983,12 +4038,19 @@ App.auth = (function() {
 
   /* ============================================
      B2B & Client Tracking Persistence Methods
-     (Write access strictly restricted to agent_inmomas)
+     (B2B write access restricted to agent_inmomas;
+      Client tracking write access allowed for agent_inmomas & admin)
      ============================================ */
 
   function assertAgentInmomasTrackingWrite() {
     if (!currentUser || currentUser.role !== 'agent_inmomas') {
       throw new Error('Solo los Agentes Inmomás pueden actualizar el seguimiento.');
+    }
+  }
+
+  function assertClientTrackingWrite() {
+    if (!currentUser || (currentUser.role !== 'agent_inmomas' && currentUser.role !== 'admin')) {
+      throw new Error('Solo los Agentes Inmomás o Administradores pueden actualizar el seguimiento de clientes.');
     }
   }
 
@@ -4002,7 +4064,7 @@ App.auth = (function() {
       updatedAt: nowIso
     };
 
-    if (App.useMock) {
+    if (App.demoMode || App.useMock) {
       const idx = App.demoData.users.findIndex(u => u.id === userId);
       if (idx === -1) throw new Error('User not found.');
       App.demoData.users[idx] = { ...App.demoData.users[idx], ...patch };
@@ -4036,7 +4098,7 @@ App.auth = (function() {
       return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
     });
 
-    if (App.useMock) {
+    if (App.demoMode || App.useMock) {
       const idx = App.demoData.users.findIndex(u => u.id === userId);
       if (idx === -1) throw new Error('User not found.');
       const existing = Array.isArray(App.demoData.users[idx].b2bUpdates) ? App.demoData.users[idx].b2bUpdates : [];
@@ -4064,7 +4126,7 @@ App.auth = (function() {
   async function deleteB2BTrackingUpdate(userId, updateId) {
     assertAgentInmomasTrackingWrite();
     const nowIso = new Date().toISOString();
-    if (App.useMock) {
+    if (App.demoMode || App.useMock) {
       const idx = App.demoData.users.findIndex(u => u.id === userId);
       if (idx === -1) throw new Error('User not found.');
       const existing = Array.isArray(App.demoData.users[idx].b2bUpdates) ? App.demoData.users[idx].b2bUpdates : [];
@@ -4090,7 +4152,7 @@ App.auth = (function() {
   }
 
   async function updateClientTrackingProfile(clientId, profileData = {}) {
-    assertAgentInmomasTrackingWrite();
+    assertClientTrackingWrite();
     const author = currentUser || {};
     const authorName = `${author.firstName || ''} ${author.lastName || ''}`.trim() || author.email || 'Equipo Inmomás';
     const nowIso = new Date().toISOString();
@@ -4143,7 +4205,7 @@ App.auth = (function() {
       return patch;
     };
 
-    if (App.useMock) {
+    if (App.demoMode || App.useMock) {
       const idx = App.demoData.clients.findIndex(c => c.id === clientId);
       if (idx === -1) throw new Error('Client not found.');
       const patch = buildPatch(App.demoData.clients[idx]);
@@ -4161,7 +4223,7 @@ App.auth = (function() {
   }
 
   async function addClientTrackingUpdate(clientId, updateData = {}) {
-    assertAgentInmomasTrackingWrite();
+    assertClientTrackingWrite();
     const author = currentUser || {};
     const nowIso = new Date().toISOString();
     const dateVal = String(updateData.date || nowIso.slice(0, 10)).trim();
@@ -4182,7 +4244,7 @@ App.auth = (function() {
       return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
     });
 
-    if (App.useMock) {
+    if (App.demoMode || App.useMock) {
       const idx = App.demoData.clients.findIndex(c => c.id === clientId);
       if (idx === -1) throw new Error('Client not found.');
       const existing = Array.isArray(App.demoData.clients[idx].trackingUpdates) ? App.demoData.clients[idx].trackingUpdates : [];
@@ -4208,9 +4270,9 @@ App.auth = (function() {
   }
 
   async function deleteClientTrackingUpdate(clientId, updateId) {
-    assertAgentInmomasTrackingWrite();
+    assertClientTrackingWrite();
     const nowIso = new Date().toISOString();
-    if (App.useMock) {
+    if (App.demoMode || App.useMock) {
       const idx = App.demoData.clients.findIndex(c => c.id === clientId);
       if (idx === -1) throw new Error('Client not found.');
       const existing = Array.isArray(App.demoData.clients[idx].trackingUpdates) ? App.demoData.clients[idx].trackingUpdates : [];

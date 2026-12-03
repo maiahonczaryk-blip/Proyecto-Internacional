@@ -10515,3 +10515,46 @@ textarea:focus-visible {
   box-shadow: 0 0 0 2px rgba(0, 61, 165, 0.12);
   outline: none;
 }
+
+.trk-inline-select {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid #cbd5e1;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.trk-inline-select:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(0, 61, 165, 0.16);
+}
+
+.trk-inline-type {
+  min-width: 105px;
+  text-align: center;
+}
+
+.trk-inline-temp {
+  min-width: 158px;
+  max-width: 185px;
+}
+
+.trk-row-del-btn {
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  padding: 5px 9px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.trk-row-del-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+}
