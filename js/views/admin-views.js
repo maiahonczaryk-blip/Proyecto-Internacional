@@ -285,9 +285,9 @@
           pendingNotifs = (App.demoData.agreementNotifications || [])
             .filter(n => n.status === 'pending_admin');
         }
-        // Also include any user who has agreementStatus === 'data_submitted' or 'uploaded' not yet in pendingNotifs
+        // Also include any user who has agreementStatus === 'partner_signed', 'data_submitted', or 'uploaded' not yet in pendingNotifs
         allUsers.forEach(u => {
-          if ((u.agreementStatus === 'data_submitted' || u.agreementStatus === 'uploaded') && !pendingNotifs.some(n => n.userId === u.id)) {
+          if ((u.agreementStatus === 'partner_signed' || u.agreementStatus === 'data_submitted' || u.agreementStatus === 'uploaded') && !pendingNotifs.some(n => n.userId === u.id)) {
             pendingNotifs.push({
               id: 'user_notif_' + u.id,
               userId: u.id,
@@ -295,12 +295,20 @@
               userRole: u.role,
               agencyName: u.agencyName || (u.contractCompanyData && u.contractCompanyData.companyLegalName) || '—',
               email: u.email,
-              type: 'contract_data_submitted',
+              type: u.agreementStatus === 'partner_signed' ? 'partner_signed' : 'contract_data_submitted',
               contractCompanyData: u.contractCompanyData || null,
-              uploadedAt: u.contractDataSubmittedAt || u.agreementUploadedAt || u.createdAt,
+              agreementSignature: u.agreementSignature || null,
+              signedPdfUrl: u.agreementSignedPdfUrl || '',
+              uploadedAt: u.agreementPartnerSignedAt || u.contractDataSubmittedAt || u.agreementUploadedAt || u.createdAt,
               status: 'pending_admin'
             });
           }
+        });
+        pendingNotifs.sort((a, b) => {
+          const aSig = a.type === 'partner_signed' || Boolean(a.agreementSignature) ? 1 : 0;
+          const bSig = b.type === 'partner_signed' || Boolean(b.agreementSignature) ? 1 : 0;
+          if (aSig !== bSig) return bSig - aSig;
+          return new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0);
         });
         renderAgreementNotifications(pendingNotifs);
       } catch (notifErr) {
@@ -513,24 +521,36 @@
     }
 
     bannerEl.style.display = 'block';
+    const signedCount = notifications.filter(n => {
+      const uMatch = (allUsers || []).find(usr => usr.id === n.userId);
+      return n.type === 'partner_signed' || Boolean(n.agreementSignature) || (uMatch && uMatch.agreementStatus === 'partner_signed');
+    }).length;
     const itemsPreview = notifications.slice(0, 3).map(n => {
       const uMatch = (allUsers || []).find(usr => usr.id === n.userId);
       const effRole = (uMatch && uMatch.role) || n.userRole || 'realtor';
       const vMeta = (App.utils && App.utils.getAgreementVariantMeta) ? App.utils.getAgreementVariantMeta(effRole) : { icon: '📄', roleLabelEs: effRole, shortDocEs: 'Acuerdo' };
       const companyName = (n.contractCompanyData && n.contractCompanyData.companyLegalName) || n.agencyName || '—';
-      return `<li style="margin-bottom:4px;"><strong>${App.utils.escapeHtml(n.userName)}</strong> (${vMeta.icon} ${App.utils.escapeHtml(vMeta.roleLabelEs)} · <em>${App.utils.escapeHtml(vMeta.shortDocEs)}</em> — ${App.utils.escapeHtml(companyName)}) · <span style="color:#4b5563;">${App.utils.escapeHtml(n.email)}</span></li>`;
+      const isSignedReady = n.type === 'partner_signed' || Boolean(n.agreementSignature) || (uMatch && uMatch.agreementStatus === 'partner_signed');
+      const statusTag = isSignedReady
+        ? '<span style="background:#dcfce7; color:#166534; padding:1px 6px; border-radius:4px; font-weight:700; font-size:0.75rem;">✍️ Firmado · Validar 1 Clic</span>'
+        : '<span style="background:#dbeafe; color:#1e40af; padding:1px 6px; border-radius:4px; font-weight:600; font-size:0.75rem;">📋 Datos Fiscales</span>';
+      return `<li style="margin-bottom:4px;">${statusTag} <strong>${App.utils.escapeHtml(n.userName)}</strong> (${vMeta.icon} ${App.utils.escapeHtml(vMeta.roleLabelEs)} — ${App.utils.escapeHtml(companyName)}) · <span style="color:#4b5563;">${App.utils.escapeHtml(n.email)}</span></li>`;
     }).join('');
 
+    const titleText = signedCount > 0
+      ? `${notifications.length} ${notifications.length === 1 ? 'Acuerdo pendiente' : 'Acuerdos pendientes'} (${signedCount} firmado${signedCount === 1 ? '' : 's'} electrónicamente para validar en 1 clic)`
+      : `${notifications.length} ${notifications.length === 1 ? 'Colaborador ha enviado Datos Fiscales y Bancarios para Contrato' : 'Colaboradores han enviado Datos Fiscales y Bancarios para Contrato'}`;
+
     bannerEl.innerHTML = `
-      <div class="glass-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:1.25rem 1.5rem; background:linear-gradient(135deg, #eff6ff 0%, #fef3c7 100%); border:1.5px solid #93c5fd; border-left:5px solid #003f99; border-radius:12px;">
+      <div class="glass-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding:1.25rem 1.5rem; background:linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%); border:1.5px solid #93c5fd; border-left:5px solid #003f99; border-radius:12px;">
         <div style="display:flex; align-items:flex-start; gap:1rem; flex:1; min-width:260px;">
-          <span style="font-size:2rem; line-height:1;">🔔</span>
+          <span style="font-size:2rem; line-height:1;">${signedCount > 0 ? '✍️' : '🔔'}</span>
           <div>
             <div style="font-weight:800; color:#1e3a8a; font-size:1.02rem; margin-bottom:4px;">
-              ${notifications.length} ${notifications.length === 1 ? 'Colaborador ha enviado Datos Fiscales y Bancarios para Contrato' : 'Colaboradores han enviado Datos Fiscales y Bancarios para Contrato'}
+              ${titleText}
             </div>
             <p style="font-size:0.84rem; color:#374151; margin:0 0 8px;">
-              Se han registrado nuevos datos fiscales de empresa y cuenta bancaria. Revisa los datos para armar el Contrato de Colaboración Conjunta de forma externa y presentárselo al Broker/Agente:
+              Revisa las firmas electrónicas registradas y valida en 1 clic para activar el contrato oficial con Sello Corporativo y Certificado SHA-256:
             </p>
             <ul style="margin:0; padding-left:1.2rem; font-size:0.83rem; color:#1f2937;">
               ${itemsPreview}
@@ -539,7 +559,7 @@
         </div>
         <div>
           <a href="#admin/agreements" class="btn btn-primary" style="white-space:nowrap; font-weight:700; padding:0.65rem 1.25rem; border-radius:8px;">
-            📋 Ver Datos y Preparar Contrato &rarr;
+            ${signedCount > 0 ? '✅ Validar Acuerdos Firmados &rarr;' : '📋 Ver Datos y Acuerdos &rarr;'}
           </a>
         </div>
       </div>
@@ -2148,7 +2168,7 @@
             </div>
             <div>
               <div style="font-weight: 600; color: #374151; margin-bottom: 0.25rem;">Agreement</div>
-              <div style="color: #6b7280;">${(user.agreementSigned || user.agreementStatus === 'signed') ? '✅ Firmado / Signed' : (user.agreementStatus === 'data_submitted' || user.agreementStatus === 'uploaded') ? '📋 Datos Fiscales Recibidos' : '❌ Pendiente'}</div>
+              <div style="color: #6b7280;">${(user.agreementSigned || user.agreementStatus === 'signed') ? '✅ Firmado y Activo / Validated' : user.agreementStatus === 'partner_signed' ? '✍️ Firmado por Partner (Validar)' : (user.agreementStatus === 'data_submitted' || user.agreementStatus === 'uploaded') ? '📋 Datos Fiscales Recibidos' : '❌ Pendiente'}</div>
             </div>
           </div>
 
@@ -5052,7 +5072,9 @@
         const agencySuffix = (u.contractCompanyData && u.contractCompanyData.companyLegalName) || u.agencyName;
         const statusHint = u.agreementSigned || u.agreementStatus === 'signed'
           ? ' · ✅ Firmado'
-          : ((u.agreementStatus === 'data_submitted' || u.agreementStatus === 'uploaded') ? ' · 🔔 Datos recibidos' : '');
+          : u.agreementStatus === 'partner_signed'
+            ? ' · ✍️ Firmado (Validar)'
+            : ((u.agreementStatus === 'data_submitted' || u.agreementStatus === 'uploaded') ? ' · 🔔 Datos recibidos' : '');
         userGroupsHtml += `<option value="${App.utils.escapeHtml(u.id)}">${vMeta.icon} [${App.utils.escapeHtml(vMeta.roleLabelEs)}] ${App.utils.escapeHtml(uName)}${agencySuffix ? ' — ' + App.utils.escapeHtml(agencySuffix) : ''}${statusHint}</option>`;
       });
       userGroupsHtml += `</optgroup>`;
@@ -5159,19 +5181,21 @@
           .filter(n => n.status === 'pending_admin');
       }
 
-      // Enrich notifications with user's latest role & contractCompanyData & include any user with agreementStatus === 'data_submitted' / 'uploaded'
+      // Enrich notifications with user's latest role, contractCompanyData & electronic signature & include any pending user
       pendingNotifs = pendingNotifs.map(n => {
         const u = usersList.find(usr => usr.id === n.userId);
         return {
           ...n,
           userRole: (u && u.role) || n.userRole || 'realtor',
           userName: (u ? `${u.firstName || ''} ${u.lastName || ''}`.trim() : '') || n.userName || '—',
-          contractCompanyData: n.contractCompanyData || (u && u.contractCompanyData) || null
+          contractCompanyData: n.contractCompanyData || (u && u.contractCompanyData) || null,
+          agreementSignature: n.agreementSignature || (u && u.agreementSignature) || null,
+          signedPdfUrl: n.signedPdfUrl || (u && u.agreementSignedPdfUrl) || ''
         };
       });
 
       usersList.forEach(u => {
-        if ((u.agreementStatus === 'data_submitted' || u.agreementStatus === 'uploaded') && !pendingNotifs.some(n => n.userId === u.id)) {
+        if ((u.agreementStatus === 'partner_signed' || u.agreementStatus === 'data_submitted' || u.agreementStatus === 'uploaded') && !pendingNotifs.some(n => n.userId === u.id)) {
           pendingNotifs.push({
             id: 'user_notif_' + u.id,
             userId: u.id,
@@ -5179,12 +5203,22 @@
             userRole: u.role,
             agencyName: u.agencyName || (u.contractCompanyData && u.contractCompanyData.companyLegalName) || '—',
             email: u.email,
-            type: 'contract_data_submitted',
+            type: u.agreementStatus === 'partner_signed' ? 'partner_signed' : 'contract_data_submitted',
             contractCompanyData: u.contractCompanyData || null,
-            uploadedAt: u.contractDataSubmittedAt || u.agreementUploadedAt || u.createdAt,
+            agreementSignature: u.agreementSignature || null,
+            signedPdfUrl: u.agreementSignedPdfUrl || '',
+            uploadedAt: u.agreementPartnerSignedAt || u.contractDataSubmittedAt || u.agreementUploadedAt || u.createdAt,
             status: 'pending_admin'
           });
         }
+      });
+
+      // Sort partner_signed agreements first so 1-click validations are top priority
+      pendingNotifs.sort((a, b) => {
+        const aSig = a.type === 'partner_signed' || Boolean(a.agreementSignature) ? 1 : 0;
+        const bSig = b.type === 'partner_signed' || Boolean(b.agreementSignature) ? 1 : 0;
+        if (aSig !== bSig) return bSig - aSig;
+        return new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0);
       });
 
       // Populate top header user/role document selector so the right document variant appears automatically
@@ -5235,12 +5269,37 @@
       const effectiveRole = (matchedUser && matchedUser.role) || n.userRole || 'realtor';
       const vMeta = getAdminAgreementVariant(effectiveRole, matchedUser);
       const cd = n.contractCompanyData || {};
+      const sigRec = n.agreementSignature || (matchedUser && matchedUser.agreementSignature) || null;
+      const isPartnerSigned = (n.type === 'partner_signed') || (matchedUser && matchedUser.agreementStatus === 'partner_signed') || Boolean(sigRec);
       const hasFiscalData = Boolean(cd.companyLegalName || cd.taxId || cd.bankAccountNumber);
       const isVirtualNotif = String(n.id || '').startsWith('user_notif_');
       const realNotifId = isVirtualNotif ? '' : n.id;
 
+      const evidencePanelHtml = (isPartnerSigned && sigRec) ? `
+        <div style="background:#eef2ff; border:1.5px solid #818cf8; border-radius:10px; padding:1rem; margin-bottom:1rem; font-size:0.83rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
+            <div style="font-weight:800; color:#312e81;">🔐 Evidencia de Firma Electrónica del Partner (Lista para Validar en 1 Clic)</div>
+            <span style="font-size:0.75rem; background:#ffffff; color:#3730a3; border:1px solid #c7d2fe; padding:2px 8px; border-radius:6px; font-weight:700;">Ref: ${App.utils.escapeHtml(sigRec.docRefCode || '—')}</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; align-items:center;">
+            <div style="line-height:1.55;">
+              <div><strong>Firmante:</strong> ${App.utils.escapeHtml(sigRec.signerName || '—')} (${App.utils.escapeHtml(sigRec.signerTitle || '—')})</div>
+              <div><strong>Fecha UTC:</strong> ${App.utils.escapeHtml(sigRec.signedAtUtc || '—')}</div>
+              <div><strong>IP / Ubicación:</strong> <code>${App.utils.escapeHtml(sigRec.ip || '—')}</code>${(sigRec.geoCity || sigRec.geoCountry) ? ` (${App.utils.escapeHtml([sigRec.geoCity, sigRec.geoCountry].filter(Boolean).join(', '))})` : ''}</div>
+              <div><strong>SHA-256:</strong> <code title="${App.utils.escapeHtml(sigRec.sha256 || '')}">${App.utils.escapeHtml(String(sigRec.sha256 || '').slice(0, 16))}…</code></div>
+            </div>
+            ${sigRec.signatureDataUrl ? `
+              <div style="background:#ffffff; border:1px dashed #94a3b8; border-radius:8px; padding:8px; text-align:center;">
+                <img src="${sigRec.signatureDataUrl}" alt="Firma del Partner" style="max-height:62px; max-width:100%; object-fit:contain;" />
+                <div style="font-size:0.7rem; color:#4f46e5; margin-top:2px;">Firma capturada (${App.utils.escapeHtml(sigRec.signatureMode === 'typed' ? 'Escrita' : 'Manuscrita')})</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      ` : '';
+
       return `
-      <div class="pending-card glass-card" id="agreement-card-${n.id}" style="padding:1.35rem; margin-bottom:1rem; text-align:left; border-left:4px solid ${vMeta.accentBorder};">
+      <div class="pending-card glass-card" id="agreement-card-${n.id}" style="padding:1.35rem; margin-bottom:1rem; text-align:left; border-left:4px solid ${isPartnerSigned ? '#4f46e5' : vMeta.accentBorder};">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
           <div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -5253,13 +5312,21 @@
               ${vMeta.icon} <strong>${App.utils.escapeHtml(vMeta.roleLabelEs)}</strong> &nbsp;·&nbsp; <strong>${App.utils.escapeHtml(cd.companyLegalName || n.agencyName || '—')}</strong> &nbsp;·&nbsp; ${App.utils.escapeHtml(n.email)}
             </div>
             <div style="font-size:0.78rem; color:#6b7280; margin-top:4px;">
-              🕒 Enviado el: ${App.utils.formatDate(n.uploadedAt)}
+              🕒 ${isPartnerSigned ? 'Firmado el:' : 'Enviado el:'} ${App.utils.formatDate(n.uploadedAt)}
             </div>
           </div>
-          <span class="badge badge--pending" style="background:#dbeafe; color:#1e40af; font-weight:700; white-space:nowrap;">
-            🔔 Datos Recibidos — Preparar ${App.utils.escapeHtml(vMeta.shortDocEs)}
-          </span>
+          ${isPartnerSigned ? `
+            <span class="badge badge--pending" style="background:#eef2ff; color:#3730a3; border:1px solid #818cf8; font-weight:800; white-space:nowrap;">
+              ✍️ Firmado por Partner — Validar en 1 Clic
+            </span>
+          ` : `
+            <span class="badge badge--pending" style="background:#dbeafe; color:#1e40af; font-weight:700; white-space:nowrap;">
+              🔔 Datos Recibidos — Pendiente Firma del Partner
+            </span>
+          `}
         </div>
+
+        ${evidencePanelHtml}
 
         ${hasFiscalData ? `
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:1rem; margin-bottom:1rem; font-size:0.83rem;">
@@ -5286,6 +5353,18 @@
 
         <div style="display:flex; flex-direction:column; gap:0.75rem;">
           <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+            ${isPartnerSigned ? `
+              <button type="button" id="admin-validate-btn-${n.userId}" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a; font-weight:800; padding:0.55rem 1.1rem;" onclick="App.views.admin.validatePartnerAgreement('${realNotifId}', '${n.userId}')">
+                ✅ Validar y Activar Acuerdo (1 Clic)
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" style="border-color:#6366f1; color:#312e81; background:#eef2ff; font-weight:700;" onclick="App.views.admin.downloadPartnerAgreementPdf('${n.userId}')">
+                📄 Ver / Descargar PDF Firmado
+              </button>
+            ` : `
+              <button type="button" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a;" onclick="App.views.admin.markAgreementSigned('${realNotifId}', '${n.userId}')">
+                ✅ Marcar Contrato como Presentado y Firmado
+              </button>
+            `}
             <button type="button" class="btn btn-outline btn-sm" style="border-color:${vMeta.accentBorder}; color:${vMeta.accentColor}; background:${vMeta.accentBg}; font-weight:700;" onclick="App.views.admin.exportUserAgreementToWord('${n.userId}')">
               ${vMeta.icon} ${App.utils.escapeHtml(vMeta.exportBtnEs)}
             </button>
@@ -5299,9 +5378,6 @@
                 📥 Descargar Documento Subido
               </a>
             ` : ''}
-            <button type="button" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a;" onclick="App.views.admin.markAgreementSigned('${realNotifId}', '${n.userId}')">
-              ✅ Marcar Contrato como Presentado y Firmado
-            </button>
             <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('admin-file-input-${n.id}').click()">
               📎 Subir PDF Firmado (Opcional)
             </button>
@@ -5341,11 +5417,13 @@
         <td style="padding:12px 14px;border-bottom:1px solid var(--border-light);font-size:.82rem;">${bankSummary}</td>
         <td style="padding:12px 14px;border-bottom:1px solid var(--border-light);font-size:.82rem;">${App.utils.escapeHtml(u.email)}</td>
         <td style="padding:12px 14px;border-bottom:1px solid var(--border-light);font-size:.82rem;">
-          <span class="badge badge--approved">✅ Firmado</span>
+          <span class="badge badge--approved">✅ ${u.agreementSignature ? 'Firmado Electrónicamente' : 'Firmado'}</span>
+          ${u.agreementSignature && u.agreementSignature.docRefCode ? `<div style="font-size:0.72rem;color:#475569;margin-top:2px;">Ref: <code>${App.utils.escapeHtml(u.agreementSignature.docRefCode)}</code></div>` : ''}
           ${u.agreementFinalUrl && !u.agreementFinalUrl.startsWith('demo://') ? `<div style="margin-top:4px;"><a href="${App.utils.escapeHtml(u.agreementFinalUrl)}" target="_blank" style="color:#16a34a;font-weight:600;text-decoration:underline;font-size:0.76rem;">📥 Ver PDF</a></div>` : ''}
         </td>
         <td style="padding:12px 14px;border-bottom:1px solid var(--border-light);">
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${u.agreementSignature ? `<button class="btn btn-primary btn-xs" onclick="App.views.admin.downloadPartnerAgreementPdf('${u.id}')" style="padding:2px 8px;font-size:0.75rem;background:#4f46e5;border-color:#4f46e5;font-weight:700;">📄 PDF Certificado</button>` : ''}
             <button class="btn btn-outline btn-xs" onclick="App.views.admin.exportUserAgreementToWord('${u.id}')" style="padding:2px 8px;font-size:0.75rem;border-color:${vMeta.accentBorder};color:${vMeta.accentColor};background:${vMeta.accentBg};font-weight:700;">${vMeta.icon} ${App.utils.escapeHtml(vMeta.shortDocEs)} (.doc)</button>
             ${cd.companyLegalName ? `<button class="btn btn-outline btn-xs" onclick="App.views.admin.copyContractData('${u.id}')" style="padding:2px 8px;font-size:0.75rem;">📋 Copiar Datos</button>` : ''}
             <button class="btn btn-outline btn-xs" onclick="document.getElementById('admin-reupload-file-input-${u.id}').click()" style="padding:2px 8px;font-size:0.75rem;">
@@ -5414,6 +5492,152 @@
 
     App.utils.copyToClipboard(text);
     App.utils.showToast(`📋 Datos fiscales copiados (${vMeta.shortDocEs}).`, 'success');
+  }
+
+  async function downloadPartnerAgreementPdf(userId) {
+    const user = (allUsers || []).find(u => u.id === userId) ||
+      (App.demoData && App.demoData.users ? App.demoData.users.find(u => u.id === userId) : null);
+    if (!user) {
+      App.utils.showToast('Usuario no encontrado.', 'error');
+      return;
+    }
+    const existingUrl = user.agreementFinalUrl || user.agreementSignedPdfUrl;
+    if (existingUrl && !String(existingUrl).startsWith('demo://')) {
+      window.open(existingUrl, '_blank');
+      return;
+    }
+    if (typeof App.downloadSignedAgreementPdf === 'function') {
+      await App.downloadSignedAgreementPdf(user);
+    } else {
+      App.utils.showToast('Generador de PDF certificado no disponible.', 'error');
+    }
+  }
+
+  async function validatePartnerAgreement(notifId, userId) {
+    if (!isMaiaOrSuperAdmin()) {
+      await requestChangeApproval(
+        'Validación en 1 Clic de Acuerdo Firmado Electrónicamente',
+        `Validar y activar el Acuerdo de Colaboración firmado electrónicamente para el usuario ${userId}.`
+      );
+      return;
+    }
+
+    const btn = document.getElementById(`admin-validate-btn-${userId}`);
+    const oldBtnHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Validando y sellando PDF...';
+    }
+
+    try {
+      const user = (allUsers || []).find(u => u.id === userId) ||
+        (App.demoData && App.demoData.users ? App.demoData.users.find(u => u.id === userId) : null);
+      if (!user) throw new Error('Usuario no encontrado');
+
+      const adminUser = (App.auth && typeof App.auth.getCurrentUser === 'function') ? App.auth.getCurrentUser() : {};
+      const meta = (App.utils && typeof App.utils.fetchSignAuditMetadata === 'function')
+        ? await App.utils.fetchSignAuditMetadata()
+        : { serverTimestamp: new Date().toISOString() };
+      const now = meta.serverTimestamp || new Date().toISOString();
+
+      const existingSig = user.agreementSignature || {};
+      const updatedSignature = {
+        ...existingSig,
+        status: 'signed',
+        validatedAtUtc: now,
+        validatedByName: `${adminUser.firstName || ''} ${adminUser.lastName || ''}`.trim() || 'RE/MAX Inmomás Administration',
+        validatedByEmail: adminUser.email || 'spainconnection0@gmail.com'
+      };
+
+      const updatedUserSnapshot = {
+        ...user,
+        agreementStatus: 'signed',
+        agreementSigned: true,
+        agreementSignedAt: existingSig.signedAtUtc || user.agreementPartnerSignedAt || now,
+        agreementValidatedAt: now,
+        agreementSignature: updatedSignature
+      };
+
+      let finalPdfUrl = user.agreementFinalUrl || '';
+      try {
+        if (typeof App.generateSignedAgreementPdf === 'function') {
+          const pdfResult = await App.generateSignedAgreementPdf(updatedUserSnapshot, updatedSignature);
+          if (pdfResult && pdfResult.blob && !App.demoMode && App.storage) {
+            const refCode = updatedSignature.docRefCode || Date.now();
+            const storageRef = App.storage.ref(`agreements/${userId}/active_${refCode}.pdf`);
+            await storageRef.put(pdfResult.blob, { contentType: 'application/pdf' });
+            finalPdfUrl = await storageRef.getDownloadURL();
+          } else if (pdfResult) {
+            finalPdfUrl = `demo://agreements/${userId}/active_${updatedSignature.docRefCode || Date.now()}.pdf`;
+          }
+        }
+      } catch (pdfErr) {
+        console.warn('[Admin] Non-fatal final PDF generation/upload warning:', pdfErr);
+      }
+
+      if (!App.demoMode && App.db) {
+        await App.db.collection('users').doc(userId).update({
+          agreementStatus: 'signed',
+          agreementSigned: true,
+          agreementSignedAt: updatedUserSnapshot.agreementSignedAt,
+          agreementValidatedAt: now,
+          agreementFinalUrl: finalPdfUrl,
+          agreementSignature: updatedSignature
+        });
+        if (notifId) {
+          await App.db.collection('agreement_notifications').doc(notifId).update({
+            status: 'signed',
+            adminSignedAt: now,
+            finalAgreementUrl: finalPdfUrl,
+            agreementSignature: updatedSignature
+          });
+        }
+        const snap = await App.db.collection('agreement_notifications')
+          .where('userId', '==', userId)
+          .where('status', '==', 'pending_admin')
+          .get();
+        if (!snap.empty) {
+          const batch = App.db.batch();
+          snap.forEach(doc => batch.update(doc.ref, {
+            status: 'signed',
+            adminSignedAt: now,
+            finalAgreementUrl: finalPdfUrl,
+            agreementSignature: updatedSignature
+          }));
+          await batch.commit();
+        }
+      } else {
+        user.agreementStatus = 'signed';
+        user.agreementSigned = true;
+        user.agreementSignedAt = updatedUserSnapshot.agreementSignedAt;
+        user.agreementValidatedAt = now;
+        user.agreementFinalUrl = finalPdfUrl;
+        user.agreementSignature = updatedSignature;
+        (App.demoData.agreementNotifications || []).forEach(n => {
+          if (n.id === notifId || (n.userId === userId && n.status === 'pending_admin')) {
+            n.status = 'signed';
+            n.adminSignedAt = now;
+            n.finalAgreementUrl = finalPdfUrl;
+            n.agreementSignature = updatedSignature;
+          }
+        });
+        if (App.auth && typeof App.auth.saveDemoData === 'function') App.auth.saveDemoData();
+      }
+
+      if (window.App && window.App.notifications && typeof window.App.notifications.onAgreementValidated === 'function') {
+        window.App.notifications.onAgreementValidated(updatedUserSnapshot, updatedSignature).catch(console.warn);
+      }
+
+      App.utils.showToast('✅ Acuerdo validado en 1 clic. El contrato oficial con Sello Corporativo ya está activo.', 'success');
+      initAgreementsView();
+    } catch (err) {
+      console.error('[Admin] validatePartnerAgreement error:', err);
+      App.utils.showToast('Error al validar el acuerdo: ' + (err.message || err), 'error');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = oldBtnHtml;
+      }
+    }
   }
 
   async function markAgreementSigned(notifId, userId) {
@@ -6118,6 +6342,8 @@
     copyContractData,
     exportUserAgreementToWord,
     markAgreementSigned,
+    validatePartnerAgreement,
+    downloadPartnerAgreementPdf,
     handleDeleteUser,
     handleDeleteWebinarRegistration,
     setWebinarType,

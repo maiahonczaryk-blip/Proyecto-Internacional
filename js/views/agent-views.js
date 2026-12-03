@@ -1193,16 +1193,20 @@
           const state = getAgreementState(p);
           const badge = state === 'signed'
             ? '<span class="badge badge--approved">Firmado / Signed ✅</span>'
-            : state === 'data_submitted'
-              ? '<span class="badge badge--pending" style="background:#dbeafe; color:#1e40af;">Datos Enviados 📋</span>'
-              : '<span class="badge badge--pending">Pendiente ⚠️</span>';
+            : state === 'partner_signed'
+              ? '<span class="badge badge--pending" style="background:#eef2ff; color:#3730a3;">Firmado (Validar) ✍️</span>'
+              : state === 'data_submitted'
+                ? '<span class="badge badge--pending" style="background:#dbeafe; color:#1e40af;">Datos Enviados 📋</span>'
+                : '<span class="badge badge--pending">Pendiente ⚠️</span>';
           const cd = p.contractCompanyData || {};
           const hasFiscal = Boolean(cd.companyLegalName || cd.taxId || cd.fiscalAddress);
           const detail = state === 'signed'
             ? `<span class="lang-en">Signed on</span><span class="lang-es">Firmado el</span>: ${App.utils.formatDate(p.agreementSignedAt)}`
-            : state === 'data_submitted'
-              ? `<span class="lang-en">Fiscal & bank data submitted — contract in preparation</span><span class="lang-es">Datos fiscales y bancarios enviados — contrato en preparación</span>`
-              : `<span class="lang-en">Pending fiscal/bank data or signature</span><span class="lang-es">Pendiente de datos fiscales/bancarios o firma</span>`;
+            : state === 'partner_signed'
+              ? `<span class="lang-en">Electronically signed by partner — pending admin 1-click validation</span><span class="lang-es">Firmado electrónicamente por el partner — pendiente validación en 1 clic</span>`
+              : state === 'data_submitted'
+                ? `<span class="lang-en">Fiscal & bank data saved — pending partner e-signature</span><span class="lang-es">Datos fiscales guardados — pendiente firma electrónica del partner</span>`
+                : `<span class="lang-en">Pending fiscal/bank data or signature</span><span class="lang-es">Pendiente de datos fiscales/bancarios o firma</span>`;
           const safeId = esc(String(p.id)).replace(/'/g, '&#39;');
           return `
             <div class="glass-card" style="padding:1.15rem;">
@@ -1236,6 +1240,7 @@
 
   function getAgreementState(u) {
     if (u.agreementSigned || u.agreementStatus === 'signed') return 'signed';
+    if (u.agreementStatus === 'partner_signed') return 'partner_signed';
     if (u.agreementStatus === 'data_submitted' || u.agreementStatus === 'uploaded') return 'data_submitted';
     return 'pending';
   }

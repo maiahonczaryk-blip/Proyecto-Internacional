@@ -42,31 +42,52 @@
       }
 
       // Check agreement status
-      const agreementStatus = currentUser.agreementStatus || 'none';
+      const agreementStatus = currentUser.agreementSigned ? 'signed' : (currentUser.agreementStatus || 'none');
       const warningEl = document.getElementById('broker-agreement-warning');
       const hasSigned = (agreementStatus === 'signed');
+      const isPartnerSigned = (agreementStatus === 'partner_signed');
       const hasSubmittedData = (agreementStatus === 'data_submitted' || agreementStatus === 'uploaded');
       
       if (warningEl) {
         if (hasSigned) {
           warningEl.style.display = 'none';
+        } else if (isPartnerSigned) {
+          warningEl.style.display = 'block';
+          warningEl.innerHTML = `
+            <div class="glass-card" style="display:flex; align-items:center; gap:1rem; padding:1.25rem; background:#eef2ff; border:1.5px solid #818cf8; border-radius:12px; text-align:left;">
+              <span style="font-size:2rem;">✍️</span>
+              <div>
+                <div style="font-weight:700; color:#312e81; font-size:1.05rem;">
+                  <span class="lang-en">Agreement Signed by You — Pending Final Validation by The Spain Connection</span>
+                  <span class="lang-es">Acuerdo Firmado por ti — Pendiente de Validación Final por The Spain Connection</span>
+                  <span class="lang-fr">Accord Signé — En Attente de Validation Finale</span>
+                  <span class="lang-en-ca">Agreement Signed by You — Pending Final Validation by The Spain Connection</span>
+                </div>
+                <div style="font-size:0.85rem; color:#3730a3; margin-top:4px;">
+                  <span class="lang-en">Your electronic signature is recorded. Administration will validate and activate your agreement in 1 click shortly. Download your signed PDF copy in <a href="#broker/documents" style="font-weight:700; color:#312e81; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-es">Tu firma electrónica ya está registrada. Administración validará y activará tu acuerdo en 1 clic en breve. Puedes descargar tu copia PDF firmada en <a href="#broker/documents" style="font-weight:700; color:#312e81; text-decoration:underline;">Documentos</a>.</span>
+                  <span class="lang-fr">Votre signature électronique est enregistrée. Téléchargez votre copie PDF signée dans <a href="#broker/documents" style="font-weight:700; color:#312e81; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-en-ca">Your electronic signature is recorded. Download your signed PDF copy in <a href="#broker/documents" style="font-weight:700; color:#312e81; text-decoration:underline;">Documents</a>.</span>
+                </div>
+              </div>
+            </div>`;
         } else if (hasSubmittedData) {
           warningEl.style.display = 'block';
           warningEl.innerHTML = `
             <div class="glass-card" style="display:flex; align-items:center; gap:1rem; padding:1.25rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; text-align:left;">
-              <span style="font-size:2rem;">📋</span>
+              <span style="font-size:2rem;">✍️</span>
               <div>
                 <div style="font-weight:700; color:#1e40af; font-size:1.05rem;">
-                  <span class="lang-en">Fiscal &amp; Bank Details Received — Preparing Contract</span>
-                  <span class="lang-es">Datos Fiscales y Bancarios Recibidos — Preparando Contrato</span>
-                  <span class="lang-fr">Données Fiscales et Bancaires Reçues — Préparation du Contrat</span>
-                  <span class="lang-en-ca">Fiscal &amp; Bank Details Received — Preparing Contract</span>
+                  <span class="lang-en">Fiscal Details Saved — Sign Electronically in Documents</span>
+                  <span class="lang-es">Datos Fiscales Guardados — Completa tu Firma Electrónica en Documentos</span>
+                  <span class="lang-fr">Données Fiscales Enregistrées — Signez Électroniquement dans Documents</span>
+                  <span class="lang-en-ca">Fiscal Details Saved — Sign Electronically in Documents</span>
                 </div>
                 <div style="font-size:0.85rem; color:#1d4ed8; margin-top:4px;">
-                  <span class="lang-en">Our administration team is preparing your joint Collaboration Agreement externally and will present it to you for signature shortly. You can review or update your details in <a href="#broker/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
-                  <span class="lang-es">Nuestro equipo de administración está redactando tu Contrato de Colaboración Conjunta de forma externa y te lo presentará en breve para la firma. Puedes revisar o actualizar tus datos en <a href="#broker/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documentos</a>.</span>
-                  <span class="lang-fr">Notre équipe prépare votre Contrat de Collaboration et vous le présentera sous peu. Vous pouvez vérifier vos données dans <a href="#broker/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
-                  <span class="lang-en-ca">Our administration team is preparing your joint Collaboration Agreement externally and will present it to you for signature shortly. You can review or update your details in <a href="#broker/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-en">Your brokerage agreement with our Official Corporate Electronic Seal is ready for your electronic signature inside <a href="#broker/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-es">Tu Contrato de Colaboración con nuestro Sello Electrónico Corporativo ya está listo para que lo firmes directamente en <a href="#broker/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documentos</a>.</span>
+                  <span class="lang-fr">Votre contrat est prêt pour signature électronique dans <a href="#broker/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-en-ca">Your brokerage agreement is ready for your electronic signature inside <a href="#broker/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
                 </div>
               </div>
             </div>`;
@@ -960,17 +981,21 @@
         : `<div class="team-cards-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:1rem;">
              ${teamRealtors.map(r => {
                const isColab = r.role === 'colaborador';
-               const rStatus = r.agreementStatus || 'none';
+               const rStatus = r.agreementSigned ? 'signed' : (r.agreementStatus || 'none');
                const badge = rStatus === 'signed'
                  ? '<span class="badge badge--approved">Firmado / Signed ✅</span>'
-                 : (rStatus === 'data_submitted' || rStatus === 'uploaded')
-                   ? '<span class="badge badge--pending" style="background:#dbeafe; color:#1e40af;">Datos Enviados 📋</span>'
-                   : '<span class="badge badge--pending">Pendiente ⚠️</span>';
+                 : rStatus === 'partner_signed'
+                   ? '<span class="badge badge--pending" style="background:#eef2ff; color:#3730a3;">Firmado (Validar) ✍️</span>'
+                   : (rStatus === 'data_submitted' || rStatus === 'uploaded')
+                     ? '<span class="badge badge--pending" style="background:#dbeafe; color:#1e40af;">Datos Enviados 📋</span>'
+                     : '<span class="badge badge--pending">Pendiente ⚠️</span>';
                const detail = rStatus === 'signed'
                  ? `<p style="margin:0; color:#10b981;">Firmado el / Signed on: ${App.utils.formatDate(r.agreementSignedAt)}</p>`
-                 : (rStatus === 'data_submitted' || rStatus === 'uploaded')
-                   ? `<p style="margin:0; color:#1d4ed8;">Datos fiscales y bancarios enviados — preparando contrato externo</p>`
-                   : `<p style="margin:0; color:#f59e0b;">Pendiente de completar datos fiscales/bancarios o firma</p>`;
+                 : rStatus === 'partner_signed'
+                   ? `<p style="margin:0; color:#4f46e5;">Firmado electrónicamente — pendiente de validación final</p>`
+                   : (rStatus === 'data_submitted' || rStatus === 'uploaded')
+                     ? `<p style="margin:0; color:#1d4ed8;">Datos fiscales guardados — pendiente firma electrónica en portal</p>`
+                     : `<p style="margin:0; color:#f59e0b;">Pendiente de completar datos fiscales/bancarios o firma</p>`;
                return `
                <div class="glass-card" style="padding:1.25rem;">
                  <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem;">

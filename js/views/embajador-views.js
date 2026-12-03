@@ -106,24 +106,40 @@
       }
 
       // Agreement / Fiscal data status banner
-      const agreementStatus = currentUser.agreementStatus || (currentUser.agreementSigned ? 'signed' : 'none');
+      const agreementStatus = currentUser.agreementSigned ? 'signed' : (currentUser.agreementStatus || 'none');
       const warningEl = document.getElementById('embajador-agreement-warning');
       if (warningEl) {
         if (agreementStatus === 'signed') {
           warningEl.style.display = 'none';
+        } else if (agreementStatus === 'partner_signed') {
+          warningEl.style.display = 'block';
+          warningEl.innerHTML = `
+            <div class="glass-card" style="display:flex;align-items:center;gap:1rem;padding:1.25rem;background:#eef2ff;border:1.5px solid #818cf8;border-radius:12px;text-align:left;">
+              <span style="font-size:2rem;">✍️</span>
+              <div>
+                <div style="font-weight:700;color:#312e81;font-size:1rem;">
+                  <span class="lang-en">Ambassador Agreement Signed by You — Pending Final Validation</span>
+                  <span class="lang-es">Acuerdo de Embajador Firmado por ti — Pendiente de Validación Final por The Spain Connection</span>
+                </div>
+                <div style="font-size:0.85rem;color:#3730a3;margin-top:4px;">
+                  <span class="lang-en">Your electronic signature is recorded. Download your signed PDF copy in <a href="#embajador/documents" style="font-weight:700;color:#312e81;text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-es">Tu firma electrónica ya está registrada. Administración lo validará en 1 clic en breve. Descarga tu copia PDF firmada en <a href="#embajador/documents" style="font-weight:700;color:#312e81;text-decoration:underline;">Documentos</a>.</span>
+                </div>
+              </div>
+            </div>`;
         } else if (agreementStatus === 'data_submitted' || agreementStatus === 'uploaded') {
           warningEl.style.display = 'block';
           warningEl.innerHTML = `
             <div class="glass-card" style="display:flex;align-items:center;gap:1rem;padding:1.25rem;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;text-align:left;">
-              <span style="font-size:2rem;">📋</span>
+              <span style="font-size:2rem;">✍️</span>
               <div>
                 <div style="font-weight:700;color:#1e40af;font-size:1rem;">
-                  <span class="lang-en">Fiscal &amp; Bank Details Received — Preparing Ambassador Agreement</span>
-                  <span class="lang-es">Datos Fiscales y Bancarios Recibidos — Preparando Acuerdo de Embajador</span>
+                  <span class="lang-en">Fiscal Details Saved — Sign Ambassador Agreement Electronically in Documents</span>
+                  <span class="lang-es">Datos Fiscales Guardados — Firma Electrónicamente tu Acuerdo de Embajador en Documentos</span>
                 </div>
                 <div style="font-size:0.85rem;color:#1d4ed8;margin-top:4px;">
-                  <span class="lang-en">Administration is preparing your Ambassador Collaboration Agreement externally. You can review your details in <a href="#embajador/documents" style="font-weight:700;color:#003f99;text-decoration:underline;">Documents</a>.</span>
-                  <span class="lang-es">Administración está redactando tu Acuerdo de Colaboración de Embajador. Puedes revisar tus datos en <a href="#embajador/documents" style="font-weight:700;color:#003f99;text-decoration:underline;">Documentos</a>.</span>
+                  <span class="lang-en">Your Ambassador Agreement with our Official Corporate Electronic Seal is ready for your signature in <a href="#embajador/documents" style="font-weight:700;color:#003f99;text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-es">Tu Acuerdo de Embajador con nuestro Sello Electrónico Corporativo ya está listo para firmar directamente en <a href="#embajador/documents" style="font-weight:700;color:#003f99;text-decoration:underline;">Documentos</a>.</span>
                 </div>
               </div>
             </div>`;
