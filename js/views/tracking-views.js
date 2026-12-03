@@ -101,6 +101,7 @@ App.views.tracking = (function() {
     const map = {
       'new': 'contacted',
       'seguimiento': 'contacted',
+      'mandate_signed': 'service_presentation',
       'options_sent': 'first_property_meeting',
       'offer_made': 'negotiation',
       'notary_pending': 'negotiation',
@@ -113,7 +114,7 @@ App.views.tracking = (function() {
   function getPipelinePhaseList() {
     const order = (App.utils && Array.isArray(App.utils.clientStatusOrder))
       ? App.utils.clientStatusOrder
-      : ['contacted', 'service_presentation', 'mandate_signed', 'first_property_meeting', 'second_property_meeting', 'properties_visited', 'negotiation', 'closed'];
+      : ['contacted', 'service_presentation', 'first_property_meeting', 'second_property_meeting', 'properties_visited', 'negotiation', 'closed'];
     const labelsEs = (App.utils && App.utils.clientStatusLabelsEs) || {};
     return order.map(key => ({ key, label: labelsEs[key] || key }));
   }
