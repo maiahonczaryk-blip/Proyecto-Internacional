@@ -1184,61 +1184,123 @@ App.utils.getAgreementVariantMeta = function(rawRole, userObj = null) {
   return variants[role] || variants.broker;
 };
 
-/* ---- Shared Contract Fiscal & Bank Data Section (Embajador, Colaborador, Broker & Realtor) ---- */
+/* ---- Shared Contract Fiscal & Bank Data + Electronic Signature Section ---- */
 App.utils.renderContractDataSection = function(containerEl, user, prefix = 'contract', onSuccessCallback = null) {
   if (!containerEl || !user) return;
 
-  const status = user.agreementStatus || 'none'; // 'none' | 'data_submitted' | 'uploaded' | 'signed'
+  const status = user.agreementSigned ? 'signed' : (user.agreementStatus || 'none'); // 'none' | 'data_submitted' | 'uploaded' | 'partner_signed' | 'signed'
   const saved = user.contractCompanyData || {};
+  const sigRec = user.agreementSignature || null;
+  const hasFiscalData = Boolean(saved.companyLegalName && saved.taxId && saved.bankAccountNumber);
   const variant = App.utils.getAgreementVariantMeta(user.role, user);
   const isDirectSigner = Boolean(variant.isDirectSigner);
   const defaultSignerName = isDirectSigner
     ? `${user.firstName || ''} ${user.lastName || ''}`.trim()
     : (user.brokerNameManual || '');
 
+  const downloadPdfAction = () => {
+    if (typeof App.downloadSignedAgreementPdf === 'function') {
+      App.downloadSignedAgreementPdf(user);
+    } else {
+      App.utils.showToast('Generador de PDF no disponible.', 'error');
+    }
+  };
+  App.utils._pdfDownloadRegistry = App.utils._pdfDownloadRegistry || {};
+  App.utils._pdfDownloadRegistry[prefix] = downloadPdfAction;
+  App.utils._previewContractRegistry = App.utils._previewContractRegistry || {};
+  App.utils._previewContractRegistry[prefix] = () => {
+    if (typeof App.generateReferralAgreementDoc === 'function') {
+      App.generateReferralAgreementDoc(user, null, { preview: true });
+    }
+  };
+
   let statusBannerHtml = '';
   if (status === 'signed') {
+    const validatedLabel = (sigRec && sigRec.validatedAtUtc) ? App.utils.formatDate(sigRec.validatedAtUtc) : App.utils.formatDate(user.agreementSignedAt);
+    const hasRealFinalUrl = Boolean(user.agreementFinalUrl && !String(user.agreementFinalUrl).startsWith('demo://'));
     statusBannerHtml = `
-      <div style="display:flex; align-items:center; gap:1rem; padding:1.25rem; background:#d1fae5; border-radius:0.75rem; margin-bottom:1.5rem; border:1px solid #a7f3d0; text-align:left;">
+      <div style="display:flex; align-items:flex-start; gap:1rem; padding:1.25rem; background:#d1fae5; border-radius:0.75rem; margin-bottom:1.5rem; border:1px solid #a7f3d0; text-align:left;">
         <span style="font-size:2rem;">✅</span>
-        <div>
+        <div style="flex:1;">
           <div style="font-weight:700; color:#065f46; font-size:1rem;">
-            <span class="lang-en">${App.utils.escapeHtml(variant.docNameEn)} — Signed &amp; Active</span>
-            <span class="lang-es">${App.utils.escapeHtml(variant.docNameEs)} — Firmado y Activo</span>
+            <span class="lang-en">${App.utils.escapeHtml(variant.docNameEn)} — Validated &amp; Active</span>
+            <span class="lang-es">${App.utils.escapeHtml(variant.docNameEs)} — Validado y Activo</span>
             <span class="lang-fr">${App.utils.escapeHtml(variant.docNameEn)} — Signé et Actif</span>
-            <span class="lang-en-ca">${App.utils.escapeHtml(variant.docNameEn)} — Signed &amp; Active</span>
+            <span class="lang-en-ca">${App.utils.escapeHtml(variant.docNameEn)} — Validated &amp; Active</span>
           </div>
-          <div style="font-size:0.85rem; color:#047857; margin-top:4px;">
-            <span class="lang-en">Your ${App.utils.escapeHtml(variant.shortDocEn)} has been formalized. Signed on ${App.utils.formatDate(user.agreementSignedAt)}.</span>
-            <span class="lang-es">Tu ${App.utils.escapeHtml(variant.shortDocEs)} está formalizado y activo. Fecha: ${App.utils.formatDate(user.agreementSignedAt)}.</span>
-            <span class="lang-fr">Votre accord est actif. Signé le ${App.utils.formatDate(user.agreementSignedAt)}.</span>
-            <span class="lang-en-ca">Your ${App.utils.escapeHtml(variant.shortDocEn)} has been formalized. Signed on ${App.utils.formatDate(user.agreementSignedAt)}.</span>
+          <div style="font-size:0.85rem; color:#047857; margin-top:4px; line-height:1.5;">
+            <span class="lang-en">Your ${App.utils.escapeHtml(variant.shortDocEn)} is active and legally binding. Validated on ${validatedLabel}.${sigRec && sigRec.docRefCode ? ` Ref: <strong>${App.utils.escapeHtml(sigRec.docRefCode)}</strong>.` : ''}</span>
+            <span class="lang-es">Tu ${App.utils.escapeHtml(variant.shortDocEs)} está validado y activo. Fecha de activación: ${validatedLabel}.${sigRec && sigRec.docRefCode ? ` Ref: <strong>${App.utils.escapeHtml(sigRec.docRefCode)}</strong>.` : ''}</span>
+            <span class="lang-fr">Votre accord est validé et actif depuis le ${validatedLabel}.</span>
+            <span class="lang-en-ca">Your ${App.utils.escapeHtml(variant.shortDocEn)} is active and legally binding. Validated on ${validatedLabel}.</span>
           </div>
-          ${user.agreementFinalUrl ? `
-            <div style="margin-top:10px;">
-              <a href="${App.utils.escapeHtml(user.agreementFinalUrl)}" target="_blank" class="btn btn-primary btn-sm" style="padding:5px 12px;font-size:0.8rem;color:white;">
-                📥 <span class="lang-en">Download Signed ${App.utils.escapeHtml(variant.shortDocEn)}</span><span class="lang-es">Descargar ${App.utils.escapeHtml(variant.shortDocEs)} Firmado</span>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            ${hasRealFinalUrl ? `
+              <a href="${App.utils.escapeHtml(user.agreementFinalUrl)}" target="_blank" class="btn btn-primary btn-sm" style="padding:6px 14px;font-size:0.82rem;color:white;text-decoration:none;">
+                📥 <span class="lang-en">Download Official Agreement + Certificate (PDF)</span><span class="lang-es">Descargar Acuerdo Oficial + Certificado (PDF)</span>
               </a>
-            </div>
-          ` : ''}
+            ` : ''}
+            ${(sigRec || !hasRealFinalUrl) ? `
+              <button type="button" class="btn btn-primary btn-sm" style="padding:6px 14px;font-size:0.82rem;background:#047857;border-color:#047857;" onclick="App.utils._pdfDownloadRegistry['${prefix}'] && App.utils._pdfDownloadRegistry['${prefix}']()">
+                📄 <span class="lang-en">${hasRealFinalUrl ? 'Generate Fresh PDF Copy' : 'Download Certified PDF + Audit Trail'}</span><span class="lang-es">${hasRealFinalUrl ? 'Generar Copia PDF' : 'Descargar PDF Certificado + Sello'}</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      </div>`;
+  } else if (status === 'partner_signed') {
+    const signedAtLabel = App.utils.formatDate((sigRec && sigRec.signedAtUtc) || user.agreementPartnerSignedAt);
+    const shortHash = (sigRec && sigRec.sha256) ? String(sigRec.sha256).slice(0, 16) + '…' : '—';
+    const hasRealSignedUrl = Boolean(user.agreementSignedPdfUrl && !String(user.agreementSignedPdfUrl).startsWith('demo://'));
+    statusBannerHtml = `
+      <div style="display:flex; align-items:flex-start; gap:1rem; padding:1.25rem; background:#eef2ff; border-radius:0.75rem; margin-bottom:1.5rem; border:1.5px solid #818cf8; text-align:left;">
+        <span style="font-size:2rem;">✍️</span>
+        <div style="flex:1;">
+          <div style="font-weight:700; color:#312e81; font-size:1rem;">
+            <span class="lang-en">Electronically Signed — Pending Final Validation by The Spain Connection</span>
+            <span class="lang-es">Acuerdo Firmado Electrónicamente — Pendiente de Validación Final por The Spain Connection</span>
+            <span class="lang-fr">Signé Électroniquement — En Attente de Validation Finale</span>
+            <span class="lang-en-ca">Electronically Signed — Pending Final Validation by The Spain Connection</span>
+          </div>
+          <div style="font-size:0.85rem; color:#3730a3; margin-top:4px; line-height:1.5;">
+            <span class="lang-en">Your electronic signature was recorded on <strong>${signedAtLabel}</strong> (Ref: <code>${App.utils.escapeHtml((sigRec && sigRec.docRefCode) || '—')}</code> · Hash: <code>${App.utils.escapeHtml(shortHash)}</code>). Our administration team will validate and activate your agreement in 1 click shortly.</span>
+            <span class="lang-es">Tu firma electrónica quedó registrada el <strong>${signedAtLabel}</strong> (Ref: <code>${App.utils.escapeHtml((sigRec && sigRec.docRefCode) || '—')}</code> · Hash: <code>${App.utils.escapeHtml(shortHash)}</code>). Administración validará y activará tu acuerdo en 1 clic sin necesidad de más trámites por tu parte.</span>
+            <span class="lang-fr">Votre signature électronique a été enregistrée le ${signedAtLabel}. En attente de validation finale par l'administration.</span>
+            <span class="lang-en-ca">Your electronic signature was recorded on <strong>${signedAtLabel}</strong>. Pending final 1-click validation by administration.</span>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            ${hasRealSignedUrl ? `
+              <a href="${App.utils.escapeHtml(user.agreementSignedPdfUrl)}" target="_blank" class="btn btn-primary btn-sm" style="padding:6px 14px;font-size:0.82rem;color:white;text-decoration:none;">
+                📥 <span class="lang-en">Download Signed Copy (PDF)</span><span class="lang-es">Descargar Copia Firmada (PDF)</span>
+              </a>
+            ` : ''}
+            <button type="button" class="btn btn-outline btn-sm" style="padding:6px 14px;font-size:0.82rem;border-color:#6366f1;color:#312e81;background:#fff;" onclick="App.utils._pdfDownloadRegistry['${prefix}'] && App.utils._pdfDownloadRegistry['${prefix}']()">
+              📄 <span class="lang-en">Download Signed PDF + Certificate</span><span class="lang-es">Descargar Copia Firmada (PDF)</span>
+            </button>
+          </div>
         </div>
       </div>`;
   } else if (status === 'data_submitted' || status === 'uploaded') {
     statusBannerHtml = `
-      <div style="display:flex; align-items:flex-start; gap:1rem; padding:1.25rem; background:#ecfdf5; border-radius:0.75rem; margin-bottom:1.5rem; border:1.5px solid #6ee7b7; text-align:left;">
-        <span style="font-size:2rem;">📋</span>
-        <div>
-          <div style="font-weight:700; color:#065f46; font-size:1rem;">
-            <span class="lang-en">Fiscal &amp; Bank Details Received — Preparing Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
-            <span class="lang-es">Datos Fiscales y Bancarios Recibidos — Preparando tu ${App.utils.escapeHtml(variant.shortDocEs)}</span>
-            <span class="lang-fr">Données Fiscales et Bancaires Reçues — Contrat en Préparation</span>
-            <span class="lang-en-ca">Fiscal &amp; Bank Details Received — Preparing Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
+      <div style="display:flex; align-items:flex-start; gap:1rem; padding:1.25rem; background:#eff6ff; border-radius:0.75rem; margin-bottom:1.5rem; border:1.5px solid #60a5fa; text-align:left;">
+        <span style="font-size:2rem;">✍️</span>
+        <div style="flex:1;">
+          <div style="font-weight:700; color:#1e3a8a; font-size:1rem;">
+            <span class="lang-en">Step 1 Complete — Now Sign Your ${App.utils.escapeHtml(variant.shortDocEn)} Electronically Below</span>
+            <span class="lang-es">Paso 1 Completado — Ahora Firma Electrónicamente tu ${App.utils.escapeHtml(variant.shortDocEs)} Abajo</span>
+            <span class="lang-fr">Étape 1 Terminée — Signez Votre Accord Électroniquement Ci-Dessous</span>
+            <span class="lang-en-ca">Step 1 Complete — Now Sign Your ${App.utils.escapeHtml(variant.shortDocEn)} Electronically Below</span>
           </div>
-          <div style="font-size:0.85rem; color:#047857; margin-top:4px; line-height:1.5;">
-            <span class="lang-en">Our administration team has been notified and is preparing your custom ${App.utils.escapeHtml(variant.docNameEn)} externally. We will present it directly ${App.utils.escapeHtml(variant.presentationTargetEn)} for signature. You may update your details below at any time.</span>
-            <span class="lang-es">Nuestro equipo de administración ya ha recibido la notificación con tus datos y está preparando tu ${App.utils.escapeHtml(variant.docNameEs)} de forma externa. Lo presentaremos directamente ${App.utils.escapeHtml(variant.presentationTargetEs)} para su firma. Si necesitas actualizar algún dato, puedes modificarlo y guardarlo abajo.</span>
-            <span class="lang-fr">Notre équipe administrative a été notifiée et prépare votre accord de collaboration personnalisé.</span>
-            <span class="lang-en-ca">Our administration team has been notified and is preparing your custom ${App.utils.escapeHtml(variant.docNameEn)} externally.</span>
+          <div style="font-size:0.85rem; color:#1d4ed8; margin-top:4px; line-height:1.5;">
+            <span class="lang-en">Your fiscal and banking details are saved. Review the generated ${App.utils.escapeHtml(variant.docNameEn)} with our Official Corporate Seal in Step 2 below and sign electronically in 30 seconds.</span>
+            <span class="lang-es">Tus datos fiscales y bancarios están guardados. Revisa el contrato con nuestro Sello Electrónico Corporativo en el <strong>Paso 2 (abajo)</strong> y fírmalo directamente desde el portal.</span>
+            <span class="lang-fr">Vos données fiscales sont enregistrées. Signez votre contrat électroniquement à l'Étape 2 ci-dessous.</span>
+            <span class="lang-en-ca">Your fiscal and banking details are saved. Review and sign your ${App.utils.escapeHtml(variant.docNameEn)} electronically in Step 2 below.</span>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('${prefix}-esign-section')?.scrollIntoView({behavior:'smooth', block:'start'})" style="padding:6px 14px;font-size:0.82rem;">
+              ✍️ <span class="lang-en">Go to Electronic Signature (Step 2)</span><span class="lang-es">Ir a Firma Electrónica (Paso 2)</span>
+            </button>
           </div>
         </div>
       </div>`;
@@ -1248,20 +1310,166 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
         <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
           <span style="font-size:1.5rem;">📝</span>
           <div style="font-weight:700; color:#92400e; font-size:1rem;">
-            <span class="lang-en">Step Required: Provide Fiscal &amp; Banking Information for Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
-            <span class="lang-es">Paso Requerido: Facilitar Datos Fiscales y Bancarios para tu ${App.utils.escapeHtml(variant.shortDocEs)}</span>
-            <span class="lang-fr">Étape Requise : Fournir les Informations Fiscales et Bancaires pour l'Accord</span>
-            <span class="lang-en-ca">Step Required: Provide Fiscal &amp; Banking Information for Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
+            <span class="lang-en">Step 1 Required: Provide Fiscal &amp; Banking Information for Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
+            <span class="lang-es">Paso 1 Requerido: Facilitar Datos Fiscales y Bancarios para tu ${App.utils.escapeHtml(variant.shortDocEs)}</span>
+            <span class="lang-fr">Étape 1 Requise : Fournir les Informations Fiscales et Bancaires pour l'Accord</span>
+            <span class="lang-en-ca">Step 1 Required: Provide Fiscal &amp; Banking Information for Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
           </div>
         </div>
         <p style="font-size:0.85rem; color:#78350f; margin:0; line-height:1.5;">
-          <span class="lang-en">To formalize your ${App.utils.escapeHtml(variant.docNameEn)} with RE/MAX Inmomás, please complete and save the form below with your fiscal and banking details. We prepare the contract externally and present it directly ${App.utils.escapeHtml(variant.presentationTargetEn)}.</span>
-          <span class="lang-es">Para formalizar tu <strong>${App.utils.escapeHtml(variant.docNameEs)}</strong> con RE/MAX Inmomás, rellena y guarda el siguiente formulario con tus datos fiscales y cuenta bancaria. Con esta información armaremos el contrato correspondiente a tu rol de <strong>${App.utils.escapeHtml(variant.roleLabelEs)}</strong> y lo presentaremos directamente ${App.utils.escapeHtml(variant.presentationTargetEs)}.</span>
-          <span class="lang-fr">Pour formaliser l'accord de collaboration, veuillez remplir et enregistrer le formulaire ci-dessous avec vos coordonnées fiscales et bancaires.</span>
-          <span class="lang-en-ca">To formalize your ${App.utils.escapeHtml(variant.docNameEn)} with RE/MAX Inmomás, please complete and save the form below with your fiscal and banking details.</span>
+          <span class="lang-en">To formalize your ${App.utils.escapeHtml(variant.docNameEn)} with RE/MAX Inmomás / The Spain Connection, save your fiscal and banking details below. Your tailored contract with our Official Corporate Electronic Seal will unlock immediately for your electronic signature.</span>
+          <span class="lang-es">Para formalizar tu <strong>${App.utils.escapeHtml(variant.docNameEs)}</strong> con RE/MAX Inmomás / The Spain Connection, rellena y guarda tus datos fiscales y bancarios abajo. Al instante se desbloqueará tu contrato con nuestro Sello Electrónico Corporativo para que puedas firmarlo directamente en el portal.</span>
+          <span class="lang-fr">Pour formaliser votre accord, enregistrez vos coordonnées fiscales et bancaires ci-dessous afin de débloquer la signature électronique.</span>
+          <span class="lang-en-ca">Save your fiscal and banking details below to unlock your ${App.utils.escapeHtml(variant.docNameEn)} for immediate electronic signature.</span>
         </p>
       </div>`;
   }
+
+  // Build live contract HTML for iframe preview when fiscal data exists and not already finalized
+  let previewHtmlDoc = '';
+  if (hasFiscalData && typeof App.buildAgreementModel === 'function') {
+    try {
+      previewHtmlDoc = App.buildAgreementModel(user, null, sigRec).html;
+    } catch (e) {
+      console.warn('[ContractPreview] buildAgreementModel failed:', e);
+    }
+  }
+
+  const esignSectionHtml = (status === 'signed')
+    ? ''
+    : (status === 'partner_signed' && sigRec)
+      ? `
+        <div id="${prefix}-esign-section" style="margin-top:1.5rem; background:#ffffff; border:1.5px solid #a5b4fc; border-radius:0.875rem; padding:1.5rem; box-shadow:0 4px 12px rgba(49,46,129,0.06); text-align:left;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <h3 style="margin:0; font-size:1.05rem; color:#312e81;">✍️ <span class="lang-en">Step 2: Partner Electronic Signature Recorded</span><span class="lang-es">Paso 2: Firma Electrónica del Partner Registrada</span></h3>
+              <p style="margin:4px 0 0; font-size:0.82rem; color:#4f46e5;">
+                <span class="lang-en">Signed by <strong>${App.utils.escapeHtml(sigRec.signerName || '')}</strong> · Ref: <code>${App.utils.escapeHtml(sigRec.docRefCode || '')}</code></span>
+                <span class="lang-es">Firmado por <strong>${App.utils.escapeHtml(sigRec.signerName || '')}</strong> · Ref: <code>${App.utils.escapeHtml(sigRec.docRefCode || '')}</code></span>
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="App.utils._pdfDownloadRegistry['${prefix}'] && App.utils._pdfDownloadRegistry['${prefix}']()">
+              📥 <span class="lang-en">Download Signed PDF</span><span class="lang-es">Descargar PDF Firmado</span>
+            </button>
+          </div>
+          ${sigRec.signatureDataUrl ? `
+            <div style="background:#f8fafc; border:1px dashed #cbd5e1; border-radius:8px; padding:0.75rem; display:inline-block;">
+              <img src="${sigRec.signatureDataUrl}" alt="Firma registrada" style="max-height:64px; display:block;" />
+            </div>
+          ` : ''}
+        </div>`
+      : (!hasFiscalData)
+        ? `
+          <div id="${prefix}-esign-section" style="margin-top:1.5rem; background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:0.875rem; padding:1.5rem; text-align:left;">
+            <h3 style="margin:0 0 0.4rem; font-size:1rem; color:#475569;">🔒 <span class="lang-en">Step 2: Electronic Signature (Unlocks after Step 1)</span><span class="lang-es">Paso 2: Firma Electrónica en el Portal (Se desbloquea tras el Paso 1)</span></h3>
+            <p style="margin:0; font-size:0.84rem; color:#64748b; line-height:1.5;">
+              <span class="lang-en">Complete and save your Fiscal &amp; Bank Details above to preview your personalized agreement and sign it electronically here without downloading or printing anything.</span>
+              <span class="lang-es">Completa y guarda tus Datos Fiscales y Bancarios arriba para previsualizar tu contrato personalizado y firmarlo electrónicamente aquí mismo sin imprimir ni escanear nada.</span>
+            </p>
+          </div>`
+        : `
+          <div id="${prefix}-esign-section" style="margin-top:1.5rem; background:#ffffff; border:2px solid #4f46e5; border-radius:0.875rem; padding:1.5rem; box-shadow:0 8px 24px rgba(79,70,229,0.08); text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; padding-bottom:0.85rem; border-bottom:1px solid #e2e8f0;">
+              <div>
+                <span style="display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:999px; font-size:0.74rem; font-weight:800; background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; margin-bottom:6px;">
+                  🔐 <span class="lang-en">Binding Electronic Execution · No Paperwork Required</span><span class="lang-es">Firma Electrónica Vinculante · Sello Corporativo Pre-Emitido</span>
+                </span>
+                <h3 style="margin:0; font-size:1.1rem; color:#0f172a;">
+                  ✍️ <span class="lang-en">Step 2: Review &amp; Sign Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
+                  <span class="lang-es">Paso 2: Revisa y Firma Electrónicamente tu ${App.utils.escapeHtml(variant.shortDocEs)}</span>
+                </h3>
+                <p style="margin:4px 0 0; font-size:0.82rem; color:#64748b;">
+                  <span class="lang-en">RE/MAX Inmomás / The Spain Connection executes via its Official Corporate Electronic Seal. Only your electronic signature below is required.</span>
+                  <span class="lang-es">RE/MAX Inmomás / The Spain Connection suscribe mediante su Sello Electrónico Corporativo Oficial. Solo necesitamos tu firma electrónica abajo.</span>
+                </p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="App.utils._previewContractRegistry['${prefix}'] && App.utils._previewContractRegistry['${prefix}']()" style="white-space:nowrap;">
+                🔍 <span class="lang-en">Full Screen Preview</span><span class="lang-es">Ampliar Contrato</span>
+              </button>
+            </div>
+
+            <!-- Live Contract Iframe Preview -->
+            <div style="margin-bottom:1.25rem;">
+              <iframe id="${prefix}-contract-iframe" title="Vista previa del contrato" style="width:100%; height:360px; border:1px solid #cbd5e1; border-radius:8px; background:#fff;"></iframe>
+            </div>
+
+            <!-- Signer Identity -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.85rem; margin-bottom:1.1rem;">
+              <div>
+                <label style="font-size:0.78rem; font-weight:600; color:#334155; display:block; margin-bottom:4px;">
+                  <span class="lang-en">Authorized Signer Full Legal Name *</span>
+                  <span class="lang-es">Nombre y Apellidos del Firmante Autorizado *</span>
+                </label>
+                <input type="text" id="${prefix}-sign-name" class="form-input" style="margin-bottom:0; width:100%;" value="${App.utils.escapeHtml(saved.brokerFullName || saved.brokerSignerName || defaultSignerName || '')}" placeholder="Nombre completo">
+              </div>
+              <div>
+                <label style="font-size:0.78rem; font-weight:600; color:#334155; display:block; margin-bottom:4px;">
+                  <span class="lang-en">Signer Role / Title *</span>
+                  <span class="lang-es">Cargo / Representación *</span>
+                </label>
+                <input type="text" id="${prefix}-sign-title" class="form-input" style="margin-bottom:0; width:100%;" value="${App.utils.escapeHtml(variant.roleLabelEs)}" placeholder="Ej. Managing Broker / Agente / Director">
+              </div>
+            </div>
+
+            <!-- Signature Mode Tabs -->
+            <div style="margin-bottom:0.85rem;">
+              <div style="display:flex; gap:0.5rem; margin-bottom:0.65rem; flex-wrap:wrap;">
+                <button type="button" id="${prefix}-mode-draw-btn" class="btn btn-primary btn-sm" style="padding:5px 14px; font-size:0.82rem;">
+                  ✍️ <span class="lang-en">Draw Signature</span><span class="lang-es">Dibujar Firma</span>
+                </button>
+                <button type="button" id="${prefix}-mode-type-btn" class="btn btn-outline btn-sm" style="padding:5px 14px; font-size:0.82rem;">
+                  ⌨️ <span class="lang-en">Type Signature</span><span class="lang-es">Escribir Firma</span>
+                </button>
+              </div>
+
+              <div id="${prefix}-draw-panel" style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:0.75rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span style="font-size:0.78rem; color:#475569; font-weight:600;">
+                    <span class="lang-en">Sign inside the box below using mouse or finger/touch:</span>
+                    <span class="lang-es">Firma dentro del recuadro con ratón, trackpad o dedo:</span>
+                  </span>
+                  <button type="button" id="${prefix}-clear-sig-btn" class="btn btn-outline btn-xs" style="padding:3px 10px; font-size:0.75rem;">
+                    🧹 <span class="lang-en">Clear</span><span class="lang-es">Borrar</span>
+                  </button>
+                </div>
+                <canvas id="${prefix}-sig-canvas" style="width:100%; height:150px; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+              </div>
+
+              <div id="${prefix}-type-panel" style="display:none; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:0.85rem;">
+                <label style="font-size:0.78rem; color:#475569; font-weight:600; display:block; margin-bottom:6px;">
+                  <span class="lang-en">Type your full name to generate your electronic signature:</span>
+                  <span class="lang-es">Escribe tu nombre completo para generar tu firma electrónica:</span>
+                </label>
+                <input type="text" id="${prefix}-typed-sig-input" class="form-input" style="margin-bottom:0.6rem; width:100%;" value="${App.utils.escapeHtml(saved.brokerFullName || saved.brokerSignerName || defaultSignerName || '')}" placeholder="Tu nombre y apellidos">
+                <div id="${prefix}-typed-sig-preview" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; padding:16px; min-height:70px; display:flex; align-items:center; justify-content:center; font-family:'Brush Script MT','Segoe Script',Georgia,cursive; font-style:italic; font-size:1.75rem; color:#0f295c;"></div>
+              </div>
+            </div>
+
+            <!-- Legal Consent Checkboxes -->
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.9rem; margin-bottom:1rem; display:grid; gap:0.65rem;">
+              <label style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.82rem; color:#1e293b; cursor:pointer; line-height:1.45;">
+                <input type="checkbox" id="${prefix}-consent-terms" style="margin-top:3px; flex-shrink:0;">
+                <span>
+                  <span class="lang-en">I confirm that I have read, understood, and accepted all clauses of this Collaboration &amp; Referral Agreement, and that I hold full legal authority to execute it on behalf of the entity/professional indicated above.</span>
+                  <span class="lang-es">Declaro haber leído, comprendido y aceptado íntegramente todas las cláusulas de este Acuerdo de Colaboración y Referidos, contando con plena capacidad legal para suscribirlo.</span>
+                </span>
+              </label>
+              <label style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.82rem; color:#1e293b; cursor:pointer; line-height:1.45;">
+                <input type="checkbox" id="${prefix}-consent-esign" style="margin-top:3px; flex-shrink:0;">
+                <span>
+                  <span class="lang-en">I expressly consent to electronic execution (eIDAS / LSSI-CE / ESIGN Act), recording of my Audit Certificate (UTC timestamp, IP, SHA-256 hash), and acknowledge that the Agreement becomes active upon Portal validation by RE/MAX Inmomás / The Spain Connection.</span>
+                  <span class="lang-es">Acepto expresamente la contratación y firma electrónica (eIDAS / LSSI-CE / ESIGN Act), el registro de evidencia técnica (fecha UTC, IP y huella SHA-256) y que el Acuerdo entrará en vigor tras su validación en el Portal por RE/MAX Inmomás / The Spain Connection.</span>
+                </span>
+              </label>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <button type="button" id="${prefix}-sign-submit-btn" class="btn btn-primary" style="padding:0.85rem 1.85rem; font-weight:800; font-size:0.95rem; background:#4f46e5; border-color:#4f46e5; border-radius:0.65rem;">
+                ✍️ <span class="lang-en">Sign Electronically &amp; Submit for Activation</span>
+                <span class="lang-es">Firmar Electrónicamente y Enviar para Activación</span>
+              </button>
+            </div>
+          </div>`;
 
   containerEl.innerHTML = `
     ${statusBannerHtml}
@@ -1286,21 +1494,21 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
         </p>
       </div>
 
-      <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:0.75rem; padding:1.15rem;">
+      <div style="background:#eef2ff; border:1.5px solid #a5b4fc; border-radius:0.75rem; padding:1.15rem;">
         <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.5rem;">
           <span style="font-size:1.3rem;">2️⃣</span>
-          <div style="font-weight:700; color:#1d4ed8; font-size:0.92rem;">
-            <span class="lang-en">We Draft Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
-            <span class="lang-es">Armamos tu ${App.utils.escapeHtml(variant.shortDocEs)}</span>
-            <span class="lang-fr">Préparation Externe du Contrat</span>
-            <span class="lang-en-ca">We Draft Your ${App.utils.escapeHtml(variant.shortDocEn)}</span>
+          <div style="font-weight:700; color:#3730a3; font-size:0.92rem;">
+            <span class="lang-en">Sign Electronically in Portal</span>
+            <span class="lang-es">Firma Electrónica en el Portal</span>
+            <span class="lang-fr">Signature Électronique en Ligne</span>
+            <span class="lang-en-ca">Sign Electronically in Portal</span>
           </div>
         </div>
         <p style="font-size:0.82rem; color:#374151; margin:0; line-height:1.45;">
-          <span class="lang-en">As soon as you save these details, our administration panel receives an automatic notification and prepares your tailored ${App.utils.escapeHtml(variant.docNameEn)}.</span>
-          <span class="lang-es">Al guardar los datos, administración recibe aviso automático y prepara tu <strong>${App.utils.escapeHtml(variant.docNameEs)}</strong> específico para tu perfil de ${App.utils.escapeHtml(variant.roleLabelEs)}.</span>
-          <span class="lang-fr">Dès l'enregistrement, notre administration reçoit une notification et prépare votre contrat personnalisé.</span>
-          <span class="lang-en-ca">As soon as you save these details, our administration panel prepares your tailored ${App.utils.escapeHtml(variant.docNameEn)}.</span>
+          <span class="lang-en">Review your personalized ${App.utils.escapeHtml(variant.shortDocEn)} with our Official Corporate Electronic Seal and sign directly in Step 2 below.</span>
+          <span class="lang-es">Al guardar tus datos, revisas tu <strong>${App.utils.escapeHtml(variant.shortDocEs)}</strong> con nuestro Sello Electrónico Corporativo y lo firmas aquí en 30 segundos.</span>
+          <span class="lang-fr">Consultez votre contrat avec notre sceau électronique officiel et signez directement en ligne.</span>
+          <span class="lang-en-ca">Review your ${App.utils.escapeHtml(variant.shortDocEn)} with our Official Corporate Seal and sign electronically below.</span>
         </p>
       </div>
 
@@ -1308,27 +1516,27 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
         <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.5rem;">
           <span style="font-size:1.3rem;">3️⃣</span>
           <div style="font-weight:700; color:#166534; font-size:0.92rem;">
-            <span class="lang-en">Presentation &amp; Signature</span>
-            <span class="lang-es">Presentación y Firma (${App.utils.escapeHtml(variant.roleLabelEs)})</span>
-            <span class="lang-fr">Présentation et Signature</span>
-            <span class="lang-en-ca">Presentation &amp; Signature</span>
+            <span class="lang-en">1-Click Validation &amp; PDF</span>
+            <span class="lang-es">Validación en 1 Clic y PDF</span>
+            <span class="lang-fr">Validation et PDF Certifié</span>
+            <span class="lang-en-ca">1-Click Validation &amp; PDF</span>
           </div>
         </div>
         <p style="font-size:0.82rem; color:#374151; margin:0; line-height:1.45;">
-          <span class="lang-en">Once drafted, we present the agreement directly ${App.utils.escapeHtml(variant.presentationTargetEn)} to review it together and complete the signature seamlessly.</span>
-          <span class="lang-es">Una vez preparado el documento, lo presentamos directamente ${App.utils.escapeHtml(variant.presentationTargetEs)} para revisarlo juntos con total claridad y proceder a la firma.</span>
-          <span class="lang-fr">Une fois prêt, nous présentons le contrat directement pour révision et signature.</span>
-          <span class="lang-en-ca">Once drafted, we present the agreement directly ${App.utils.escapeHtml(variant.presentationTargetEn)} to complete the signature seamlessly.</span>
+          <span class="lang-en">Administration validates in 1 click and your official PDF with Corporate Seal &amp; SHA-256 Audit Certificate becomes active immediately.</span>
+          <span class="lang-es">Administración valida tu alta en 1 clic y tu PDF oficial con Sello Corporativo y Certificado de Evidencia SHA-256 queda activo al instante.</span>
+          <span class="lang-fr">L'administration valide en 1 clic et votre PDF certifié avec piste d'audit devient actif immédiatement.</span>
+          <span class="lang-en-ca">Administration validates in 1 click and your official PDF with Audit Certificate becomes active immediately.</span>
         </p>
       </div>
     </div>
 
-    <!-- Form for Fiscal & Banking Details -->
+    <!-- Form for Fiscal & Banking Details (Step 1) -->
     <div style="background:#ffffff; border:1.5px solid #e2e8f0; border-radius:0.875rem; padding:1.5rem; box-shadow:0 4px 12px rgba(15,23,42,0.04); text-align:left;">
       <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px solid #f1f5f9;">
         <div>
           <div style="display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:800; background:${variant.accentBg}; color:${variant.accentColor}; border:1px solid ${variant.accentBorder}; margin-bottom:8px;">
-            ${variant.icon} <span class="lang-en">Document Variant: ${App.utils.escapeHtml(variant.docNameEn)}</span><span class="lang-es">Variante de Documento: ${App.utils.escapeHtml(variant.docNameEs)}</span>
+            ${variant.icon} <span class="lang-en">Step 1 · ${App.utils.escapeHtml(variant.docNameEn)}</span><span class="lang-es">Paso 1 · ${App.utils.escapeHtml(variant.docNameEs)}</span>
           </div>
           <h3 style="margin:0 0 0.35rem; font-size:1.05rem; color:#0f172a; display:flex; align-items:center; gap:0.5rem;">
             🏢 <span class="lang-en">Fiscal &amp; Banking Information Form (${App.utils.escapeHtml(variant.roleLabelEn)})</span>
@@ -1337,10 +1545,10 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
             <span class="lang-en-ca">Fiscal &amp; Banking Information Form (${App.utils.escapeHtml(variant.roleLabelEn)})</span>
           </h3>
           <p style="font-size:0.82rem; color:#64748b; margin:0;">
-            <span class="lang-en">Complete these details accurately so our team can prepare your ${App.utils.escapeHtml(variant.docNameEn)}, or export it directly in Word (.doc).</span>
-            <span class="lang-es">Completa estos datos para redactar tu <strong>${App.utils.escapeHtml(variant.docNameEs)}</strong> o descárgalo directamente pre-rellenado en Word (.doc).</span>
-            <span class="lang-fr">Veuillez remplir ces informations ou exporter votre accord au format Word (.doc).</span>
-            <span class="lang-en-ca">Complete these details accurately or export your ${App.utils.escapeHtml(variant.docNameEn)} in Word (.doc).</span>
+            <span class="lang-en">Complete these details accurately to generate your ${App.utils.escapeHtml(variant.docNameEn)} and unlock electronic signature below.</span>
+            <span class="lang-es">Completa estos datos para generar tu <strong>${App.utils.escapeHtml(variant.docNameEs)}</strong> y desbloquear la firma electrónica en el Paso 2.</span>
+            <span class="lang-fr">Veuillez remplir ces informations pour débloquer la signature électronique.</span>
+            <span class="lang-en-ca">Complete these details accurately to generate your ${App.utils.escapeHtml(variant.docNameEn)} and unlock electronic signature.</span>
           </p>
         </div>
         <button type="button" class="btn btn-outline" onclick="App.utils.exportCurrentContractToWord('${prefix}')" style="display:inline-flex; align-items:center; gap:0.5rem; padding:0.65rem 1.15rem; font-weight:700; font-size:0.85rem; border-radius:0.6rem; border:1.5px solid ${variant.accentBorder}; color:${variant.accentColor}; background:${variant.accentBg}; white-space:nowrap; cursor:pointer;">
@@ -1479,19 +1687,30 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
               ${variant.icon} <span class="lang-en">${App.utils.escapeHtml(variant.exportBtnEn)}</span><span class="lang-es">${App.utils.escapeHtml(variant.exportBtnEs)}</span><span class="lang-fr">Exporter en Word (.doc)</span><span class="lang-en-ca">${App.utils.escapeHtml(variant.exportBtnEn)}</span>
             </button>
             <button type="submit" class="btn btn-primary" id="${prefix}-submit-btn" style="padding:0.75rem 1.75rem; font-weight:700; border-radius:0.6rem;">
-              💾 <span class="lang-en">Save Details &amp; Notify Administration</span>
-              <span class="lang-es">Guardar Datos y Enviar a Administración</span>
-              <span class="lang-fr">Enregistrer et Notifier l'Administration</span>
-              <span class="lang-en-ca">Save Details &amp; Notify Administration</span>
+              💾 <span class="lang-en">Save Details &amp; Unlock Electronic Signature</span>
+              <span class="lang-es">Guardar Datos y Desbloquear Firma</span>
+              <span class="lang-fr">Enregistrer et Débloquer la Signature</span>
+              <span class="lang-en-ca">Save Details &amp; Unlock Electronic Signature</span>
             </button>
           </div>
         </div>
       </form>
     </div>
+
+    ${esignSectionHtml}
   `;
 
   if (window.App && typeof window.App.updateLangDisplay === 'function') {
     window.App.updateLangDisplay();
+  }
+
+  // Bind iframe preview & signature pad if Step 2 is unlocked
+  if (hasFiscalData && status !== 'signed' && status !== 'partner_signed') {
+    const iframeEl = document.getElementById(`${prefix}-contract-iframe`);
+    if (iframeEl && previewHtmlDoc) {
+      iframeEl.srcdoc = previewHtmlDoc;
+    }
+    App.utils.initPartnerSignaturePad(user, prefix, containerEl, onSuccessCallback);
   }
 
   const formEl = document.getElementById(`${prefix}-company-data-form`);
@@ -1504,8 +1723,374 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
         } else {
           App.utils.renderContractDataSection(containerEl, user, prefix, onSuccessCallback);
         }
+        setTimeout(() => {
+          document.getElementById(`${prefix}-esign-section`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 120);
       });
     });
+  }
+};
+
+App.utils.initPartnerSignaturePad = function(user, prefix, containerEl, onSuccessCallback) {
+  const canvas = document.getElementById(`${prefix}-sig-canvas`);
+  const clearBtn = document.getElementById(`${prefix}-clear-sig-btn`);
+  const drawModeBtn = document.getElementById(`${prefix}-mode-draw-btn`);
+  const typeModeBtn = document.getElementById(`${prefix}-mode-type-btn`);
+  const drawPanel = document.getElementById(`${prefix}-draw-panel`);
+  const typePanel = document.getElementById(`${prefix}-type-panel`);
+  const typedInput = document.getElementById(`${prefix}-typed-sig-input`);
+  const typedPreview = document.getElementById(`${prefix}-typed-sig-preview`);
+  const submitBtn = document.getElementById(`${prefix}-sign-submit-btn`);
+
+  let sigMode = 'draw'; // 'draw' | 'type'
+  let hasDrawnStroke = false;
+  let drawing = false;
+  let ctx = null;
+
+  const setupCanvas = () => {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const cssW = Math.max(280, Math.floor(rect.width || 480));
+    const cssH = 150;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = cssW * dpr;
+    canvas.height = cssH * dpr;
+    ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#0f295c';
+  };
+
+  if (canvas) {
+    setupCanvas();
+    const getPos = (ev) => {
+      const r = canvas.getBoundingClientRect();
+      const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+      return { x: clientX - r.left, y: clientY - r.top };
+    };
+    const startDraw = (ev) => {
+      if (!ctx) setupCanvas();
+      drawing = true;
+      hasDrawnStroke = true;
+      const pos = getPos(ev);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      if (ev.cancelable) ev.preventDefault();
+    };
+    const moveDraw = (ev) => {
+      if (!drawing || !ctx) return;
+      const pos = getPos(ev);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      if (ev.cancelable) ev.preventDefault();
+    };
+    const endDraw = () => {
+      if (!drawing) return;
+      drawing = false;
+      if (ctx) ctx.closePath();
+    };
+
+    if (window.PointerEvent) {
+      canvas.addEventListener('pointerdown', startDraw);
+      canvas.addEventListener('pointermove', moveDraw);
+      window.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('pointercancel', endDraw);
+    } else {
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+    }
+  }
+
+  if (clearBtn && canvas) {
+    clearBtn.addEventListener('click', () => {
+      hasDrawnStroke = false;
+      if (ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    });
+  }
+
+  const updateTypedPreview = () => {
+    if (typedPreview && typedInput) {
+      typedPreview.textContent = typedInput.value.trim() || 'Tu Firma Electrónica';
+    }
+  };
+  if (typedInput) {
+    typedInput.addEventListener('input', updateTypedPreview);
+    updateTypedPreview();
+  }
+
+  const setMode = (mode) => {
+    sigMode = mode;
+    if (drawPanel) drawPanel.style.display = mode === 'draw' ? 'block' : 'none';
+    if (typePanel) typePanel.style.display = mode === 'type' ? 'block' : 'none';
+    if (drawModeBtn) {
+      drawModeBtn.className = mode === 'draw' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    }
+    if (typeModeBtn) {
+      typeModeBtn.className = mode === 'type' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+    }
+  };
+  if (drawModeBtn) drawModeBtn.addEventListener('click', () => setMode('draw'));
+  if (typeModeBtn) typeModeBtn.addEventListener('click', () => setMode('type'));
+
+  if (submitBtn) {
+    submitBtn.addEventListener('click', async () => {
+      await App.utils.handlePartnerSignAgreement(user, prefix, {
+        sigMode,
+        hasDrawnStroke,
+        canvas,
+        typedInput,
+        containerEl,
+        onSuccessCallback
+      });
+    });
+  }
+};
+
+App.utils.fetchSignAuditMetadata = async function() {
+  const fallback = {
+    serverTimestamp: new Date().toISOString(),
+    ip: 'client-fallback',
+    country: '',
+    city: '',
+    userAgent: (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : ''
+  };
+  try {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null;
+    const res = await fetch('/api/sign-meta', {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller ? controller.signal : undefined
+    });
+    if (timer) clearTimeout(timer);
+    if (!res.ok) return fallback;
+    const data = await res.json();
+    return {
+      serverTimestamp: data.serverTimestamp || fallback.serverTimestamp,
+      ip: data.ip || fallback.ip,
+      country: data.country || '',
+      city: data.city || '',
+      userAgent: data.userAgent || fallback.userAgent
+    };
+  } catch (_) {
+    return fallback;
+  }
+};
+
+App.utils._exportCompactSignaturePng = function(mode, drawCanvas, typedText) {
+  const out = document.createElement('canvas');
+  out.width = 480;
+  out.height = 136;
+  const octx = out.getContext('2d');
+  octx.clearRect(0, 0, out.width, out.height);
+
+  if (mode === 'type') {
+    const label = String(typedText || '').trim();
+    octx.fillStyle = '#0f295c';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    let fontSize = 42;
+    octx.font = `italic ${fontSize}px "Brush Script MT", "Segoe Script", Georgia, serif`;
+    while (octx.measureText(label).width > 440 && fontSize > 20) {
+      fontSize -= 2;
+      octx.font = `italic ${fontSize}px "Brush Script MT", "Segoe Script", Georgia, serif`;
+    }
+    octx.fillText(label, out.width / 2, out.height / 2);
+  } else if (drawCanvas) {
+    octx.drawImage(drawCanvas, 0, 0, out.width, out.height);
+  }
+  return out.toDataURL('image/png');
+};
+
+App.utils.handlePartnerSignAgreement = async function(user, prefix, opts) {
+  const { sigMode, hasDrawnStroke, canvas, typedInput, containerEl, onSuccessCallback } = opts || {};
+  const signerName = (document.getElementById(`${prefix}-sign-name`)?.value || '').trim();
+  const signerTitle = (document.getElementById(`${prefix}-sign-title`)?.value || '').trim();
+  const consentTerms = Boolean(document.getElementById(`${prefix}-consent-terms`)?.checked);
+  const consentEsign = Boolean(document.getElementById(`${prefix}-consent-esign`)?.checked);
+  const typedText = (typedInput?.value || '').trim();
+  const btn = document.getElementById(`${prefix}-sign-submit-btn`);
+
+  if (!signerName || !signerTitle) {
+    App.utils.showToast('Introduce tu nombre completo y cargo antes de firmar.', 'error');
+    return;
+  }
+  if (sigMode === 'draw' && !hasDrawnStroke) {
+    App.utils.showToast('Por favor, dibuja tu firma en el recuadro (o elige "Escribir Firma").', 'error');
+    return;
+  }
+  if (sigMode === 'type' && typedText.length < 3) {
+    App.utils.showToast('Escribe tu nombre completo en el campo de firma electrónica.', 'error');
+    return;
+  }
+  if (!consentTerms || !consentEsign) {
+    App.utils.showToast('Debes marcar las dos casillas de aceptación legal y firma electrónica.', 'error');
+    return;
+  }
+
+  const oldHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Registrando firma y generando certificado PDF...';
+  }
+
+  try {
+    const meta = await App.utils.fetchSignAuditMetadata();
+    const signatureDataUrl = App.utils._exportCompactSignaturePng(sigMode, canvas, typedText);
+    const model = App.buildAgreementModel(user, null, null);
+    const sha256 = await App.computeAgreementHash(model.canonicalText);
+
+    const signatureRecord = {
+      docRefCode: model.docRefCode,
+      version: '2.0-electronic',
+      roleVariant: model.targetRole,
+      docTitleEn: model.cfg.docTitleEn,
+      docTitleEs: model.cfg.docTitleEs,
+      signerName,
+      signerTitle,
+      signerEmail: user.email || (user.contractCompanyData && user.contractCompanyData.brokerEmail) || '',
+      signatureMode: sigMode === 'type' ? 'typed' : 'drawn',
+      signatureDataUrl,
+      signedAtUtc: meta.serverTimestamp,
+      ip: meta.ip,
+      geoCountry: meta.country || '',
+      geoCity: meta.city || '',
+      userAgent: meta.userAgent || (typeof navigator !== 'undefined' ? navigator.userAgent : ''),
+      sha256,
+      consentAccepted: true,
+      consentText: 'Express electronic acceptance under eIDAS / LSSI-CE / ESIGN Act; enters into force upon Portal validation by Megagestion Servicios Inmobiliarios S.L.',
+      status: 'partner_signed'
+    };
+
+    const updatedUserSnapshot = {
+      ...user,
+      agreementStatus: 'partner_signed',
+      agreementPartnerSignedAt: signatureRecord.signedAtUtc,
+      agreementSignature: signatureRecord
+    };
+
+    let signedPdfUrl = '';
+    try {
+      const pdfResult = await App.generateSignedAgreementPdf(updatedUserSnapshot, signatureRecord);
+      if (pdfResult && pdfResult.blob && !App.demoMode && App.storage) {
+        const storageRef = App.storage.ref(`agreements/${user.id}/partner_signed_${signatureRecord.docRefCode}.pdf`);
+        await storageRef.put(pdfResult.blob, { contentType: 'application/pdf' });
+        signedPdfUrl = await storageRef.getDownloadURL();
+      } else if (pdfResult) {
+        signedPdfUrl = `demo://agreements/${user.id}/partner_signed_${signatureRecord.docRefCode}.pdf`;
+      }
+    } catch (pdfErr) {
+      console.warn('[PartnerSign] Non-fatal PDF upload warning:', pdfErr);
+    }
+
+    const notifPayload = {
+      userId: user.id,
+      userName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || signerName,
+      userRole: user.role,
+      agencyName: (user.contractCompanyData && user.contractCompanyData.companyLegalName) || user.agencyName || user.brokerNameManual || '—',
+      email: user.email,
+      phone: user.phone || (user.contractCompanyData && user.contractCompanyData.brokerPhone) || '—',
+      type: 'partner_signed',
+      contractCompanyData: user.contractCompanyData || null,
+      agreementSignature: signatureRecord,
+      signedPdfUrl,
+      uploadedAt: signatureRecord.signedAtUtc,
+      status: 'pending_admin'
+    };
+
+    if (!App.demoMode && App.db) {
+      await App.db.collection('users').doc(user.id).update({
+        agreementStatus: 'partner_signed',
+        agreementPartnerSignedAt: signatureRecord.signedAtUtc,
+        agreementSignature: signatureRecord,
+        agreementSignedPdfUrl: signedPdfUrl
+      });
+
+      const existingSnap = await App.db.collection('agreement_notifications')
+        .where('userId', '==', user.id)
+        .where('status', '==', 'pending_admin')
+        .get();
+      if (!existingSnap.empty) {
+        const batch = App.db.batch();
+        let firstUpdated = false;
+        existingSnap.forEach(doc => {
+          if (!firstUpdated) {
+            batch.update(doc.ref, notifPayload);
+            firstUpdated = true;
+          } else {
+            batch.update(doc.ref, { status: 'superseded' });
+          }
+        });
+        await batch.commit();
+      } else {
+        await App.db.collection('agreement_notifications').add(notifPayload);
+      }
+    } else {
+      const demoUser = (App.demoData && App.demoData.users) ? App.demoData.users.find(u => u.id === user.id) : null;
+      if (demoUser) {
+        demoUser.agreementStatus = 'partner_signed';
+        demoUser.agreementPartnerSignedAt = signatureRecord.signedAtUtc;
+        demoUser.agreementSignature = signatureRecord;
+        demoUser.agreementSignedPdfUrl = signedPdfUrl;
+      }
+      if (App.demoData) {
+        App.demoData.agreementNotifications = App.demoData.agreementNotifications || [];
+        const existingIdx = App.demoData.agreementNotifications.findIndex(n => n.userId === user.id && n.status === 'pending_admin');
+        const demoNotif = { id: 'notif_' + Date.now(), ...notifPayload };
+        if (existingIdx >= 0) {
+          App.demoData.agreementNotifications[existingIdx] = demoNotif;
+        } else {
+          App.demoData.agreementNotifications.unshift(demoNotif);
+        }
+      }
+      if (App.auth && typeof App.auth.saveDemoData === 'function') App.auth.saveDemoData();
+    }
+
+    user.agreementStatus = 'partner_signed';
+    user.agreementPartnerSignedAt = signatureRecord.signedAtUtc;
+    user.agreementSignature = signatureRecord;
+    user.agreementSignedPdfUrl = signedPdfUrl;
+
+    try {
+      const sessionStr = localStorage.getItem('remax_session');
+      if (sessionStr) {
+        const sessionObj = JSON.parse(sessionStr);
+        if (sessionObj && sessionObj.id === user.id) {
+          sessionObj.agreementStatus = 'partner_signed';
+          sessionObj.agreementPartnerSignedAt = signatureRecord.signedAtUtc;
+          sessionObj.agreementSignature = signatureRecord;
+          sessionObj.agreementSignedPdfUrl = signedPdfUrl;
+          localStorage.setItem('remax_session', JSON.stringify(sessionObj));
+        }
+      }
+    } catch (_) {}
+
+    if (window.App && window.App.notifications && typeof window.App.notifications.onAgreementPartnerSigned === 'function') {
+      window.App.notifications.onAgreementPartnerSigned(user, signatureRecord).catch(console.warn);
+    }
+
+    App.utils.showToast('✍️ ¡Acuerdo firmado electrónicamente! Administración ha sido notificada para validarlo en 1 clic.', 'success');
+    if (typeof onSuccessCallback === 'function') {
+      onSuccessCallback();
+    } else if (containerEl) {
+      App.utils.renderContractDataSection(containerEl, user, prefix, onSuccessCallback);
+    }
+  } catch (err) {
+    console.error('[PartnerSign] Error signing agreement:', err);
+    App.utils.showToast('Error al registrar la firma electrónica: ' + (err.message || err), 'error');
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = oldHtml;
+    }
   }
 };
 
@@ -1594,7 +2179,9 @@ App.utils.handleSaveContractData = async function(user, prefix, onDone) {
       submittedByName:  `${user.firstName || ''} ${user.lastName || ''}`.trim()
     };
 
-    const newAgreementStatus = user.agreementStatus === 'signed' ? 'signed' : 'data_submitted';
+    const newAgreementStatus = (user.agreementStatus === 'signed' || user.agreementSigned)
+      ? 'signed'
+      : (user.agreementStatus === 'partner_signed' ? 'partner_signed' : 'data_submitted');
 
     const notifPayload = {
       userId: user.id,
@@ -1603,10 +2190,10 @@ App.utils.handleSaveContractData = async function(user, prefix, onDone) {
       agencyName: contractCompanyData.companyLegalName || user.agencyName || user.brokerNameManual || '—',
       email: user.email,
       phone: user.phone || contractCompanyData.brokerPhone || '—',
-      type: 'contract_data_submitted',
+      type: newAgreementStatus === 'partner_signed' ? 'partner_signed' : 'contract_data_submitted',
       contractCompanyData: contractCompanyData,
       uploadedAt: now,
-      status: 'pending_admin'
+      status: newAgreementStatus === 'signed' ? 'signed' : 'pending_admin'
     };
 
     if (!App.demoMode && App.db) {
@@ -1627,7 +2214,6 @@ App.utils.handleSaveContractData = async function(user, prefix, onDone) {
       }
       if (App.demoData) {
         App.demoData.agreementNotifications = App.demoData.agreementNotifications || [];
-        // Replace existing pending_admin notification for same user or push new
         const existingIdx = App.demoData.agreementNotifications.findIndex(n => n.userId === user.id && n.status === 'pending_admin');
         const demoNotif = { id: 'notif_' + Date.now(), ...notifPayload };
         if (existingIdx >= 0) {
@@ -1661,7 +2247,7 @@ App.utils.handleSaveContractData = async function(user, prefix, onDone) {
       window.App.notifications.onContractDataSubmitted(user, contractCompanyData).catch(console.warn);
     }
 
-    App.utils.showToast('✅ ¡Datos fiscales y bancarios guardados! Administración ha recibido la notificación para preparar vuestro contrato.', 'success');
+    App.utils.showToast('✅ Datos fiscales guardados. ¡Ya puedes revisar y firmar tu acuerdo electrónicamente en el Paso 2!', 'success');
     if (typeof onDone === 'function') onDone();
   } catch (err) {
     console.error('[ContractData] Error saving contract company data:', err);

@@ -384,6 +384,61 @@
     }
   }
 
+  async function onAgreementPartnerSigned(user, signatureRecord) {
+    const sig = signatureRecord || {};
+    const name = `${user.firstName || ''} ${user.lastName || ''}`.trim() || sig.signerName || user.email;
+    const cd = user.contractCompanyData || {};
+    const shortHash = sig.sha256 ? String(sig.sha256).slice(0, 16) : '—';
+    const emailData = {
+      user_type:     `✍️ Acuerdo Firmado Electrónicamente — Validar en 1 Clic (${roleLabel(user.role)})`,
+      user_name:     name,
+      user_email:    user.email || sig.signerEmail || '—',
+      user_country:  cd.country || user.country || '—',
+      user_agency:   `${cd.companyLegalName || user.agencyName || '—'} (Firmante: ${sig.signerName || name})`,
+      user_phone:    cd.brokerPhone || user.phone || '—',
+      registered_at: fmtDate(sig.signedAtUtc || new Date().toISOString()),
+      source:        `Ref: ${sig.docRefCode || '—'} | IP: ${sig.ip || '—'} | SHA-256: ${shortHash}... | Listo para validar en 1 clic`,
+      admin_url:     'https://thespainconnection.com/app.html#admin/agreements'
+    };
+
+    const targetList = Array.isArray(ADMIN_EMAILS) && ADMIN_EMAILS.length ? ADMIN_EMAILS : [ADMIN_EMAIL];
+    for (const target of targetList) {
+      await sendEmail(EMAILJS_TEMPLATE_NEW_REG, emailData, target);
+    }
+  }
+
+  async function onAgreementValidated(user, signatureRecord) {
+    const sig = signatureRecord || {};
+    const name = `${user.firstName || ''} ${user.lastName || ''}`.trim() || sig.signerName || user.email;
+    const partnerEmail = (user.email || sig.signerEmail || '').trim();
+    const cd = user.contractCompanyData || {};
+
+    if (partnerEmail) {
+      await sendEmail(EMAILJS_TEMPLATE_USER_APPROVED, {
+        user_name:  name,
+        user_email: partnerEmail,
+        login_url:  'https://thespainconnection.com/app.html#' + (user.role || 'broker') + '/documents'
+      }, partnerEmail);
+    }
+
+    const emailData = {
+      user_type:     `✅ Acuerdo Validado y Activo (${roleLabel(user.role)})`,
+      user_name:     name,
+      user_email:    partnerEmail || '—',
+      user_country:  cd.country || user.country || '—',
+      user_agency:   cd.companyLegalName || user.agencyName || '—',
+      user_phone:    cd.brokerPhone || user.phone || '—',
+      registered_at: fmtDate(sig.validatedAtUtc || new Date().toISOString()),
+      source:        `Ref: ${sig.docRefCode || '—'} | Validado por: ${sig.validatedByName || 'Admin'} | Sello Corporativo Activo`,
+      admin_url:     'https://thespainconnection.com/app.html#admin/agreements'
+    };
+
+    const targetList = Array.isArray(ADMIN_EMAILS) && ADMIN_EMAILS.length ? ADMIN_EMAILS : [ADMIN_EMAIL];
+    for (const target of targetList) {
+      await sendEmail(EMAILJS_TEMPLATE_NEW_REG, emailData, target);
+    }
+  }
+
   // ── Expose on App namespace ────────────────────────────────────────────────
   window.App = window.App || {};
   window.App.notifications = {
@@ -394,7 +449,9 @@
     onUserStatusChange,
     onAdminChangeRequested,
     onNewSurveyFeedback,
-    onContractDataSubmitted
+    onContractDataSubmitted,
+    onAgreementPartnerSigned,
+    onAgreementValidated
   };
 })();
 

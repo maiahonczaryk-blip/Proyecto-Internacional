@@ -1,18 +1,45 @@
 /* ============================================================
    RE/MAX Inmomás — Role-Based Referral & Collaboration Agreement Generator
    ============================================================
-   Generates a downloadable MS Word (.doc) contract dynamically
-   adapted to the registered user's role:
-   • embajador   → Acuerdo Marco de Embajador y Red Paraguas
-   • colaborador → Acuerdo de Colaboración Estratégica y Referidos
-   • broker      → Acuerdo Marco de Agencia / Broker (Master Referral Agreement)
-   • realtor     → Acuerdo de Colaboración de Agente Inmobiliario (Realtor)
+   Generates a downloadable MS Word (.doc), live HTML preview,
+   canonical SHA-256 model, and certified multi-page PDF with
+   Official Corporate Electronic Seal & Audit Certificate:
+   • embajador      → Acuerdo Marco de Embajador y Red Paraguas
+   • colaborador    → Acuerdo de Colaboración Estratégica y Referidos
+   • broker         → Acuerdo Marco de Agencia / Broker (Master Referral Agreement)
+   • realtor_direct → Acuerdo Directo de Agente Inmobiliario (15%)
+   • realtor_broker → Acuerdo de Agente Inmobiliario vía Broker (25%)
    ============================================================ */
 
 ;(function() {
   'use strict';
 
   window.App = window.App || {};
+
+  const PDFLIB_URL = 'js/vendor/pdf-lib.min.js';
+
+  const SHARED_CLAUSES = [
+    {
+      title: '6. Settlement &amp; Tax Compliance / Liquidación y Cumplimiento Fiscal',
+      en: 'Referral fees shall be wired to Party A within <strong>30 business days</strong> of public deed closing before Notary in Spain and receipt of clear commission funds by RE/MAX Inmomás. Non-resident entities or professionals must provide a commercial invoice and a valid tax residency certificate (e.g., <strong>IRS Form W-8BEN-E / W-8BEN</strong> for US residents, or equivalent double-taxation treaty certificate) prior to payment to prevent local Spanish withholding tax.',
+      es: 'Los honorarios se transferirán a la Parte A dentro de los <strong>30 días hábiles</strong> posteriores a la firma de escritura pública ante Notario en España y cobro efectivo de los honorarios por RE/MAX Inmomás. Las entidades o profesionales no residentes deberán aportar factura comercial y certificado de residencia fiscal (ej. formulario <strong>IRS W-8BEN-E / W-8BEN</strong> en EE. UU., o certificado equivalente de convenio de doble imposición) antes del pago para evitar retenciones fiscales en España.'
+    },
+    {
+      title: '7. Duration &amp; Termination / Vigencia y Resolución',
+      en: 'This Agreement is effective for an initial period of <strong>12 months</strong> from the date of signature, automatically renewing for successive 12-month periods unless either party provides <strong>60 days\' written notice</strong> of termination. Termination shall not affect rights on clients already registered prior to the termination date.',
+      es: 'Este Acuerdo tendrá una vigencia inicial de <strong>12 meses</strong> desde la fecha de firma, renovándose automáticamente por períodos anuales sucesivos salvo preaviso por escrito de <strong>60 días</strong> por cualquiera de las partes. La resolución no afectará los derechos sobre clientes ya registrados con anterioridad.'
+    },
+    {
+      title: '8. Governing Law / Ley Aplicable',
+      en: 'This agreement is governed by the laws of Spain. Any disputes shall be submitted exclusively to the Courts of Alicante, Spain.',
+      es: 'Este acuerdo se rige por la legislación española. Cualquier controversia se someterá exclusivamente a los Juzgados y Tribunales de Alicante, España.'
+    },
+    {
+      title: '9. Electronic Execution, Binding Offer &amp; Activation / Contratación Electrónica, Oferta Vinculante y Activación',
+      en: 'Publication of this Agreement in the official RE/MAX Inmomás / The Spain Connection Partner Portal constitutes a binding commercial offer by Megagestión Servicios Inmobiliarios S.L. (CIF B-54829767), authenticated by its Official Corporate Electronic Seal. Execution is perfected upon electronic signature and express acceptance by Party A within the Portal, entering into full legal force and effect upon administrative validation and activation in the Portal by Party B (without requiring a separate handwritten countersignature). Both Parties expressly acknowledge the full legal validity, binding nature, and evidentiary admissibility of this electronic execution and its Electronic Audit Certificate (UTC timestamp, IP address, verified account email, and SHA-256 document hash) pursuant to EU Regulation 910/2014 (eIDAS), Spanish Law 34/2002 (LSSI-CE), Articles 1254, 1258, and 1262 of the Spanish Civil Code, and, where applicable, the US ESIGN Act / UETA and Canadian Electronic Commerce Acts.',
+      es: 'La puesta a disposición de este Acuerdo en el Portal oficial de RE/MAX Inmomás / The Spain Connection constituye una oferta mercantil vinculante emitida por Megagestión Servicios Inmobiliarios S.L. (CIF B-54829767), autenticada mediante su Sello Electrónico Corporativo Oficial. La contratación se perfecciona mediante la firma electrónica y aceptación expresa de la Parte A dentro del Portal, entrando en pleno vigor y efectos jurídicos tras su validación y activación administrativa en el Portal por la Parte B (sin necesidad de contrafirma manuscrita adicional). Ambas Partes reconocen expresamente la plena validez jurídica, fuerza vinculante y eficacia probatoria de esta firma electrónica y de su Certificado de Evidencia Electrónica (sello de tiempo UTC, dirección IP, correo autenticado y huella criptográfica SHA-256) conforme al Reglamento (UE) 910/2014 (eIDAS), la Ley 34/2002 (LSSI-CE), los artículos 1254, 1258 y 1262 del Código Civil español y, en lo aplicable, la normativa ESIGN Act / UETA (EE. UU.) y leyes de comercio electrónico de Canadá.'
+    }
+  ];
 
   function resolveTargetRole(userData, agentData, fallbackUser) {
     if (userData && userData.templateRole) {
@@ -77,7 +104,8 @@
                 <strong>💡 Umbrella &amp; Direct Examples / Ejemplos de Liquidación (€400,000 Purchase → €20,000 Buyer Fee):</strong><br>
                 • <strong>Umbrella Network (+15%):</strong> Ambassador A receives <strong>€3,000 EUR</strong> while Broker keeps 25% (€5,000), Direct Agent keeps 15% (€3,000), or Collaborator keeps 10% (€2,000).<br>
                 • <strong>Direct Buyer Referral (25%):</strong> Ambassador A receives <strong>€5,000 EUR</strong> (wire/transferencia).
-              </div>`
+              </div>`,
+            examplePlain: 'Umbrella & Direct Examples (€400,000 Purchase -> €20,000 Buyer Fee): Umbrella Network (+15%): Ambassador A receives €3,000 EUR while Broker keeps 25% (€5,000), Direct Agent keeps 15% (€3,000), or Collaborator keeps 10% (€2,000). Direct Buyer Referral (25%): Ambassador A receives €5,000 EUR (wire/transfer).'
           },
           {
             title: '4. Payment &amp; Network Hierarchy Rules / Liquidación y Reglas de Jerarquía',
@@ -130,7 +158,8 @@
                 • Purchase price / Precio de compra: <strong>€400,000</strong><br>
                 • Gross buyer commission (5%) / Comisión bruta comprador (5%): <strong>€20,000</strong><br>
                 • Success fee to Collaborator A (10%) / Pago a éxito Colaborador A: <strong>€2,000 EUR</strong> (wire/transferencia)
-              </div>`
+              </div>`,
+            examplePlain: 'Example (10% Success-Based Collaborator Fee): Purchase price €400,000 -> Gross buyer commission (5%) €20,000 -> Success fee to Collaborator A (10%): €2,000 EUR (wire/transfer).'
           },
           {
             title: '4. Direct Collaborator Settlement / Pago Directo al Colaborador',
@@ -183,7 +212,8 @@
                 • Purchase price / Precio de compra: <strong>€400,000</strong><br>
                 • Gross buyer commission (5%) / Comisión bruta (5%): <strong>€20,000</strong><br>
                 • Referral fee to Broker A (25%) / Pago a Agencia Broker A: <strong>€5,000 EUR</strong> (wire/transferencia)
-              </div>`
+              </div>`,
+            examplePlain: 'Example (25% Brokerage Split): Purchase price €400,000 -> Gross buyer commission (5%) €20,000 -> Referral fee to Broker A (25%): €5,000 EUR (wire/transfer).'
           },
           {
             title: '4. Broker-to-Broker Compensation / Compensación de Agencia a Agencia',
@@ -236,7 +266,8 @@
                 • Purchase price / Precio de compra: <strong>€400,000</strong><br>
                 • Gross buyer commission (5%) / Comisión bruta comprador (5%): <strong>€20,000</strong><br>
                 • Direct fee to Agent A (15%) / Pago directo al Agente A: <strong>€3,000 EUR</strong> (wire/transferencia)
-              </div>`
+              </div>`,
+            examplePlain: 'Example (15% Direct Agent Split): Purchase price €400,000 -> Gross buyer commission (5%) €20,000 -> Direct fee to Agent A (15%): €3,000 EUR (wire/transfer).'
           },
           {
             title: '4. Direct Settlement to Agent / Liquidación Directa al Agente',
@@ -289,7 +320,8 @@
                 • Purchase price / Precio de compra: <strong>€400,000</strong><br>
                 • Gross buyer commission (5%) / Comisión bruta (5%): <strong>€20,000</strong><br>
                 • Referral fee to Brokerage Party A (25%) / Pago a la Agencia Parte A: <strong>€5,000 EUR</strong> (for internal split with Realtor)
-              </div>`
+              </div>`,
+            examplePlain: 'Example (25% Brokerage Channel Split): Purchase price €400,000 -> Gross buyer commission (5%) €20,000 -> Referral fee to Brokerage Party A (25%): €5,000 EUR (for internal split with Realtor).'
           },
           {
             title: '4. Brokerage Settlement &amp; Realtor Attribution / Liquidación a Agencia y Atribución al Agente',
@@ -308,15 +340,108 @@
     return configs[role] || configs.broker;
   }
 
-  /**
-   * generateReferralAgreementDoc(userData, agentData)
-   * Creates and downloads a Word-compatible .doc file dynamically tailored
-   * to Embajador, Colaborador, Broker, or Realtor.
-   * @param {Object} userData - User profile object (or { isTemplate: true, templateRole: 'embajador'|'colaborador'|'broker'|'realtor' })
-   * @param {Object} agentData - Optional Referring Agent object (e.g. when a Broker exports a team Realtor's agreement)
-   * @param {Object} options - Optional { preview: true } to display the agreement in a modal instead of downloading
-   */
-  App.generateReferralAgreementDoc = function(userData, agentData, options) {
+  function decodeHtmlAndStrip(raw) {
+    return String(raw || '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|tr|h[1-6])>/gi, '\n')
+      .replace(/<[^>]*>/g, '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&bull;/g, '-')
+      .replace(/&copy;/g, '(c)')
+      .replace(/&euro;/g, 'EUR')
+      .replace(/&rarr;/g, '->')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function sanitizeWinAnsi(raw) {
+    let s = decodeHtmlAndStrip(raw);
+    const replacements = {
+      '→': '->',
+      '←': '<-',
+      '↔': '<->',
+      '•': '-',
+      '·': '-',
+      '–': '-',
+      '—': '-',
+      '‘': "'",
+      '’': "'",
+      '“': '"',
+      '”': '"',
+      '…': '...',
+      '€': 'EUR ',
+      '✅': '[OK]',
+      '✓': '[OK]',
+      '✔': '[OK]',
+      '❌': '[X]',
+      '⚠️': '[!]',
+      '⚠': '[!]',
+      '💡': '*',
+      '👑': '',
+      '🤝': '',
+      '🏢': '',
+      '🏠': '',
+      '📋': '',
+      '✍️': '',
+      '✍': '',
+      '🔐': '',
+      '📄': '',
+      '📥': '',
+      '👁️': '',
+      '👁': '',
+      '🔔': '',
+      '🕒': '',
+      '1️⃣': '1.',
+      '2️⃣': '2.',
+      '3️⃣': '3.',
+      '\u00A0': ' ',
+      '\u200B': '',
+      '\uFE0F': ''
+    };
+    Object.keys(replacements).forEach(k => {
+      s = s.split(k).join(replacements[k]);
+    });
+    // Strip any character outside standard WinAnsi range (printable ASCII 0x20-0x7E and Latin-1 0xA0-0xFF, plus newline)
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const code = s.charCodeAt(i);
+      if (code === 10 || (code >= 32 && code <= 126) || (code >= 160 && code <= 255)) {
+        out += s[i];
+      }
+    }
+    return out.replace(/ +/g, ' ').replace(/EUR\s+([0-9])/g, 'EUR $1').trim();
+  }
+
+  function escHtml(val) {
+    return (App.utils && typeof App.utils.escapeHtml === 'function')
+      ? App.utils.escapeHtml(String(val ?? ''))
+      : String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+  }
+
+  function formatUtcAndMadrid(isoString) {
+    if (!isoString) return '—';
+    try {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return String(isoString);
+      const utc = d.toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      return utc;
+    } catch (_) {
+      return String(isoString);
+    }
+  }
+
+  function buildAgreementModel(userData, agentData, signatureOverride) {
     const isTemplate = Boolean(userData && userData.isTemplate);
     const sessionUser = (App.auth && typeof App.auth.getCurrentUser === 'function') ? App.auth.getCurrentUser() : null;
     const user = isTemplate ? {} : (userData || sessionUser || {});
@@ -324,17 +449,19 @@
     const cfg = getDocRoleConfig(targetRole);
     const cd = user.contractCompanyData || {};
     const agent = agentData || {};
-
-    const esc = (val) => (App.utils && typeof App.utils.escapeHtml === 'function')
-      ? App.utils.escapeHtml(String(val ?? ''))
-      : String(val ?? '');
+    const sigRec = signatureOverride || (!isTemplate ? (user.agreementSignature || null) : null);
 
     const userFullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
     const isDirectSignerRole = ['embajador', 'colaborador', 'broker', 'realtor_direct'].includes(targetRole);
 
     const signerName = isTemplate
       ? '___________________'
-      : (cd.brokerFullName || cd.brokerSignerName || (isDirectSignerRole ? userFullName : (user.brokerNameManual || userFullName)) || '___________________');
+      : (sigRec && sigRec.signerName) ||
+        cd.brokerFullName || cd.brokerSignerName ||
+        (isDirectSignerRole ? userFullName : (user.brokerNameManual || userFullName)) ||
+        '___________________';
+
+    const signerTitle = (sigRec && sigRec.signerTitle) || cfg.sigDefaultTitle;
 
     const legalEntity = isTemplate
       ? '___________________'
@@ -347,7 +474,6 @@
     const phone      = isTemplate ? '___________________' : (cd.brokerPhone || cd.brokerSignerPhone || user.phone || '___________________');
     const country    = isTemplate ? '___________________' : (cd.country || cd.fiscalCountry || user.country || 'United States / Canada');
 
-    // Extra role-specific row value in Party A table
     let extraRowValue = '___________________';
     const agentName = (agent.firstName && agent.lastName)
       ? `${agent.firstName} ${agent.lastName}`.trim()
@@ -371,17 +497,64 @@
         : `${agentName || '___________________'}${agentEmail ? ` (${agentEmail})` : ''}`;
     }
 
-    // Bank Account Details
     const bankHolder  = isTemplate ? '___________________' : (cd.bankAccountHolder || cd.companyLegalName || (['colaborador', 'realtor_direct'].includes(targetRole) ? userFullName : '') || '___________________');
     const bankName    = isTemplate ? '___________________' : (cd.bankName || '___________________');
     const bankAccount = isTemplate ? '___________________' : (cd.bankAccountNumber || '___________________');
     const bankSwift   = isTemplate ? '___________________' : (cd.bankSwiftRouting || '___________________');
     const bankAddress = isTemplate ? '___________________' : (cd.bankAddress || '___________________');
 
-    const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    const docRefCode = `${cfg.refPrefix}-${Date.now().toString().slice(-6)}`;
+    const refSeed = (user.id || 'TPL').toString().replace(/[^A-Za-z0-9]/g, '').slice(-4).toUpperCase() || '0001';
+    const docRefCode = (sigRec && sigRec.docRefCode)
+      ? sigRec.docRefCode
+      : `${cfg.refPrefix}-${refSeed}-${Date.now().toString().slice(-6)}`;
 
-    const dynamicClausesHtml = cfg.clauses.map(cl => `
+    const docDateObj = (sigRec && sigRec.signedAtUtc) ? new Date(sigRec.signedAtUtc) : new Date();
+    const today = isNaN(docDateObj.getTime())
+      ? new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+      : docDateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+    const allClauses = [...cfg.clauses, ...SHARED_CLAUSES];
+    const isActivated = Boolean(
+      !isTemplate && (
+        user.agreementStatus === 'signed' ||
+        user.agreementSigned === true ||
+        (sigRec && sigRec.status === 'signed')
+      )
+    );
+    const isPartnerSigned = Boolean(
+      !isTemplate && (
+        isActivated ||
+        user.agreementStatus === 'partner_signed' ||
+        (sigRec && (sigRec.status === 'partner_signed' || sigRec.signedAtUtc))
+      )
+    );
+
+    const validatedDateText = (sigRec && sigRec.validatedAtUtc)
+      ? formatUtcAndMadrid(sigRec.validatedAtUtc)
+      : (user.agreementSignedAt ? formatUtcAndMadrid(user.agreementSignedAt) : '');
+
+    const partyASignedDateText = (sigRec && sigRec.signedAtUtc)
+      ? formatUtcAndMadrid(sigRec.signedAtUtc)
+      : '___________________________';
+
+    const partyASignatureVisualHtml = (sigRec && sigRec.signatureDataUrl)
+      ? `<div style="margin:10pt 0 6pt; padding:6pt; border:1pt dashed #cbd5e1; border-radius:4pt; background:#ffffff; text-align:center;">
+           <img src="${sigRec.signatureDataUrl}" alt="Partner Electronic Signature" style="max-height:54px; max-width:100%; object-fit:contain;" />
+           <div style="font-size:7.5pt; color:#047857; font-weight:bold; margin-top:2pt;">Electronic Signature Recorded (${escHtml(sigRec.signatureMode === 'typed' ? 'Typed' : 'Drawn')})</div>
+         </div>`
+      : `<div class="sig-line" style="margin-top:30pt;"></div><p class="sig-field">Signature / Firma</p>`;
+
+    const sealStatusBadgeHtml = isActivated
+      ? `<div style="margin-top:8pt; padding:4pt 8pt; background:#dcfce7; border:1pt solid #16a34a; color:#166534; font-weight:bold; font-size:8.5pt; text-align:center;">
+           VALIDATED &amp; ACTIVE / VALIDADO Y ACTIVO<br>
+           <span style="font-weight:normal; font-size:7.8pt;">${escHtml(validatedDateText)}</span>
+         </div>`
+      : `<div style="margin-top:8pt; padding:4pt 8pt; background:#eff6ff; border:1pt solid #1d4ed8; color:#1e40af; font-weight:bold; font-size:8.5pt; text-align:center;">
+           BINDING OFFER — ACTIVE UPON PORTAL VALIDATION<br>
+           <span style="font-weight:normal; font-size:7.8pt;">Oferta vinculante · Activo tras validación en Portal</span>
+         </div>`;
+
+    const dynamicClausesHtml = allClauses.map(cl => `
       <div class="clause">
         <h3>${cl.title}</h3>
         <p>${cl.en}</p>
@@ -393,7 +566,7 @@
     const realtorAckBlockHtml = targetRole === 'realtor_broker' ? `
       <br>
       <div class="sig-line"></div>
-      <p class="sig-field">Referring Realtor / Agente Referente: <strong>${esc(isTemplate ? '___________________' : (agentName || '___________________'))}</strong></p>
+      <p class="sig-field">Referring Realtor / Agente Referente: <strong>${escHtml(isTemplate ? '___________________' : (agentName || '___________________'))}</strong></p>
     ` : '';
 
     const html = `
@@ -403,7 +576,7 @@
       xmlns="http://www.w3.org/TR/REC-html40">
 <head>
   <meta charset="UTF-8">
-  <title>${esc(cfg.docTitleEn)} — RE/MAX Inmomás</title>
+  <title>${escHtml(cfg.docTitleEn)} — RE/MAX Inmomás</title>
   <!--[if gte mso 9]>
   <xml>
     <w:WordDocument>
@@ -427,7 +600,7 @@
     h1 { font-size: 16pt; color: ${cfg.headerColor}; text-align: center; margin-bottom: 2pt; font-weight: bold; }
     h2 { font-size: 12pt; color: #e11b22; text-align: center; margin-bottom: 16pt; font-weight: 600; }
     h3 { font-size: 11pt; color: ${cfg.headerColor}; font-weight: bold; margin-top: 16pt; margin-bottom: 6pt; border-bottom: 1.5pt solid ${cfg.headerColor}; padding-bottom: 2pt; }
-    .header-bar { 
+    .header-bar {
       border-top: 4pt solid #e11b22;
       border-bottom: 2pt solid ${cfg.headerColor};
       padding: 12pt 0;
@@ -446,6 +619,8 @@
     .signatures { margin-top: 32pt; page-break-inside: avoid; }
     .sig-field { font-size: 10pt; color: #2c3e50; margin: 4pt 0; }
     .sig-line { border-bottom: 1pt solid #2c3e50; margin: 24pt 0 4pt; width: 90%; }
+    .corp-seal { border: 2pt solid #003da5; background: #f8fbff; padding: 10pt 12pt; border-radius: 6pt; }
+    .corp-seal-header { background: #003da5; color: #ffffff; font-size: 8.5pt; font-weight: bold; letter-spacing: 0.8pt; text-align: center; padding: 4pt 6pt; margin: -10pt -12pt 8pt; text-transform: uppercase; }
     .footer { margin-top: 30pt; padding-top: 12pt; border-top: 1pt solid #ecf0f1; font-size: 8.5pt; color: #95a5a6; text-align: center; }
   </style>
 </head>
@@ -454,17 +629,17 @@
   <!-- Header -->
   <div class="header-bar">
     <img src="https://proyecto-internacional.vercel.app/LOGO_NUEVO_REMAX_Inmom%C3%A1s_RGB_AZUL-01.png" alt="RE/MAX Inmomás" style="height:60px;">
-    <p>International Referral Division / División Internacional de Referidos</p>
+    <p>International Referral Division / División Internacional de Referidos · The Spain Connection</p>
   </div>
 
   <p style="text-align:center; margin-bottom:4pt;">
-    <strong style="font-size:15pt; color:${cfg.headerColor};">${esc(cfg.docTitleEn)}</strong>
+    <strong style="font-size:15pt; color:${cfg.headerColor};">${escHtml(cfg.docTitleEn)}</strong>
   </p>
   <p style="text-align:center; font-size:11pt; color:#e11b22; margin-bottom:6pt; font-weight:bold;">
-    ${esc(cfg.docTitleEs)}
+    ${escHtml(cfg.docTitleEs)}
   </p>
   <p class="doc-ref">
-    Date / Fecha: <strong>${today}</strong> &nbsp;|&nbsp; Ref: <strong>${docRefCode}</strong>
+    Date / Fecha: <strong>${today}</strong> &nbsp;|&nbsp; Ref: <strong>${escHtml(docRefCode)}</strong>
   </p>
 
   <!-- Party A & Party B Cards -->
@@ -473,15 +648,15 @@
       <td style="width:50%; vertical-align:top; padding:0;">
         <div class="broker-title">${cfg.partyATitle}</div>
         <table style="margin-bottom:0; border-top:none;">
-          <tr><th>${esc(cfg.legalNameLabel)}</th><td>${esc(legalEntity)}</td></tr>
-          <tr><th>${esc(cfg.taxIdLabel)}</th><td>${esc(taxId)}</td></tr>
-          <tr><th>${esc(cfg.signerLabel)}</th><td>${esc(signerName)}</td></tr>
-          <tr><th>${esc(cfg.licenseLabel)}</th><td>${esc(licenseNum)}</td></tr>
-          <tr><th>Registered Address / Domicilio</th><td>${esc(fiscalAddr)}</td></tr>
-          <tr><th>Country / País</th><td>${esc(country)}</td></tr>
-          <tr><th>Email</th><td>${esc(email)}</td></tr>
-          <tr><th>Phone / Teléfono</th><td>${esc(phone)}</td></tr>
-          <tr><th>${esc(cfg.extraRowLabel)}</th><td>${esc(extraRowValue)}</td></tr>
+          <tr><th>${escHtml(cfg.legalNameLabel)}</th><td>${escHtml(legalEntity)}</td></tr>
+          <tr><th>${escHtml(cfg.taxIdLabel)}</th><td>${escHtml(taxId)}</td></tr>
+          <tr><th>${escHtml(cfg.signerLabel)}</th><td>${escHtml(signerName)}</td></tr>
+          <tr><th>${escHtml(cfg.licenseLabel)}</th><td>${escHtml(licenseNum)}</td></tr>
+          <tr><th>Registered Address / Domicilio</th><td>${escHtml(fiscalAddr)}</td></tr>
+          <tr><th>Country / País</th><td>${escHtml(country)}</td></tr>
+          <tr><th>Email</th><td>${escHtml(email)}</td></tr>
+          <tr><th>Phone / Teléfono</th><td>${escHtml(phone)}</td></tr>
+          <tr><th>${escHtml(cfg.extraRowLabel)}</th><td>${escHtml(extraRowValue)}</td></tr>
         </table>
       </td>
       <td style="width:4%; border:none; background:none;"></td>
@@ -504,87 +679,54 @@
   <table>
     <tr>
       <td colspan="4" class="broker-title" style="background:#1e3a8a; border-color:#1e3a8a;">
-        ${esc(cfg.bankBoxTitle)}
+        ${escHtml(cfg.bankBoxTitle)}
       </td>
     </tr>
     <tr>
       <th style="width:22%;">Account Holder / Titular</th>
-      <td style="width:28%;">${esc(bankHolder)}</td>
+      <td style="width:28%;">${escHtml(bankHolder)}</td>
       <th style="width:22%;">Bank Name / Banco</th>
-      <td style="width:28%;">${esc(bankName)}</td>
+      <td style="width:28%;">${escHtml(bankName)}</td>
     </tr>
     <tr>
       <th>Account # / IBAN</th>
-      <td>${esc(bankAccount)}</td>
+      <td>${escHtml(bankAccount)}</td>
       <th>SWIFT / BIC / Routing (ABA)</th>
-      <td>${esc(bankSwift)}</td>
+      <td>${escHtml(bankSwift)}</td>
     </tr>
     <tr>
       <th>Bank Address / Dirección</th>
-      <td colspan="3">${esc(bankAddress)}</td>
+      <td colspan="3">${escHtml(bankAddress)}</td>
     </tr>
   </table>
 
-  <!-- Clauses 1 to 5 (Role-Specific) -->
+  <!-- Clauses 1 to 9 -->
   ${dynamicClausesHtml}
 
-  <!-- Clause 6 -->
-  <div class="clause">
-    <h3>6. Settlement &amp; Tax Compliance / Liquidación y Cumplimiento Fiscal</h3>
-    <p>Referral fees shall be wired to Party A within <strong>30 business days</strong> of public deed closing before Notary in Spain and receipt of clear commission funds by RE/MAX Inmomás. Non-resident entities or professionals must provide a commercial invoice and a valid tax residency certificate (e.g., <strong>IRS Form W-8BEN-E / W-8BEN</strong> for US residents, or equivalent double-taxation treaty certificate) prior to payment to prevent local Spanish withholding tax.</p>
-    <span class="lang-divider">Los honorarios se transferirán a la Parte A dentro de los <strong>30 días hábiles</strong> posteriores a la firma de escritura pública ante Notario en España y cobro efectivo de los honorarios por RE/MAX Inmomás. Las entidades o profesionales no residentes deberán aportar factura comercial y certificado de residencia fiscal (ej. formulario <strong>IRS W-8BEN-E / W-8BEN</strong> en EE. UU., o certificado equivalente de convenio de doble imposición) antes del pago para evitar retenciones fiscales en España.</span>
-  </div>
-
-  <!-- Clause 7 -->
-  <div class="clause">
-    <h3>7. Duration &amp; Termination / Vigencia y Resolución</h3>
-    <p>This Agreement is effective for an initial period of <strong>12 months</strong> from the date of signature, automatically renewing for successive 12-month periods unless either party provides <strong>60 days' written notice</strong> of termination. Termination shall not affect rights on clients already registered prior to the termination date.</p>
-    <span class="lang-divider">Este Acuerdo tendrá una vigencia inicial de <strong>12 meses</strong> desde la fecha de firma, renovándose automáticamente por períodos anuales sucesivos salvo preaviso por escrito de <strong>60 días</strong> por cualquiera de las partes. La resolución no afectará los derechos sobre clientes ya registrados con anterioridad.</span>
-  </div>
-
-  <!-- Clause 8 -->
-  <div class="clause">
-    <h3>8. Governing Law / Ley Aplicable</h3>
-    <p>This agreement is governed by the laws of Spain. Any disputes shall be submitted exclusively to the Courts of Alicante, Spain.</p>
-    <span class="lang-divider">Este acuerdo se rige por la legislación española. Cualquier controversia se someterá exclusivamente a los Juzgados y Tribunales de Alicante, España.</span>
-  </div>
-
-  <!-- Signatures -->
+  <!-- Signatures & Corporate Electronic Seal -->
   <div class="signatures">
-    <h3 style="text-align:center; border:none; margin-bottom:16pt;">Signatures / Firmas</h3>
+    <h3 style="text-align:center; border:none; margin-bottom:16pt;">Electronic Execution &amp; Corporate Seal / Firma Electrónica y Sello Corporativo</h3>
     <table>
       <tr>
         <td style="width:48%; vertical-align:top; padding:12pt;">
           <strong>${cfg.sigHeaderA}</strong>
-          <br><br>
-          <div class="sig-line" style="margin-top:30pt;"></div>
-          <p class="sig-field">Signature / Firma</p>
-          <br>
-          <div class="sig-line"></div>
-          <p class="sig-field">Print Name / Nombre: <strong>${esc(signerName)}</strong></p>
-          <br>
-          <div class="sig-line"></div>
-          <p class="sig-field">Role / Cargo: <strong>${esc(isTemplate ? cfg.sigDefaultTitle : cfg.sigDefaultTitle)}</strong></p>
+          ${partyASignatureVisualHtml}
+          <p class="sig-field">Print Name / Nombre: <strong>${escHtml(signerName)}</strong></p>
+          <p class="sig-field">Role / Cargo: <strong>${escHtml(signerTitle)}</strong></p>
           ${realtorAckBlockHtml}
-          <br>
-          <div class="sig-line"></div>
-          <p class="sig-field">Date / Fecha: ___________________________</p>
+          <p class="sig-field">Date / Fecha: <strong>${escHtml(partyASignedDateText)}</strong></p>
+          ${isPartnerSigned && sigRec && sigRec.sha256 ? `<p class="sig-field" style="font-size:8pt; color:#64748b;">Ref: ${escHtml(docRefCode)} · Hash: ${escHtml(String(sigRec.sha256).slice(0, 16))}…</p>` : ''}
         </td>
         <td style="width:4%; border:none; background:none;"></td>
         <td style="width:48%; vertical-align:top; padding:12pt;">
-          <strong>Party B — Megagestión (RE/MAX Inmomás)</strong>
-          <br><br>
-          <div class="sig-line" style="margin-top:30pt;"></div>
-          <p class="sig-field">Signature / Firma</p>
-          <br>
-          <div class="sig-line"></div>
-          <p class="sig-field">Print Name / Nombre: <strong>José Martínez Sánchez</strong></p>
-          <br>
-          <div class="sig-line"></div>
-          <p class="sig-field">Title / Cargo: <strong>Managing Broker / Corredor de la Oficina</strong></p>
-          <br>
-          <div class="sig-line"></div>
-          <p class="sig-field">Date / Fecha: ___________________________</p>
+          <div class="corp-seal">
+            <div class="corp-seal-header">Official Corporate Electronic Seal · Sello Electrónico</div>
+            <p class="sig-field" style="font-weight:bold; color:#003da5;">Megagestión Servicios Inmobiliarios S.L.</p>
+            <p class="sig-field"><strong>RE/MAX Inmomás · The Spain Connection</strong></p>
+            <p class="sig-field">CIF: <strong>B-54829767</strong> · Elche (Alicante), Spain</p>
+            <p class="sig-field">Authorized Rep. / Representante: <strong>José Martínez Sánchez</strong> (Managing Broker)</p>
+            ${sealStatusBadgeHtml}
+          </div>
         </td>
       </tr>
     </table>
@@ -599,27 +741,678 @@
 </body>
 </html>`;
 
-    // Build clean filename
+    const fields = {
+      legalEntity,
+      taxId,
+      signerName,
+      signerTitle,
+      licenseNum,
+      fiscalAddr,
+      country,
+      email,
+      phone,
+      extraRowValue,
+      bankHolder,
+      bankName,
+      bankAccount,
+      bankSwift,
+      bankAddress,
+      agentName,
+      agentEmail,
+      today,
+      isTemplate,
+      isActivated,
+      isPartnerSigned,
+      validatedDateText,
+      partyASignedDateText
+    };
+
+    const canonicalParts = [
+      `VERSION=2.0-electronic`,
+      `ROLE=${targetRole}`,
+      `TITLE_EN=${decodeHtmlAndStrip(cfg.docTitleEn)}`,
+      `TITLE_ES=${decodeHtmlAndStrip(cfg.docTitleEs)}`,
+      `PARTY_A_LEGAL=${legalEntity}`,
+      `PARTY_A_TAX=${taxId}`,
+      `PARTY_A_SIGNER=${signerName}`,
+      `PARTY_A_LICENSE=${licenseNum}`,
+      `PARTY_A_ADDR=${fiscalAddr}`,
+      `PARTY_A_COUNTRY=${country}`,
+      `PARTY_A_EMAIL=${email}`,
+      `PARTY_A_PHONE=${phone}`,
+      `PARTY_A_SCOPE=${extraRowValue}`,
+      `BANK_HOLDER=${bankHolder}`,
+      `BANK_NAME=${bankName}`,
+      `BANK_ACCOUNT=${bankAccount}`,
+      `BANK_SWIFT=${bankSwift}`,
+      `BANK_ADDR=${bankAddress}`,
+      `PARTY_B=Megagestion Servicios Inmobiliarios S.L.|B-54829767|Jose Martinez Sanchez|Carrer Conrado del Campo 16, 03204, Elche (Alicante), Spain`,
+      ...allClauses.map((c, idx) =>
+        `CLAUSE_${idx + 1}=${decodeHtmlAndStrip(c.title)}|EN:${decodeHtmlAndStrip(c.en)}|ES:${decodeHtmlAndStrip(c.es)}`
+      )
+    ];
+
+    return {
+      targetRole,
+      cfg,
+      fields,
+      clauses: allClauses,
+      docRefCode,
+      signatureRecord: sigRec,
+      canonicalText: canonicalParts.join('\n'),
+      html
+    };
+  }
+
+  // Pure-JS SHA-256 fallback (used when crypto.subtle is absent, e.g. non-HTTPS localhost or Node VM)
+  function sha256Fallback(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+    const mathPow = Math.pow;
+    const maxWord = mathPow(2, 32);
+    const lengthProperty = 'length';
+    let i, j;
+    let result = '';
+    const words = [];
+    const asciiBitLength = ascii[lengthProperty] * 8;
+    const hash = sha256Fallback.h = sha256Fallback.h || [];
+    const k = sha256Fallback.k = sha256Fallback.k || [];
+    let primeCounter = k[lengthProperty];
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (i = 0; i < 313; i += candidate) {
+          isComposite[i] = candidate;
+        }
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    ascii += '\x80';
+    while (ascii[lengthProperty] % 64 - 56) ascii += '\x00';
+    for (i = 0; i < ascii[lengthProperty]; i++) {
+      j = ascii.charCodeAt(i);
+      if (j >> 8) return '';
+      words[i >> 2] |= j << ((3 - i) % 4) * 8;
+    }
+    words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+    words[words[lengthProperty]] = (asciiBitLength);
+    for (j = 0; j < words[lengthProperty];) {
+      const w = words.slice(j, j += 16);
+      const oldHash = hash;
+      const working = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        const w15 = w[i - 15], w2 = w[i - 2];
+        const a = working[0], e = working[4];
+        const temp1 = working[7]
+          + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+          + ((e & working[5]) ^ ((~e) & working[6]))
+          + k[i]
+          + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+        const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+          + ((a & working[1]) ^ (a & working[2]) ^ (working[1] & working[2]));
+        working.unshift((temp1 + temp2) | 0);
+        working[4] = (working[4] + temp1) | 0;
+      }
+      for (i = 0; i < 8; i++) {
+        hash[i] = (working[i] + oldHash[i]) | 0;
+      }
+    }
+    for (i = 0; i < 8; i++) {
+      for (j = 3; j + 1; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        result += ((b < 16) ? 0 : '') + b.toString(16);
+      }
+    }
+    sha256Fallback.h = null;
+    return result;
+  }
+
+  async function computeAgreementHash(text) {
+    const str = String(text || '');
+    try {
+      if (typeof window !== 'undefined' && window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+        const bytes = new TextEncoder().encode(str);
+        const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (_) {}
+    // UTF-8 encode to byte-string for pure-JS fallback
+    const utf8 = unescape(encodeURIComponent(str));
+    return sha256Fallback(utf8);
+  }
+
+  function loadPdfLib() {
+    if (typeof window !== 'undefined' && window.PDFLib) {
+      return Promise.resolve(window.PDFLib);
+    }
+    if (typeof globalThis !== 'undefined' && globalThis.PDFLib) {
+      return Promise.resolve(globalThis.PDFLib);
+    }
+    if (typeof document === 'undefined') {
+      return Promise.reject(new Error('PDFLib is not loaded and document is unavailable.'));
+    }
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src^="${PDFLIB_URL}"]`);
+      if (existing && window.PDFLib) {
+        return resolve(window.PDFLib);
+      }
+      const script = document.createElement('script');
+      script.src = PDFLIB_URL + '?v=20261203';
+      script.async = true;
+      script.onload = () => {
+        if (window.PDFLib) resolve(window.PDFLib);
+        else reject(new Error('pdf-lib loaded but window.PDFLib was not exposed.'));
+      };
+      script.onerror = () => reject(new Error('Failed to load pdf-lib.min.js'));
+      document.head.appendChild(script);
+    });
+  }
+
+  function hexToRgbTuple(hex) {
+    const clean = String(hex || '#003da5').replace('#', '');
+    if (clean.length !== 6) return [0, 61 / 255, 165 / 255];
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    return [r, g, b];
+  }
+
+  function wrapLines(text, font, fontSize, maxWidth) {
+    const safe = sanitizeWinAnsi(text);
+    if (!safe) return [''];
+    const paragraphs = safe.split('\n');
+    const lines = [];
+    for (const para of paragraphs) {
+      const trimmed = para.trim();
+      if (!trimmed) {
+        lines.push('');
+        continue;
+      }
+      const words = trimmed.split(/\s+/);
+      let current = '';
+      for (const word of words) {
+        const candidate = current ? `${current} ${word}` : word;
+        if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth) {
+          current = candidate;
+        } else {
+          if (current) lines.push(current);
+          // Break single extra-long tokens (like IBAN/hash/URL)
+          if (font.widthOfTextAtSize(word, fontSize) > maxWidth) {
+            let chunk = '';
+            for (const ch of word) {
+              if (font.widthOfTextAtSize(chunk + ch, fontSize) <= maxWidth) {
+                chunk += ch;
+              } else {
+                if (chunk) lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            current = chunk;
+          } else {
+            current = word;
+          }
+        }
+      }
+      if (current) lines.push(current);
+    }
+    return lines;
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    const match = String(dataUrl || '').match(/^data:image\/png;base64,(.+)$/i);
+    if (!match) return null;
+    const b64 = match[1];
+    if (typeof atob === 'function') {
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+    if (typeof Buffer !== 'undefined') {
+      return new Uint8Array(Buffer.from(b64, 'base64'));
+    }
+    return null;
+  }
+
+  async function generateSignedAgreementPdf(userData, signatureRecord, options) {
+    const PDFLib = await loadPdfLib();
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+
+    const opts = options || {};
+    const sigRec = signatureRecord || (userData && userData.agreementSignature) || null;
+    const model = buildAgreementModel(userData, opts.agentData || null, sigRec);
+    const { cfg, fields, clauses, docRefCode } = model;
+
+    const sha256 = (sigRec && sigRec.sha256)
+      ? sigRec.sha256
+      : await computeAgreementHash(model.canonicalText);
+
+    const pdfDoc = await PDFDocument.create();
+    pdfDoc.setTitle(sanitizeWinAnsi(`${cfg.docTitleEn} — RE/MAX Inmomas (${docRefCode})`));
+    pdfDoc.setAuthor('Megagestion Servicios Inmobiliarios S.L. (RE/MAX Inmomas)');
+    pdfDoc.setSubject('Electronic Collaboration & Referral Agreement');
+
+    const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const fontItalic = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
+
+    const PAGE_W = 595.28;
+    const PAGE_H = 841.89;
+    const MARGIN_X = 42;
+    const MARGIN_TOP = 46;
+    const MARGIN_BOTTOM = 48;
+    const CONTENT_W = PAGE_W - MARGIN_X * 2;
+
+    const [ar, ag, ab] = hexToRgbTuple(cfg.headerColor);
+    const accentColor = rgb(ar, ag, ab);
+    const navyColor = rgb(0, 61 / 255, 165 / 255);
+    const redColor = rgb(225 / 255, 27 / 255, 34 / 255);
+    const darkText = rgb(30 / 255, 41 / 255, 59 / 255);
+    const mutedText = rgb(100 / 255, 116 / 255, 139 / 255);
+    const borderGrey = rgb(203 / 255, 213 / 255, 225 / 255);
+    const lightBg = rgb(248 / 255, 250 / 255, 252 / 255);
+    const sealBg = rgb(244 / 255, 248 / 255, 255 / 255);
+    const greenBg = rgb(236 / 255, 253 / 255, 245 / 255);
+    const greenText = rgb(22 / 255, 101 / 255, 52 / 255);
+    const white = rgb(1, 1, 1);
+
+    const pages = [];
+    let page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+    pages.push(page);
+    let y = PAGE_H - MARGIN_TOP;
+
+    const newPage = () => {
+      page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+      pages.push(page);
+      y = PAGE_H - MARGIN_TOP;
+      return page;
+    };
+
+    const ensureSpace = (neededHeight) => {
+      if (y - neededHeight < MARGIN_BOTTOM) {
+        newPage();
+      }
+    };
+
+    const drawCenteredText = (text, font, size, color, yPos) => {
+      const safe = sanitizeWinAnsi(text);
+      const w = font.widthOfTextAtSize(safe, size);
+      page.drawText(safe, { x: Math.max(MARGIN_X, (PAGE_W - w) / 2), y: yPos, size, font, color });
+    };
+
+    // ---- Page 1 Header ----
+    page.drawRectangle({ x: MARGIN_X, y: y - 4, width: CONTENT_W, height: 4, color: redColor });
+    y -= 20;
+    drawCenteredText('RE/MAX INMOMAS  |  THE SPAIN CONNECTION', fontBold, 12, navyColor, y);
+    y -= 13;
+    drawCenteredText('INTERNATIONAL REFERRAL DIVISION  /  DIVISION INTERNACIONAL DE REFERIDOS', fontRegular, 8, mutedText, y);
+    y -= 8;
+    page.drawRectangle({ x: MARGIN_X, y, width: CONTENT_W, height: 1.5, color: accentColor });
+    y -= 20;
+
+    // Document Titles
+    const titleEnLines = wrapLines(cfg.docTitleEn, fontBold, 12.5, CONTENT_W);
+    for (const line of titleEnLines) {
+      drawCenteredText(line, fontBold, 12.5, accentColor, y);
+      y -= 15;
+    }
+    const titleEsLines = wrapLines(cfg.docTitleEs, fontBold, 9.5, CONTENT_W);
+    for (const line of titleEsLines) {
+      drawCenteredText(line, fontBold, 9.5, redColor, y);
+      y -= 13;
+    }
+
+    y -= 4;
+    const refLine = sanitizeWinAnsi(`Date / Fecha: ${fields.today}   |   Ref: ${docRefCode}`);
+    const refW = fontRegular.widthOfTextAtSize(refLine, 8.5);
+    page.drawText(refLine, { x: PAGE_W - MARGIN_X - refW, y, size: 8.5, font: fontRegular, color: mutedText });
+    y -= 6;
+    page.drawRectangle({ x: MARGIN_X, y, width: CONTENT_W, height: 0.75, color: borderGrey });
+    y -= 14;
+
+    // ---- Helper to draw a Key-Value table ----
+    const drawKvBox = (title, headerBgColor, rows) => {
+      const rowHeightMin = 15;
+      const padX = 7;
+      const labelW = 148;
+      const valW = CONTENT_W - labelW - padX * 2;
+
+      const prepared = rows.map(([lbl, val]) => {
+        const lLines = wrapLines(lbl, fontBold, 8, labelW - 8);
+        const vLines = wrapLines(val, fontRegular, 8, valW - 4);
+        const maxLines = Math.max(lLines.length, vLines.length, 1);
+        return { lLines, vLines, h: Math.max(rowHeightMin, maxLines * 10 + 5) };
+      });
+
+      const totalH = 19 + prepared.reduce((acc, r) => acc + r.h, 0);
+      ensureSpace(totalH + 8);
+
+      // Header bar
+      page.drawRectangle({ x: MARGIN_X, y: y - 19, width: CONTENT_W, height: 19, color: headerBgColor });
+      page.drawText(sanitizeWinAnsi(title), { x: MARGIN_X + padX, y: y - 13, size: 8.5, font: fontBold, color: white });
+      y -= 19;
+
+      for (const r of prepared) {
+        page.drawRectangle({ x: MARGIN_X, y: y - r.h, width: labelW, height: r.h, color: lightBg, borderColor: borderGrey, borderWidth: 0.6 });
+        page.drawRectangle({ x: MARGIN_X + labelW, y: y - r.h, width: CONTENT_W - labelW, height: r.h, color: white, borderColor: borderGrey, borderWidth: 0.6 });
+        r.lLines.forEach((ln, idx) => {
+          page.drawText(ln, { x: MARGIN_X + padX, y: y - 10.5 - idx * 10, size: 8, font: fontBold, color: darkText });
+        });
+        r.vLines.forEach((ln, idx) => {
+          page.drawText(ln, { x: MARGIN_X + labelW + padX, y: y - 10.5 - idx * 10, size: 8, font: fontRegular, color: darkText });
+        });
+        y -= r.h;
+      }
+      y -= 10;
+    };
+
+    drawKvBox(cfg.partyATitle, accentColor, [
+      [cfg.legalNameLabel, fields.legalEntity],
+      [cfg.taxIdLabel, fields.taxId],
+      [cfg.signerLabel, fields.signerName],
+      [cfg.licenseLabel, fields.licenseNum],
+      ['Registered Address / Domicilio', fields.fiscalAddr],
+      ['Country / Pais', fields.country],
+      ['Email / Phone', `${fields.email}  |  ${fields.phone}`],
+      [cfg.extraRowLabel, fields.extraRowValue]
+    ]);
+
+    drawKvBox('Party B — Receiving Brokerage / Agencia Receptora', navyColor, [
+      ['Legal Name / Razon Social', 'Megagestion Servicios Inmobiliarios S.L. (RE/MAX Inmomas)'],
+      ['CIF (Tax ID)', 'B-54829767'],
+      ['Managing Broker', 'Jose Martinez Sanchez'],
+      ['Registered Address / Domicilio', 'Carrer Conrado del Campo 16, 03204, Elche (Alicante), Spain'],
+      ['Contact / Contacto', 'jose.martinez@remax.es  |  +34 647 86 19 68']
+    ]);
+
+    drawKvBox(cfg.bankBoxTitle, rgb(30 / 255, 58 / 255, 138 / 255), [
+      ['Account Holder / Titular', fields.bankHolder],
+      ['Bank Name / Banco', fields.bankName],
+      ['Account # / IBAN', fields.bankAccount],
+      ['SWIFT / BIC / Routing (ABA)', fields.bankSwift],
+      ['Bank Address / Direccion', fields.bankAddress]
+    ]);
+
+    // ---- Clauses 1 to 9 ----
+    for (const cl of clauses) {
+      const titleSafe = sanitizeWinAnsi(cl.title);
+      const enLines = wrapLines(cl.en, fontRegular, 8.8, CONTENT_W);
+      const exLines = cl.examplePlain ? wrapLines(cl.examplePlain, fontBold, 8.3, CONTENT_W - 18) : [];
+      const esLines = wrapLines(cl.es, fontItalic, 8.4, CONTENT_W);
+
+      // Keep at least heading + first 3 lines together
+      ensureSpace(32 + Math.min(enLines.length, 3) * 11.5);
+
+      page.drawText(titleSafe, { x: MARGIN_X, y: y - 10, size: 9.8, font: fontBold, color: accentColor });
+      y -= 13;
+      page.drawRectangle({ x: MARGIN_X, y, width: CONTENT_W, height: 1, color: accentColor });
+      y -= 11;
+
+      for (const ln of enLines) {
+        ensureSpace(13);
+        if (ln) page.drawText(ln, { x: MARGIN_X, y, size: 8.8, font: fontRegular, color: darkText });
+        y -= 11.5;
+      }
+
+      if (exLines.length) {
+        const boxH = exLines.length * 11 + 10;
+        ensureSpace(boxH + 6);
+        page.drawRectangle({ x: MARGIN_X, y: y - boxH + 4, width: CONTENT_W, height: boxH, color: lightBg, borderColor: borderGrey, borderWidth: 0.5 });
+        page.drawRectangle({ x: MARGIN_X, y: y - boxH + 4, width: 3, height: boxH, color: redColor });
+        let exY = y - 8;
+        for (const ln of exLines) {
+          page.drawText(ln, { x: MARGIN_X + 10, y: exY, size: 8.3, font: fontBold, color: darkText });
+          exY -= 11;
+        }
+        y -= boxH + 4;
+      }
+
+      y -= 2;
+      for (const ln of esLines) {
+        ensureSpace(12);
+        if (ln) page.drawText(ln, { x: MARGIN_X, y, size: 8.4, font: fontItalic, color: mutedText });
+        y -= 11;
+      }
+      y -= 8;
+    }
+
+    // ---- Execution & Corporate Electronic Seal Block ----
+    const sigSectionH = 188;
+    ensureSpace(sigSectionH);
+
+    page.drawText(sanitizeWinAnsi('ELECTRONIC EXECUTION & CORPORATE SEAL / FIRMA ELECTRONICA Y SELLO CORPORATIVO'), {
+      x: MARGIN_X, y: y - 10, size: 9.8, font: fontBold, color: accentColor
+    });
+    y -= 14;
+    page.drawRectangle({ x: MARGIN_X, y, width: CONTENT_W, height: 1, color: accentColor });
+    y -= 12;
+
+    const colW = (CONTENT_W - 14) / 2;
+    const boxH = 150;
+    const boxTopY = y;
+    const boxBottomY = boxTopY - boxH;
+
+    // Left Box: Party A (Partner)
+    page.drawRectangle({ x: MARGIN_X, y: boxBottomY, width: colW, height: boxH, color: white, borderColor: borderGrey, borderWidth: 1 });
+    page.drawRectangle({ x: MARGIN_X, y: boxTopY - 18, width: colW, height: 18, color: lightBg, borderColor: borderGrey, borderWidth: 0.8 });
+    page.drawText(sanitizeWinAnsi(cfg.sigHeaderA).slice(0, 48), { x: MARGIN_X + 8, y: boxTopY - 12.5, size: 8, font: fontBold, color: darkText });
+
+    // Embed signature PNG or fallback typed cursive-like italic
+    let pngEmbedded = false;
+    if (sigRec && sigRec.signatureDataUrl) {
+      const pngBytes = dataUrlToUint8Array(sigRec.signatureDataUrl);
+      if (pngBytes && pngBytes.length > 0) {
+        try {
+          const pngImg = await pdfDoc.embedPng(pngBytes);
+          const maxImgW = colW - 24;
+          const maxImgH = 44;
+          const dims = pngImg.scaleToFit(maxImgW, maxImgH);
+          const imgX = MARGIN_X + (colW - dims.width) / 2;
+          const imgY = boxTopY - 26 - dims.height;
+          page.drawImage(pngImg, { x: imgX, y: imgY, width: dims.width, height: dims.height });
+          pngEmbedded = true;
+        } catch (_) {}
+      }
+    }
+    if (!pngEmbedded) {
+      const typedPreview = sanitizeWinAnsi(fields.signerName !== '___________________' ? fields.signerName : 'Pending Signature');
+      page.drawText(typedPreview, { x: MARGIN_X + 12, y: boxTopY - 52, size: 13, font: fontItalic, color: navyColor });
+    }
+    page.drawRectangle({ x: MARGIN_X + 10, y: boxTopY - 74, width: colW - 20, height: 0.8, color: borderGrey });
+
+    const leftLines = [
+      `Name / Nombre: ${fields.signerName}`,
+      `Role / Cargo: ${fields.signerTitle}`,
+      `Signed / Firmado: ${fields.partyASignedDateText}`,
+      `Method / Metodo: ${sigRec && sigRec.signatureMode === 'typed' ? 'Electronic Typed Signature' : 'Electronic Drawn Signature'}`
+    ];
+    leftLines.forEach((ln, idx) => {
+      const wrapped = wrapLines(ln, fontRegular, 7.6, colW - 16);
+      page.drawText(wrapped[0] || '', { x: MARGIN_X + 8, y: boxTopY - 88 - idx * 13, size: 7.6, font: fontRegular, color: darkText });
+    });
+
+    // Right Box: Party B Official Corporate Electronic Seal
+    const rightX = MARGIN_X + colW + 14;
+    page.drawRectangle({ x: rightX, y: boxBottomY, width: colW, height: boxH, color: sealBg, borderColor: navyColor, borderWidth: 1.5 });
+    page.drawRectangle({ x: rightX + 3, y: boxBottomY + 3, width: colW - 6, height: boxH - 6, borderColor: rgb(147 / 255, 197 / 255, 253 / 255), borderWidth: 0.6 });
+    page.drawRectangle({ x: rightX, y: boxTopY - 20, width: colW, height: 20, color: navyColor });
+    page.drawText('OFFICIAL CORPORATE ELECTRONIC SEAL', { x: rightX + 14, y: boxTopY - 13.5, size: 8.2, font: fontBold, color: white });
+
+    const sealLines = [
+      { text: 'Megagestion Servicios Inmobiliarios S.L.', font: fontBold, size: 8.6, color: navyColor },
+      { text: 'RE/MAX Inmomas  -  The Spain Connection', font: fontBold, size: 8.0, color: redColor },
+      { text: 'CIF: B-54829767  |  Elche (Alicante), Spain', font: fontRegular, size: 7.6, color: darkText },
+      { text: 'Authorized Rep.: Jose Martinez Sanchez', font: fontBold, size: 7.8, color: darkText },
+      { text: 'Title: Managing Broker / Corredor', font: fontRegular, size: 7.5, color: mutedText }
+    ];
+    sealLines.forEach((item, idx) => {
+      page.drawText(sanitizeWinAnsi(item.text), {
+        x: rightX + 10, y: boxTopY - 36 - idx * 13, size: item.size, font: item.font, color: item.color
+      });
+    });
+
+    const sealBadgeY = boxBottomY + 12;
+    const sealBadgeH = 32;
+    const badgeFill = fields.isActivated ? greenBg : rgb(219 / 255, 234 / 255, 254 / 255);
+    const badgeBorder = fields.isActivated ? rgb(22 / 255, 163 / 255, 74 / 255) : navyColor;
+    const badgeTxtColor = fields.isActivated ? greenText : navyColor;
+    page.drawRectangle({ x: rightX + 10, y: sealBadgeY, width: colW - 20, height: sealBadgeH, color: badgeFill, borderColor: badgeBorder, borderWidth: 0.9 });
+    const badgeLine1 = fields.isActivated
+      ? 'VALIDATED & ACTIVE / VALIDADO Y ACTIVO'
+      : 'BINDING OFFER - ACTIVE UPON VALIDATION';
+    const badgeLine2 = fields.isActivated
+      ? (fields.validatedDateText || fields.partyASignedDateText)
+      : 'Electronic Seal Issued by RE/MAX Inmomas';
+    page.drawText(sanitizeWinAnsi(badgeLine1), { x: rightX + 16, y: sealBadgeY + 18, size: 7.4, font: fontBold, color: badgeTxtColor });
+    page.drawText(sanitizeWinAnsi(badgeLine2), { x: rightX + 16, y: sealBadgeY + 7, size: 7.1, font: fontRegular, color: badgeTxtColor });
+
+    // ---- Final Page: Electronic Signature Audit Certificate ----
+    newPage();
+    page.drawRectangle({ x: MARGIN_X, y: y - 4, width: CONTENT_W, height: 4, color: navyColor });
+    y -= 20;
+    drawCenteredText('ELECTRONIC SIGNATURE AUDIT CERTIFICATE', fontBold, 13, navyColor, y);
+    y -= 13;
+    drawCenteredText('CERTIFICADO DE EVIDENCIA ELECTRONICA Y TRAZABILIDAD', fontBold, 9.5, redColor, y);
+    y -= 10;
+    page.drawRectangle({ x: MARGIN_X, y, width: CONTENT_W, height: 1, color: borderGrey });
+    y -= 16;
+
+    const statusLabel = fields.isActivated
+      ? 'VALIDATED & ACTIVE (Partner Signed + Admin Validated)'
+      : fields.isPartnerSigned
+        ? 'SIGNED BY PARTNER (Pending Admin Portal Validation)'
+        : 'DRAFT / PRE-SIGNATURE PREVIEW';
+
+    const geoStr = [sigRec && sigRec.geoCity, sigRec && sigRec.geoCountry].filter(Boolean).join(', ') || 'Not reported by proxy';
+    const validatorText = (sigRec && (sigRec.validatedByName || sigRec.validatedByEmail))
+      ? `${sigRec.validatedByName || 'Admin'} (${sigRec.validatedByEmail || ''})`
+      : (fields.isActivated ? 'RE/MAX Inmomas Administration' : 'Pending Portal Validation');
+
+    drawKvBox('1. Document & Integrity Fingerprint / Huella de Integridad del Documento', navyColor, [
+      ['Certificate / Ref ID', docRefCode],
+      ['Contract Version', (sigRec && sigRec.version) || '2.0-electronic'],
+      ['Document Type', `${cfg.docTitleEn} (${cfg.role})`],
+      ['Current Status', statusLabel],
+      ['SHA-256 Document Hash', sha256]
+    ]);
+
+    drawKvBox('2. Signatory Identity & Audit Trail / Identidad del Firmante y Trazabilidad', accentColor, [
+      ['Legal Entity / Razon Social', fields.legalEntity],
+      ['Tax ID / NIF / EIN', fields.taxId],
+      ['Signer Full Name', fields.signerName],
+      ['Signer Role / Cargo', fields.signerTitle],
+      ['Authenticated Email', (sigRec && sigRec.signerEmail) || fields.email],
+      ['Portal User ID', (userData && userData.id) || '—'],
+      ['Signature Timestamp (UTC)', (sigRec && sigRec.signedAtUtc) ? formatUtcAndMadrid(sigRec.signedAtUtc) : 'Pending signature'],
+      ['Client IP Address', (sigRec && sigRec.ip) || '—'],
+      ['Geo Location (Header)', geoStr],
+      ['Browser / User-Agent', (sigRec && sigRec.userAgent) || '—'],
+      ['Express Consent', (sigRec && sigRec.consentAccepted) ? 'ACCEPTED: Electronic execution under eIDAS, LSSI-CE & ESIGN Act' : 'Pending']
+    ]);
+
+    drawKvBox('3. Party B Corporate Seal & Activation / Sello Corporativo y Activacion', rgb(22 / 255, 101 / 255, 52 / 255), [
+      ['Issuing Entity', 'Megagestion Servicios Inmobiliarios S.L. (RE/MAX Inmomas)'],
+      ['CIF / Address', 'B-54829767 | Carrer Conrado del Campo 16, 03204, Elche (Alicante), Spain'],
+      ['Corporate Representative', 'Jose Martinez Sanchez (Managing Broker)'],
+      ['Activation Timestamp (UTC)', fields.isActivated ? (fields.validatedDateText || formatUtcAndMadrid(new Date().toISOString())) : 'Pending Portal Validation'],
+      ['Validated By', validatorText]
+    ]);
+
+    const legalNote = 'LEGAL VALIDITY NOTICE: This Electronic Signature Audit Certificate forms an integral part of the executed Agreement (' + docRefCode + '). The cryptographic SHA-256 hash guarantees the integrity of the document terms and party details recorded at the time of signature. Valid under EU Regulation 910/2014 (eIDAS), Spanish Law 34/2002 (LSSI-CE), Spanish Civil Code, US ESIGN Act / UETA, and Canadian Electronic Commerce legislation.';
+    const legalLines = wrapLines(legalNote, fontRegular, 7.8, CONTENT_W - 16);
+    const legalBoxH = legalLines.length * 10.5 + 14;
+    ensureSpace(legalBoxH + 10);
+    page.drawRectangle({ x: MARGIN_X, y: y - legalBoxH, width: CONTENT_W, height: legalBoxH, color: lightBg, borderColor: borderGrey, borderWidth: 0.8 });
+    let ly = y - 12;
+    for (const ln of legalLines) {
+      page.drawText(ln, { x: MARGIN_X + 8, y: ly, size: 7.8, font: fontRegular, color: mutedText });
+      ly -= 10.5;
+    }
+
+    // ---- Footer page numbers on all pages ----
+    const totalPages = pages.length;
+    pages.forEach((p, idx) => {
+      const footerTxt = sanitizeWinAnsi(`RE/MAX Inmomas - The Spain Connection  |  Ref: ${docRefCode}  |  Page ${idx + 1} of ${totalPages}`);
+      p.drawText(footerTxt, { x: MARGIN_X, y: 24, size: 7.5, font: fontRegular, color: mutedText });
+    });
+
+    const pdfBytes = await pdfDoc.save();
+    const blob = typeof Blob !== 'undefined' ? new Blob([pdfBytes], { type: 'application/pdf' }) : null;
+    const slugSource = (fields.legalEntity !== '___________________' ? fields.legalEntity : fields.signerName)
+      .replace(/[^a-zA-Z0-9À-ÿ]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'Partner';
+    const fileName = `${cfg.filePrefix}_${slugSource}_${docRefCode}.pdf`;
+
+    return { pdfBytes, blob, fileName, docRefCode, sha256, model };
+  }
+
+  async function downloadSignedAgreementPdf(userData, agentData) {
+    try {
+      const sessionUser = (App.auth && typeof App.auth.getCurrentUser === 'function') ? App.auth.getCurrentUser() : null;
+      const user = userData || sessionUser || {};
+      const res = await generateSignedAgreementPdf(user, user.agreementSignature || null, { agentData: agentData || null });
+      if (!res || !res.blob || typeof document === 'undefined') return res;
+
+      const url = URL.createObjectURL(res.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      if (App.utils && typeof App.utils.showToast === 'function') {
+        App.utils.showToast('📥 PDF oficial con Sello Electrónico y Certificado descargado.', 'success');
+      }
+      return res;
+    } catch (err) {
+      console.error('[AgreementPDF] Error generating PDF:', err);
+      if (App.utils && typeof App.utils.showToast === 'function') {
+        App.utils.showToast('Error al generar el PDF certificado: ' + (err.message || err), 'error');
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * generateReferralAgreementDoc(userData, agentData, options)
+   * Generates Word (.doc) or preview modal (backwards compatible).
+   */
+  App.generateReferralAgreementDoc = function(userData, agentData, options) {
+    const model = buildAgreementModel(userData, agentData, null);
+    const { cfg, fields, docRefCode, html } = model;
+    const isTemplate = fields.isTemplate;
+
     const slugSource = isTemplate
       ? 'Plantilla'
-      : (((targetRole === 'realtor_broker' || targetRole === 'realtor_direct') && agentName) ? agentName : (cd.companyLegalName || user.agencyName || `${user.firstName || ''}_${user.lastName || ''}` || 'Partner'))
+      : (((model.targetRole === 'realtor_broker' || model.targetRole === 'realtor_direct') && fields.agentName)
+          ? fields.agentName
+          : (fields.legalEntity !== '___________________' ? fields.legalEntity : fields.signerName || 'Partner'))
           .replace(/[^a-zA-Z0-9À-ÿ]+/g, '_')
           .replace(/^_+|_+$/g, '');
 
-    const fileName = `${cfg.filePrefix}_${slugSource}_${new Date().toISOString().slice(0,10)}.doc`;
+    const fileName = `${cfg.filePrefix}_${slugSource}_${new Date().toISOString().slice(0, 10)}.doc`;
 
-    // Preview mode: show the agreement inside a modal (read-only) with an optional download button
     if (options && options.preview) {
       App._lastAgreementPreview = { userData, agentData };
       const iframeId = 'agreement-preview-frame';
       if (App.utils && typeof App.utils.showModal === 'function') {
         App.utils.showModal({
-          title: `👁️ ${esc(cfg.docTitleEs)}`,
+          title: `👁️ ${escHtml(cfg.docTitleEs)}`,
           className: 'modal--wide',
           body: `<iframe id="${iframeId}" title="Vista previa del acuerdo" style="width:100%; height:70vh; border:1px solid #e5e7eb; border-radius:8px; background:#fff;"></iframe>`,
           footer: `
             <button type="button" class="btn btn-outline btn-sm" onclick="App.utils.closeModal()">Cerrar / Close</button>
-            <button type="button" class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="App.generateReferralAgreementDoc(App._lastAgreementPreview.userData, App._lastAgreementPreview.agentData)">⬇️ Descargar Word (.doc)</button>
+            <button type="button" class="btn btn-outline btn-sm" style="margin-left:0.5rem;" onclick="App.generateReferralAgreementDoc(App._lastAgreementPreview.userData, App._lastAgreementPreview.agentData)">⬇️ Word (.doc)</button>
+            <button type="button" class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="App.downloadSignedAgreementPdf(App._lastAgreementPreview.userData, App._lastAgreementPreview.agentData)">📄 PDF Oficial</button>
           `
         });
         const frame = document.getElementById(iframeId);
@@ -644,6 +1437,12 @@
     if (App.utils && typeof App.utils.showToast === 'function') {
       App.utils.showToast(`📄 ${cfg.toastLabel}`, 'success');
     }
+    return { docRefCode, fileName };
   };
+
+  App.buildAgreementModel = buildAgreementModel;
+  App.computeAgreementHash = computeAgreementHash;
+  App.generateSignedAgreementPdf = generateSignedAgreementPdf;
+  App.downloadSignedAgreementPdf = downloadSignedAgreementPdf;
 
 })();

@@ -41,32 +41,53 @@
       }
 
       // Check agreement status
-      const agreementStatus = currentUser.agreementStatus || 'none';
+      const agreementStatus = currentUser.agreementSigned ? 'signed' : (currentUser.agreementStatus || 'none');
       const warningEl = document.getElementById('realtor-agreement-warning');
       const hasSigned = (agreementStatus === 'signed');
+      const isPartnerSigned = (agreementStatus === 'partner_signed');
       const hasSubmittedData = (agreementStatus === 'data_submitted' || agreementStatus === 'uploaded');
       
       if (warningEl) {
         const isDirectAgent = !(currentUser && (currentUser.brokerId || currentUser.brokerNameManual));
         if (hasSigned) {
           warningEl.style.display = 'none';
+        } else if (isPartnerSigned) {
+          warningEl.style.display = 'block';
+          warningEl.innerHTML = `
+            <div class="glass-card" style="display:flex; align-items:center; gap:1rem; padding:1.25rem; background:#eef2ff; border:1.5px solid #818cf8; border-radius:12px; text-align:left;">
+              <span style="font-size:2rem;">✍️</span>
+              <div>
+                <div style="font-weight:700; color:#312e81; font-size:1.05rem;">
+                  <span class="lang-en">Agreement Signed by You — Pending Final Validation by The Spain Connection</span>
+                  <span class="lang-es">Acuerdo Firmado por ti — Pendiente de Validación Final por The Spain Connection</span>
+                  <span class="lang-fr">Accord Signé — En Attente de Validation Finale</span>
+                  <span class="lang-en-ca">Agreement Signed by You — Pending Final Validation by The Spain Connection</span>
+                </div>
+                <div style="font-size:0.85rem; color:#3730a3; margin-top:4px;">
+                  <span class="lang-en">Your electronic signature is recorded. Administration will validate it in 1 click shortly. Download your signed PDF copy in <a href="#realtor/documents" style="font-weight:700; color:#312e81; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-es">Tu firma electrónica ya está registrada. Administración lo validará en 1 clic en breve. Puedes descargar tu copia PDF firmada en <a href="#realtor/documents" style="font-weight:700; color:#312e81; text-decoration:underline;">Documentos</a>.</span>
+                  <span class="lang-fr">Votre signature est enregistrée. Téléchargez votre copie PDF dans <a href="#realtor/documents" style="font-weight:700; color:#312e81; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-en-ca">Your electronic signature is recorded. Download your signed PDF copy in <a href="#realtor/documents" style="font-weight:700; color:#312e81; text-decoration:underline;">Documents</a>.</span>
+                </div>
+              </div>
+            </div>`;
         } else if (hasSubmittedData) {
           warningEl.style.display = 'block';
           warningEl.innerHTML = `
             <div class="glass-card" style="display:flex; align-items:center; gap:1rem; padding:1.25rem; background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; text-align:left;">
-              <span style="font-size:2rem;">📋</span>
+              <span style="font-size:2rem;">✍️</span>
               <div>
                 <div style="font-weight:700; color:#1e40af; font-size:1.05rem;">
-                  <span class="lang-en">Fiscal &amp; Bank Details Received — Preparing ${isDirectAgent ? 'Direct Agent Contract (15%)' : 'Brokerage Contract (25%)'}</span>
-                  <span class="lang-es">Datos Fiscales y Bancarios Recibidos — Preparando ${isDirectAgent ? 'Acuerdo Directo de Agente (15%)' : 'Acuerdo vía Broker (25%)'}</span>
-                  <span class="lang-fr">Données Fiscales et Bancaires Reçues — Préparation du Contrat (${isDirectAgent ? '15%' : '25%'})</span>
-                  <span class="lang-en-ca">Fiscal &amp; Bank Details Received — Preparing ${isDirectAgent ? 'Direct Agent Contract (15%)' : 'Brokerage Contract (25%)'}</span>
+                  <span class="lang-en">Fiscal Details Saved — Sign ${isDirectAgent ? 'Direct Agent Contract (15%)' : 'Brokerage Contract (25%)'} in Documents</span>
+                  <span class="lang-es">Datos Fiscales Guardados — Firma Electrónicamente tu ${isDirectAgent ? 'Acuerdo Directo (15%)' : 'Acuerdo vía Broker (25%)'} en Documentos</span>
+                  <span class="lang-fr">Données Enregistrées — Signez Votre Contrat (${isDirectAgent ? '15%' : '25%'}) dans Documents</span>
+                  <span class="lang-en-ca">Fiscal Details Saved — Sign ${isDirectAgent ? 'Direct Agent Contract (15%)' : 'Brokerage Contract (25%)'} in Documents</span>
                 </div>
                 <div style="font-size:0.85rem; color:#1d4ed8; margin-top:4px;">
-                  <span class="lang-en">${isDirectAgent ? 'Our administration team is preparing your Direct Agent Agreement (15% referral fee) and will send it to you for signature shortly.' : 'Our administration team is preparing your joint Collaboration Agreement (25% via Broker) and will present it to you and your Broker for signature shortly.'} Review your details in <a href="#realtor/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
-                  <span class="lang-es">${isDirectAgent ? 'Nuestro equipo de administración está preparando tu Acuerdo Directo de Agente (15% directo al agente) y te lo enviará en breve para la firma.' : 'Nuestro equipo de administración está redactando el Acuerdo de Colaboración vía Broker (25% agencia) y os lo presentará a ti y a tu Broker en breve para la firma.'} Puedes revisar tus datos en <a href="#realtor/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documentos</a>.</span>
-                  <span class="lang-fr">${isDirectAgent ? 'Notre équipe prépare votre Accord Direct d\'Agent (15%) et vous l\'enverra sous peu.' : 'Notre équipe prépare votre Contrat de Collaboration via Broker (25%) et vous le présentera sous peu.'} Vérifiez vos données dans <a href="#realtor/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
-                  <span class="lang-en-ca">${isDirectAgent ? 'Our administration team is preparing your Direct Agent Agreement (15% referral fee) and will send it to you for signature shortly.' : 'Our administration team is preparing your joint Collaboration Agreement (25% via Broker) and will present it to you and your Broker for signature shortly.'} Review your details in <a href="#realtor/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-en">Your agreement with our Official Corporate Electronic Seal is ready for electronic signature in <a href="#realtor/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-es">Tu acuerdo con nuestro Sello Electrónico Corporativo ya está listo para firmar electrónicamente en <a href="#realtor/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documentos</a>.</span>
+                  <span class="lang-fr">Votre contrat est prêt pour signature électronique dans <a href="#realtor/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
+                  <span class="lang-en-ca">Your agreement is ready for electronic signature in <a href="#realtor/documents" style="font-weight:700; color:#003f99; text-decoration:underline;">Documents</a>.</span>
                 </div>
               </div>
             </div>`;
