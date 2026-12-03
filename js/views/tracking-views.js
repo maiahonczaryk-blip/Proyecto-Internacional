@@ -37,12 +37,32 @@ App.views.tracking = (function() {
     cold: { icon: '❄️', es: 'Frío',     en: 'Cold', rangeEs: '+ de 12 meses', rangeEn: '12+ months', monthsMin: 12, monthsMax: null, cls: 'trk-temp--cold' }
   };
 
+  const PROP_TYPE_OPTS = ['', 'Apartamento', 'Ático', 'Villa / Chalet', 'Adosado / Bungalow', 'Obra Nueva', 'Inversión / Edificio', 'Terreno', 'Otro'];
+  const BED_OPTS = ['', 'Estudio', '1+', '2+', '3+', '4+', '5+'];
+  const BATH_OPTS = ['', '1+', '2+', '3+', '4+'];
+  const PURPOSE_OPTS = ['', 'Residencia habitual', 'Segunda residencia', 'Inversión / Rentabilidad', 'Retiro / Jubilación', 'Golden / Visado', 'Otro'];
+  const FINANCING_OPTS = ['', 'Contado / Cash', 'Hipoteca / UCI', 'Mixto', 'Por definir'];
+
+  function buildSelectOptsHtml(arr, selected) {
+    const hasSel = selected && !arr.includes(selected);
+    const list = hasSel ? [...arr, selected] : arr;
+    return list.map(v => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${v ? esc(v) : '— Seleccionar —'}</option>`).join('');
+  }
+
   function esc(v) {
     return App.utils && App.utils.escapeHtml ? App.utils.escapeHtml(String(v ?? '')) : String(v ?? '');
   }
 
-  function canEdit() {
+  function canEditB2B() {
     return Boolean(currentUser && currentUser.role === 'agent_inmomas');
+  }
+
+  function canEditClients() {
+    return Boolean(currentUser && (currentUser.role === 'agent_inmomas' || currentUser.role === 'admin'));
+  }
+
+  function canDeleteClients() {
+    return Boolean(currentUser && currentUser.role === 'admin');
   }
 
   function normalizePipelinePhase(status) {
@@ -454,7 +474,7 @@ App.views.tracking = (function() {
         ? `<div class="trk-submeta">🇪🇸 Agente: <strong>${esc(r.assigned.name)}</strong></div>`
         : '';
 
-      const editable = canEdit();
+      const editable = canEditB2B();
       const newsBtn = editable
         ? (r.isSubscribed
             ? `<button type="button" class="trk-news-btn trk-news-btn--yes" onclick="App.views.tracking.toggleNewsletter('${esc(u.id)}', false)" title="Clic para marcar como NO suscripto">✅ Suscripto</button>`
@@ -510,7 +530,7 @@ App.views.tracking = (function() {
   }
 
   async function toggleNewsletter(userId, nextSubscribed) {
-    if (!canEdit()) {
+    if (!canEditB2B()) {
       App.utils.showToast('Solo los Agentes Inmomás pueden actualizar el seguimiento.', 'info');
       return;
     }
@@ -549,7 +569,7 @@ App.views.tracking = (function() {
     const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email;
     const isSub = user.newsletterConsent === true;
 
-    const editable = canEdit();
+    const editable = canEditB2B();
     const historyHtml = updates.length === 0
       ? `<div class="trk-empty-log">${editable ? 'Aún no hay conversaciones registradas con este contacto. Añade la primera actualización arriba.' : 'Aún no hay conversaciones registradas por el Agente Inmomás.'}</div>`
       : updates.map(up => {
@@ -648,7 +668,7 @@ App.views.tracking = (function() {
   }
 
   async function submitB2BUpdate(userId) {
-    if (!canEdit()) return;
+    if (!canEditB2B()) return;
     const dateVal = document.getElementById('trk-b2b-update-date')?.value || todayIso();
     const channelVal = document.getElementById('trk-b2b-update-channel')?.value || 'llamada';
     const noteVal = (document.getElementById('trk-b2b-update-note')?.value || '').trim();
@@ -679,7 +699,7 @@ App.views.tracking = (function() {
   }
 
   async function deleteB2BUpdate(userId, updateId) {
-    if (!canEdit()) return;
+    if (!canEditB2B()) return;
     if (!confirm('¿Eliminar esta actualización del historial?')) return;
     try {
       const res = await App.auth.deleteB2BTrackingUpdate(userId, updateId);
@@ -739,10 +759,18 @@ App.views.tracking = (function() {
     const subtitleEl = document.getElementById('trk-clients-subtitle');
     if (subtitleEl) {
       subtitleEl.innerHTML = currentUser.role === 'admin'
-        ? `<span class="lang-en">Global buyer supervision (read-only) — updates, temperature and search criteria are managed by each Inmomás Agent.</span>
-           <span class="lang-es">Supervisión global de clientes (solo lectura) — visualizas todos los clientes; las actualizaciones, temperatura y búsqueda las gestiona cada Agente Inmomás.</span>`
-        : `<span class="lang-en">Manage your assigned clients: Type A/B, Temperature & deadlines, property search criteria and dated updates.</span>
+        ? `<span class="lang-en">Global buyer management — upload new clients, define Type A/B &amp; Temperature, manage search criteria, updates and delete clients.</span>
+           <span class="lang-es">Gestión global de clientes — carga nuevos clientes, define Tipo A/B y temperatura con plazos, actualiza búsquedas/updates y elimina clientes.</span>`
+        : `<span class="lang-en">Manage your assigned clients: Type A/B, Temperature &amp; deadlines, property search criteria and dated updates.</span>
            <span class="lang-es">Gestiona tus clientes asignados: Tipo A/B, temperatura con fecha de seteo y control de plazos, características de la búsqueda y actualizaciones.</span>`;
+      if (window.App && typeof window.App.updateLangDisplay === 'function') {
+        window.App.updateLangDisplay();
+      }
+    }
+
+    const addBtn = document.getElementById('trk-cli-add-btn');
+    if (addBtn) {
+      addBtn.style.display = canEditClients() ? '' : 'none';
     }
 
     const pipelineLink = document.getElementById('trk-cli-pipeline-link');
@@ -873,7 +901,8 @@ App.views.tracking = (function() {
     }
 
     tbody.innerHTML = filtered.map(c => {
-      const editable = canEdit();
+      const editable = canEditClients();
+      const deletable = canDeleteClients();
       const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim() || c.email || '—';
       const statusBadge = `<span class="badge ${App.utils.getStatusBadgeClass(c.status)}" style="font-size:0.72rem;">${App.utils.getStatusLabel(c.status)}</span>`;
       const phaseCellHtml = editable
@@ -884,28 +913,50 @@ App.views.tracking = (function() {
       const assignedAgent = c.localAgentName || (allUsers.find(u => u.id === c.localAgentId)?.firstName ? `${allUsers.find(u => u.id === c.localAgentId).firstName} ${allUsers.find(u => u.id === c.localAgentId).lastName || ''}`.trim() : '');
       const agentLine = isAdmin && assignedAgent ? `<div class="trk-submeta">🇪🇸 Agente: <strong>${esc(assignedAgent)}</strong></div>` : '';
 
-      // Type badge
-      const typeHtml = c.clientType === 'A'
-        ? `<span class="trk-type-pill trk-type-pill--a">⭐ Tipo A</span>`
-        : (c.clientType === 'B'
-          ? `<span class="trk-type-pill trk-type-pill--b">🔹 Tipo B</span>`
-          : `<span class="trk-type-pill trk-type-pill--none">Sin definir</span>`);
+      // Type badge / inline selector
+      const typeCls = c.clientType === 'A'
+        ? 'trk-type-pill--a'
+        : (c.clientType === 'B' ? 'trk-type-pill--b' : 'trk-type-pill--none');
+      const typeHtml = editable
+        ? `<select class="trk-inline-select trk-inline-type ${typeCls}" onchange="App.views.tracking.changeClientType('${esc(c.id)}', this.value)" title="Definir Tipo de Cliente">
+             <option value="" ${!c.clientType ? 'selected' : ''}>Sin definir</option>
+             <option value="A" ${c.clientType === 'A' ? 'selected' : ''}>⭐ Tipo A</option>
+             <option value="B" ${c.clientType === 'B' ? 'selected' : ''}>🔹 Tipo B</option>
+           </select>`
+        : (c.clientType === 'A'
+          ? `<span class="trk-type-pill trk-type-pill--a">⭐ Tipo A</span>`
+          : (c.clientType === 'B'
+            ? `<span class="trk-type-pill trk-type-pill--b">🔹 Tipo B</span>`
+            : `<span class="trk-type-pill trk-type-pill--none">Sin definir</span>`));
 
       // Temperature + set date + deadline calculation
-      let tempHtml = `<span class="trk-temp-pill trk-temp--none">Sin temperatura</span>`;
-      if (c.temperature && TEMP_META[c.temperature]) {
-        const tm = TEMP_META[c.temperature];
-        const dl = computeTemperatureDeadline(c.temperature, c.temperatureSetAt);
-        tempHtml = `
-          <div class="trk-temp-cell">
-            <span class="trk-temp-pill ${tm.cls}">${tm.icon} ${tm.es} <small>(${tm.rangeEs})</small></span>
-            <div class="trk-temp-date">
-              Seteado: <strong>${formatShortDate(c.temperatureSetAt)}</strong>
-              ${dl.elapsedLabel ? ` · <span>${esc(dl.elapsedLabel)}</span>` : ''}
-            </div>
-            ${dl.deadlineLabel ? `<div class="trk-deadline-pill ${dl.statusCls}">${esc(dl.deadlineLabel)}</div>` : ''}
-          </div>`;
-      }
+      const tm = c.temperature && TEMP_META[c.temperature] ? TEMP_META[c.temperature] : null;
+      const tempCls = tm ? tm.cls : 'trk-temp--none';
+      const dl = tm ? computeTemperatureDeadline(c.temperature, c.temperatureSetAt) : null;
+      const tempDetailsHtml = tm
+        ? `<div class="trk-temp-date">
+             Seteado: <strong>${formatShortDate(c.temperatureSetAt)}</strong>
+             ${dl.elapsedLabel ? ` · <span>${esc(dl.elapsedLabel)}</span>` : ''}
+           </div>
+           ${dl.deadlineLabel ? `<div class="trk-deadline-pill ${dl.statusCls}">${esc(dl.deadlineLabel)}</div>` : ''}`
+        : '';
+
+      const tempHtml = editable
+        ? `<div class="trk-temp-cell">
+             <select class="trk-inline-select trk-inline-temp ${tempCls}" onchange="App.views.tracking.changeClientTemperature('${esc(c.id)}', this.value)" title="Definir Temperatura del Cliente">
+               <option value="" ${!c.temperature ? 'selected' : ''}>Sin temperatura</option>
+               <option value="hot" ${c.temperature === 'hot' ? 'selected' : ''}>🔥 Caliente (0–6m)</option>
+               <option value="warm" ${c.temperature === 'warm' ? 'selected' : ''}>🌤️ Templado (6–12m)</option>
+               <option value="cold" ${c.temperature === 'cold' ? 'selected' : ''}>❄️ Frío (+12m)</option>
+             </select>
+             ${tempDetailsHtml}
+           </div>`
+        : (tm
+          ? `<div class="trk-temp-cell">
+               <span class="trk-temp-pill ${tm.cls}">${tm.icon} ${tm.es} <small>(${tm.rangeEs})</small></span>
+               ${tempDetailsHtml}
+             </div>`
+          : `<span class="trk-temp-pill trk-temp--none">Sin temperatura</span>`);
 
       // Search criteria chips
       const sc = getEffectiveSearchCriteria(c);
@@ -952,11 +1003,14 @@ App.views.tracking = (function() {
           <td>${criteriaHtml}</td>
           <td>${lastUpdateHtml}</td>
           <td style="text-align:right; white-space:nowrap;">
-            <button type="button" class="btn ${editable ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="App.views.tracking.openClientModal('${esc(c.id)}')">
-              ${editable
-                ? `📋 <span class="lang-en">Manage</span><span class="lang-es">Gestionar</span>`
-                : `👁️ <span class="lang-en">View File</span><span class="lang-es">Ver Ficha</span>`}
-            </button>
+            <div style="display:inline-flex; gap:6px; align-items:center; justify-content:flex-end;">
+              <button type="button" class="btn ${editable ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="App.views.tracking.openClientModal('${esc(c.id)}')">
+                ${editable
+                  ? `📋 <span class="lang-en">Manage</span><span class="lang-es">Gestionar</span>`
+                  : `👁️ <span class="lang-en">View File</span><span class="lang-es">Ver Ficha</span>`}
+              </button>
+              ${deletable ? `<button type="button" class="btn btn-sm trk-row-del-btn" onclick="App.views.tracking.confirmDeleteClient('${esc(c.id)}')" title="Eliminar cliente">🗑️</button>` : ''}
+            </div>
           </td>
         </tr>`;
     }).join('');
@@ -981,18 +1035,6 @@ App.views.tracking = (function() {
       .map(([k, v]) => `<option value="${k}">${v.icon} ${v.es}</option>`)
       .join('');
 
-    const propTypeOpts = ['', 'Apartamento', 'Ático', 'Villa / Chalet', 'Adosado / Bungalow', 'Obra Nueva', 'Inversión / Edificio', 'Terreno', 'Otro'];
-    const bedOpts = ['', 'Estudio', '1+', '2+', '3+', '4+', '5+'];
-    const bathOpts = ['', '1+', '2+', '3+', '4+'];
-    const purposeOpts = ['', 'Residencia habitual', 'Segunda residencia', 'Inversión / Rentabilidad', 'Retiro / Jubilación', 'Golden / Visado', 'Otro'];
-    const financingOpts = ['', 'Contado / Cash', 'Hipoteca / UCI', 'Mixto', 'Por definir'];
-
-    const buildOpts = (arr, selected) => {
-      const hasSel = selected && !arr.includes(selected);
-      const list = hasSel ? [...arr, selected] : arr;
-      return list.map(v => `<option value="${esc(v)}" ${v === selected ? 'selected' : ''}>${v ? esc(v) : '— Seleccionar —'}</option>`).join('');
-    };
-
     const tempHistoryHtml = tempHistory.length > 0
       ? `<div class="trk-temp-history">
            <div style="font-size:0.75rem;font-weight:700;color:#475569;margin-bottom:4px;">📈 Historial de cambios de temperatura:</div>
@@ -1003,7 +1045,8 @@ App.views.tracking = (function() {
          </div>`
       : '';
 
-    const editable = canEdit();
+    const editable = canEditClients();
+    const deletable = canDeleteClients();
     const updatesHtml = updates.length === 0
       ? `<div class="trk-empty-log">${editable ? 'Aún no hay updates registrados para este cliente.' : 'Aún no hay updates registrados por el Agente Inmomás.'}</div>`
       : updates.map(up => {
@@ -1084,7 +1127,7 @@ App.views.tracking = (function() {
             <div>
               <label class="trk-label">Tipo de propiedad</label>
               <select id="trk-cli-proptype" class="form-input" style="margin-bottom:0;">
-                ${buildOpts(propTypeOpts, sc.propertyType)}
+                ${buildSelectOptsHtml(PROP_TYPE_OPTS, sc.propertyType)}
               </select>
             </div>
             <div>
@@ -1095,26 +1138,26 @@ App.views.tracking = (function() {
               <div>
                 <label class="trk-label">Dormitorios</label>
                 <select id="trk-cli-beds" class="form-input" style="margin-bottom:0;">
-                  ${buildOpts(bedOpts, sc.bedrooms)}
+                  ${buildSelectOptsHtml(BED_OPTS, sc.bedrooms)}
                 </select>
               </div>
               <div>
                 <label class="trk-label">Baños</label>
                 <select id="trk-cli-baths" class="form-input" style="margin-bottom:0;">
-                  ${buildOpts(bathOpts, sc.bathrooms)}
+                  ${buildSelectOptsHtml(BATH_OPTS, sc.bathrooms)}
                 </select>
               </div>
             </div>
             <div>
               <label class="trk-label">Finalidad de compra</label>
               <select id="trk-cli-purpose" class="form-input" style="margin-bottom:0;">
-                ${buildOpts(purposeOpts, sc.operationPurpose)}
+                ${buildSelectOptsHtml(PURPOSE_OPTS, sc.operationPurpose)}
               </select>
             </div>
             <div>
               <label class="trk-label">Financiación</label>
               <select id="trk-cli-financing" class="form-input" style="margin-bottom:0;">
-                ${buildOpts(financingOpts, sc.financing)}
+                ${buildSelectOptsHtml(FINANCING_OPTS, sc.financing)}
               </select>
             </div>
           </div>
@@ -1201,14 +1244,17 @@ App.views.tracking = (function() {
           <div class="trk-log-list">${updatesHtml}</div>
         </div>
       `,
-      footer: `<button class="btn btn-outline btn-sm" onclick="App.utils.closeModal()">Cerrar</button>`
+      footer: `
+        ${deletable ? `<button type="button" class="btn btn-sm trk-row-del-btn" onclick="App.views.tracking.confirmDeleteClient('${esc(c.id)}')" style="margin-right:auto;">🗑️ Eliminar Cliente</button>` : ''}
+        <button class="btn btn-outline btn-sm" onclick="App.utils.closeModal()">Cerrar</button>
+      `
     });
   }
 
-  function onTempInputChange() {
-    const tempSel = document.getElementById('trk-cli-temp');
-    const dateInput = document.getElementById('trk-cli-temp-date');
-    const preview = document.getElementById('trk-cli-deadline-preview');
+  function previewTempDeadline(tempSelectId, dateInputId, previewId) {
+    const tempSel = document.getElementById(tempSelectId);
+    const dateInput = document.getElementById(dateInputId);
+    const preview = document.getElementById(previewId);
     if (!tempSel || !dateInput || !preview) return;
 
     const tempVal = tempSel.value;
@@ -1226,8 +1272,298 @@ App.views.tracking = (function() {
     preview.innerHTML = `<strong>Plazo / Expectativa:</strong> ${esc(dl.elapsedLabel)} · ${esc(dl.deadlineLabel)}`;
   }
 
+  function onTempInputChange() {
+    previewTempDeadline('trk-cli-temp', 'trk-cli-temp-date', 'trk-cli-deadline-preview');
+  }
+
+  function onNewClientTempChange() {
+    previewTempDeadline('trk-new-temp', 'trk-new-temp-date', 'trk-new-deadline-preview');
+  }
+
+  async function changeClientType(clientId, newType) {
+    if (!canEditClients()) return;
+    try {
+      const idx = allClients.findIndex(c => c.id === clientId);
+      const updated = await App.auth.updateClientTrackingProfile(clientId, { clientType: newType });
+      if (idx !== -1) {
+        allClients[idx] = { ...allClients[idx], ...updated };
+      }
+      const label = newType === 'A' ? '⭐ Tipo A' : (newType === 'B' ? '🔹 Tipo B' : 'Sin definir');
+      App.utils.showToast(`✅ Tipo actualizado a ${label}.`, 'success');
+      renderClientsTable();
+    } catch (err) {
+      console.error('[Tracking] changeClientType error:', err);
+      App.utils.showToast('Error actualizando el tipo de cliente.', 'error');
+      renderClientsTable();
+    }
+  }
+
+  async function changeClientTemperature(clientId, newTemp) {
+    if (!canEditClients()) return;
+    try {
+      const idx = allClients.findIndex(c => c.id === clientId);
+      const temperatureSetAt = newTemp ? todayIso() : '';
+      const updated = await App.auth.updateClientTrackingProfile(clientId, {
+        temperature: newTemp,
+        temperatureSetAt
+      });
+      if (idx !== -1) {
+        allClients[idx] = { ...allClients[idx], ...updated };
+      }
+      const label = newTemp && TEMP_META[newTemp] ? `${TEMP_META[newTemp].icon} ${TEMP_META[newTemp].es}` : 'Sin temperatura';
+      App.utils.showToast(`✅ Temperatura actualizada a ${label}.`, 'success');
+      renderClientsTable();
+    } catch (err) {
+      console.error('[Tracking] changeClientTemperature error:', err);
+      App.utils.showToast('Error actualizando la temperatura del cliente.', 'error');
+      renderClientsTable();
+    }
+  }
+
+  function confirmDeleteClient(clientId) {
+    if (!canDeleteClients()) return;
+    const c = allClients.find(cl => cl.id === clientId);
+    if (!c) {
+      App.utils.showToast('Cliente no encontrado.', 'error');
+      return;
+    }
+    const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim() || c.email || 'Cliente';
+    App.utils.confirmDeleteClient(clientId, esc(fullName), () => {
+      allClients = allClients.filter(cl => cl.id !== clientId);
+      renderClientsTable();
+    });
+  }
+
+  function openAddClientModal() {
+    if (!canEditClients()) return;
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    const agents = isAdmin
+      ? allUsers
+          .filter(u => u.role === 'agent_inmomas' && (u.status === 'active' || u.status === 'approved'))
+          .sort((a, b) => `${a.firstName || ''} ${a.lastName || ''}`.localeCompare(`${b.firstName || ''} ${b.lastName || ''}`))
+      : [];
+
+    const agentSelectHtml = isAdmin
+      ? `<div>
+           <label class="trk-label">Agente Inmomás asignado</label>
+           <select id="trk-new-agent" class="form-input" style="margin-bottom:0;">
+             <option value="">— Sin asignar —</option>
+             ${agents.map(a => `<option value="${esc(a.id)}">${esc(`${a.firstName || ''} ${a.lastName || ''}`.trim() || a.email)}</option>`).join('')}
+           </select>
+         </div>`
+      : '';
+
+    App.utils.showModal({
+      title: '➕ Cargar Nuevo Cliente — Seguimiento',
+      body: `
+        <form id="trk-add-client-form" onsubmit="event.preventDefault(); App.views.tracking.submitNewClient();">
+          <!-- 1. Datos del Cliente -->
+          <div class="trk-form-box">
+            <h4 class="trk-section-title">👤 Datos del Cliente</h4>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div>
+                <label class="trk-label">Nombre *</label>
+                <input type="text" id="trk-new-firstName" class="form-input" style="margin-bottom:0;" placeholder="Ej. John" required>
+              </div>
+              <div>
+                <label class="trk-label">Apellido *</label>
+                <input type="text" id="trk-new-lastName" class="form-input" style="margin-bottom:0;" placeholder="Ej. Smith" required>
+              </div>
+              <div>
+                <label class="trk-label">Email</label>
+                <input type="email" id="trk-new-email" class="form-input" style="margin-bottom:0;" placeholder="john@example.com">
+              </div>
+              <div>
+                <label class="trk-label">Teléfono</label>
+                <input type="tel" id="trk-new-phone" class="form-input" style="margin-bottom:0;" placeholder="+1 555 123 4567">
+              </div>
+              <div>
+                <label class="trk-label">País de origen</label>
+                <input type="text" id="trk-new-country" class="form-input" style="margin-bottom:0;" placeholder="Ej. United States, Canada, Belgium...">
+              </div>
+              ${agentSelectHtml}
+            </div>
+          </div>
+
+          <!-- 2. Clasificación, Fase en Pipeline y Temperatura -->
+          <div class="trk-form-box" style="margin-top:12px;">
+            <h4 class="trk-section-title">🌡️ Clasificación, Fase en Pipeline y Temperatura</h4>
+            <div style="margin-bottom:10px;">
+              <label class="trk-label">📊 Fase en Pipeline</label>
+              <select id="trk-new-phase" class="form-input" style="margin-bottom:0;">
+                ${getPipelinePhaseOptionsHtml('contacted')}
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-bottom:10px;" class="trk-grid-3">
+              <div>
+                <label class="trk-label">Tipo de Cliente</label>
+                <select id="trk-new-type" class="form-input" style="margin-bottom:0;">
+                  <option value="">— Sin definir —</option>
+                  <option value="A">⭐ Tipo A</option>
+                  <option value="B">🔹 Tipo B</option>
+                </select>
+              </div>
+              <div>
+                <label class="trk-label">Temperatura (Plazo de mudanza)</label>
+                <select id="trk-new-temp" class="form-input" style="margin-bottom:0;" onchange="App.views.tracking.onNewClientTempChange()">
+                  <option value="">— Sin definir —</option>
+                  <option value="hot">🔥 Caliente (0 a 6 meses)</option>
+                  <option value="warm">🌤️ Templado (6 a 12 meses)</option>
+                  <option value="cold">❄️ Frío (+ de 12 meses)</option>
+                </select>
+              </div>
+              <div>
+                <label class="trk-label">Fecha de seteo</label>
+                <input type="date" id="trk-new-temp-date" class="form-input" style="margin-bottom:0;" value="" onchange="App.views.tracking.onNewClientTempChange()">
+              </div>
+            </div>
+            <div id="trk-new-deadline-preview" class="trk-deadline-preview" style="display:none;"></div>
+          </div>
+
+          <!-- 3. Características de la Búsqueda (Opcionales) -->
+          <div class="trk-form-box" style="margin-top:12px;">
+            <h4 class="trk-section-title">🏡 Características de la Búsqueda (opcionales)</h4>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div>
+                <label class="trk-label">Zona / Ciudad de interés</label>
+                <input type="text" id="trk-new-zones" class="form-input" style="margin-bottom:0;" placeholder="Ej. Alicante, Costa Blanca, Altea...">
+              </div>
+              <div>
+                <label class="trk-label">Tipo de propiedad</label>
+                <select id="trk-new-proptype" class="form-input" style="margin-bottom:0;">
+                  ${buildSelectOptsHtml(PROP_TYPE_OPTS, '')}
+                </select>
+              </div>
+              <div>
+                <label class="trk-label">Presupuesto estimado</label>
+                <input type="text" id="trk-new-budget" class="form-input" style="margin-bottom:0;" placeholder="Ej. 350.000€ - 500.000€">
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label class="trk-label">Dormitorios</label>
+                  <select id="trk-new-beds" class="form-input" style="margin-bottom:0;">
+                    ${buildSelectOptsHtml(BED_OPTS, '')}
+                  </select>
+                </div>
+                <div>
+                  <label class="trk-label">Baños</label>
+                  <select id="trk-new-baths" class="form-input" style="margin-bottom:0;">
+                    ${buildSelectOptsHtml(BATH_OPTS, '')}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="trk-label">Finalidad de compra</label>
+                <select id="trk-new-purpose" class="form-input" style="margin-bottom:0;">
+                  ${buildSelectOptsHtml(PURPOSE_OPTS, '')}
+                </select>
+              </div>
+              <div>
+                <label class="trk-label">Financiación</label>
+                <select id="trk-new-financing" class="form-input" style="margin-bottom:0;">
+                  ${buildSelectOptsHtml(FINANCING_OPTS, '')}
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="trk-label">Requisitos clave / Notas de búsqueda</label>
+              <textarea id="trk-new-musthaves" class="form-input" rows="2" style="margin-bottom:0;" placeholder="Ej. Vista al mar, piscina, cerca de colegios internacionales..."></textarea>
+            </div>
+          </div>
+        </form>
+      `,
+      footer: `
+        <button type="button" class="btn btn-outline btn-sm" onclick="App.utils.closeModal()">Cancelar</button>
+        <button type="button" id="trk-new-save-btn" class="btn btn-primary btn-sm" style="background:#0f766e;border-color:#0f766e;" onclick="App.views.tracking.submitNewClient()">💾 Guardar Cliente</button>
+      `
+    });
+  }
+
+  async function submitNewClient() {
+    if (!canEditClients()) return;
+    const firstName = (document.getElementById('trk-new-firstName')?.value || '').trim();
+    const lastName = (document.getElementById('trk-new-lastName')?.value || '').trim();
+    const email = (document.getElementById('trk-new-email')?.value || '').trim();
+
+    if (!firstName || !lastName) {
+      App.utils.showToast('Completa Nombre y Apellido.', 'error');
+      return;
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      App.utils.showToast('El email ingresado no es válido.', 'error');
+      return;
+    }
+
+    const phone = (document.getElementById('trk-new-phone')?.value || '').trim();
+    const country = (document.getElementById('trk-new-country')?.value || '').trim();
+    const status = document.getElementById('trk-new-phase')?.value || 'contacted';
+    const clientType = document.getElementById('trk-new-type')?.value || '';
+    const temperature = document.getElementById('trk-new-temp')?.value || '';
+    let temperatureSetAt = document.getElementById('trk-new-temp-date')?.value || '';
+    if (temperature && !temperatureSetAt) {
+      temperatureSetAt = todayIso();
+    }
+
+    const localAgentId = document.getElementById('trk-new-agent')?.value || '';
+    let localAgentName = null;
+    if (localAgentId) {
+      const ag = allUsers.find(u => u.id === localAgentId);
+      if (ag) localAgentName = `${ag.firstName || ''} ${ag.lastName || ''}`.trim() || ag.email || null;
+    }
+
+    const searchCriteria = {
+      zones: (document.getElementById('trk-new-zones')?.value || '').trim(),
+      propertyType: document.getElementById('trk-new-proptype')?.value || '',
+      budget: (document.getElementById('trk-new-budget')?.value || '').trim(),
+      bedrooms: document.getElementById('trk-new-beds')?.value || '',
+      bathrooms: document.getElementById('trk-new-baths')?.value || '',
+      operationPurpose: document.getElementById('trk-new-purpose')?.value || '',
+      financing: document.getElementById('trk-new-financing')?.value || '',
+      mustHaves: (document.getElementById('trk-new-musthaves')?.value || '').trim()
+    };
+
+    const saveBtn = document.getElementById('trk-new-save-btn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.style.opacity = '0.6';
+    }
+
+    try {
+      const created = await App.auth.addClientManually({
+        firstName,
+        lastName,
+        email,
+        phone,
+        country,
+        status,
+        clientType,
+        temperature,
+        temperatureSetAt,
+        localAgentId: localAgentId || null,
+        localAgentName,
+        interestArea: searchCriteria.zones,
+        propertyType: searchCriteria.propertyType,
+        budget: searchCriteria.budget,
+        objective: searchCriteria.operationPurpose,
+        notes: searchCriteria.mustHaves,
+        searchCriteria
+      });
+      allClients.unshift(created);
+      App.utils.closeModal();
+      App.utils.showToast('✅ Cliente cargado en Seguimiento de Clientes.', 'success');
+      renderClientsTable();
+    } catch (err) {
+      console.error('[Tracking] submitNewClient error:', err);
+      App.utils.showToast('Error al cargar el cliente: ' + (err.message || err), 'error');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.style.opacity = '';
+      }
+    }
+  }
+
   async function changeClientPipelinePhase(clientId, newPhase) {
-    if (!canEdit()) return;
+    if (!canEditClients()) return;
     if (!newPhase) return;
     try {
       const idx = allClients.findIndex(c => c.id === clientId);
@@ -1250,7 +1586,7 @@ App.views.tracking = (function() {
   }
 
   async function saveClientProfile(clientId) {
-    if (!canEdit()) return;
+    if (!canEditClients()) return;
     const nextPhase = document.getElementById('trk-cli-phase')?.value || '';
     const clientType = document.getElementById('trk-cli-type')?.value || '';
     const temperature = document.getElementById('trk-cli-temp')?.value || '';
@@ -1296,7 +1632,7 @@ App.views.tracking = (function() {
   }
 
   async function submitClientUpdate(clientId) {
-    if (!canEdit()) return;
+    if (!canEditClients()) return;
     const dateVal = document.getElementById('trk-cli-update-date')?.value || todayIso();
     const channelVal = document.getElementById('trk-cli-update-channel')?.value || 'llamada';
     const noteVal = (document.getElementById('trk-cli-update-note')?.value || '').trim();
@@ -1327,7 +1663,7 @@ App.views.tracking = (function() {
   }
 
   async function deleteClientUpdate(clientId, updateId) {
-    if (!canEdit()) return;
+    if (!canEditClients()) return;
     if (!confirm('¿Eliminar este update del historial del cliente?')) return;
     try {
       const res = await App.auth.deleteClientTrackingUpdate(clientId, updateId);
@@ -1417,8 +1753,14 @@ App.views.tracking = (function() {
     initClients,
     renderClientsTable,
     openClientModal,
+    openAddClientModal,
+    onNewClientTempChange,
+    submitNewClient,
     onTempInputChange,
     changeClientPipelinePhase,
+    changeClientType,
+    changeClientTemperature,
+    confirmDeleteClient,
     saveClientProfile,
     submitClientUpdate,
     deleteClientUpdate,
