@@ -317,7 +317,7 @@ App.utils.clientStatusLabelsEs = {
   'contacted': 'Seguimiento',
   'seguimiento': 'Seguimiento',
   'service_presentation': 'Reunión de Presentación de Servicios',
-  'mandate_signed': 'Mandato de Representación Firmado',
+  'mandate_signed': 'Reunión de Presentación de Servicios',
   'first_property_meeting': 'Primera Reunión para Presentar Propiedades',
   'options_sent': 'Primera Reunión para Presentar Propiedades',
   'second_property_meeting': 'Segunda Reunión para Presentar Propiedades',
@@ -334,7 +334,7 @@ App.utils.clientStatusLabelsEn = {
   'contacted': 'Follow-Up',
   'seguimiento': 'Follow-Up',
   'service_presentation': 'Service Presentation Meeting',
-  'mandate_signed': 'Signed Representation Mandate',
+  'mandate_signed': 'Service Presentation Meeting',
   'first_property_meeting': '1st Property Presentation Meeting',
   'options_sent': '1st Property Presentation Meeting',
   'second_property_meeting': '2nd Property Presentation Meeting',
@@ -351,7 +351,7 @@ App.utils.clientStatusLabels = {
   'contacted': '<span class="lang-en">Follow-Up</span><span class="lang-es">Seguimiento</span>',
   'seguimiento': '<span class="lang-en">Follow-Up</span><span class="lang-es">Seguimiento</span>',
   'service_presentation': '<span class="lang-en">Service Presentation Meeting</span><span class="lang-es">Reunión de Presentación de Servicios</span>',
-  'mandate_signed': '<span class="lang-en">Signed Representation Mandate</span><span class="lang-es">Mandato de Representación Firmado</span>',
+  'mandate_signed': '<span class="lang-en">Service Presentation Meeting</span><span class="lang-es">Reunión de Presentación de Servicios</span>',
   'first_property_meeting': '<span class="lang-en">1st Property Presentation Meeting</span><span class="lang-es">Primera Reunión para Presentar Propiedades</span>',
   'options_sent': '<span class="lang-en">1st Property Presentation Meeting</span><span class="lang-es">Primera Reunión para Presentar Propiedades</span>',
   'second_property_meeting': '<span class="lang-en">2nd Property Presentation Meeting</span><span class="lang-es">Segunda Reunión para Presentar Propiedades</span>',
@@ -366,7 +366,6 @@ App.utils.clientStatusLabels = {
 App.utils.clientStatusOrder = [
   'contacted',
   'service_presentation',
-  'mandate_signed',
   'first_property_meeting',
   'second_property_meeting',
   'properties_visited',
@@ -522,8 +521,7 @@ App.utils.toggleLanguage = function() {
 /* ---- Kanban Board Rendering ---- */
 App.utils.PIPELINE_COLUMNS = [
   { key: 'contacted',               labelEn: 'Follow-Up',                         labelEs: 'Seguimiento',                                label: '<span class="lang-en">Follow-Up</span><span class="lang-es">Seguimiento</span>',                                                         statuses: ['contacted', 'new', 'seguimiento'] },
-  { key: 'service_presentation',    labelEn: 'Service Presentation Meeting',      labelEs: 'Reunión de Presentación de Servicios',       label: '<span class="lang-en">Service Presentation Meeting</span><span class="lang-es">Reunión de Presentación de Servicios</span>',             statuses: ['service_presentation'] },
-  { key: 'mandate_signed',          labelEn: 'Signed Representation Mandate',     labelEs: 'Mandato de Representación Firmado',          label: '<span class="lang-en">Signed Representation Mandate</span><span class="lang-es">Mandato de Representación Firmado</span>',               statuses: ['mandate_signed'] },
+  { key: 'service_presentation',    labelEn: 'Service Presentation Meeting',      labelEs: 'Reunión de Presentación de Servicios',       label: '<span class="lang-en">Service Presentation Meeting</span><span class="lang-es">Reunión de Presentación de Servicios</span>',             statuses: ['service_presentation', 'mandate_signed'] },
   { key: 'first_property_meeting',  labelEn: '1st Property Presentation Meeting', labelEs: 'Primera Reunión para Presentar Propiedades', label: '<span class="lang-en">1st Property Presentation Meeting</span><span class="lang-es">Primera Reunión para Presentar Propiedades</span>', statuses: ['first_property_meeting', 'options_sent'] },
   { key: 'second_property_meeting', labelEn: '2nd Property Presentation Meeting', labelEs: 'Segunda Reunión para Presentar Propiedades', label: '<span class="lang-en">2nd Property Presentation Meeting</span><span class="lang-es">Segunda Reunión para Presentar Propiedades</span>', statuses: ['second_property_meeting'] },
   { key: 'properties_visited',      labelEn: 'Property Visits',                   labelEs: 'Visitas a Propiedades',                      label: '<span class="lang-en">Property Visits</span><span class="lang-es">Visitas a Propiedades</span>',                                         statuses: ['properties_visited'] },
@@ -534,7 +532,6 @@ App.utils.PIPELINE_COLUMNS = [
 App.utils.columnColors = {
   contacted: '#6b7280',
   service_presentation: '#06b6d4',
-  mandate_signed: '#8b5cf6',
   first_property_meeting: '#3b82f6',
   second_property_meeting: '#6366f1',
   properties_visited: '#f59e0b',
