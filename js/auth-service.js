@@ -4038,24 +4038,17 @@ App.auth = (function() {
 
   /* ============================================
      B2B & Client Tracking Persistence Methods
-     (B2B write access restricted to agent_inmomas;
-      Client tracking write access allowed for agent_inmomas & admin)
+     (Write access allowed for agent_inmomas & admin)
      ============================================ */
 
-  function assertAgentInmomasTrackingWrite() {
-    if (!currentUser || currentUser.role !== 'agent_inmomas') {
-      throw new Error('Solo los Agentes Inmomás pueden actualizar el seguimiento.');
-    }
-  }
-
-  function assertClientTrackingWrite() {
+  function assertTrackingWrite() {
     if (!currentUser || (currentUser.role !== 'agent_inmomas' && currentUser.role !== 'admin')) {
-      throw new Error('Solo los Agentes Inmomás o Administradores pueden actualizar el seguimiento de clientes.');
+      throw new Error('Solo los Agentes Inmomás o Administradores pueden actualizar el seguimiento.');
     }
   }
 
   async function updateUserNewsletter(userId, subscribed) {
-    assertAgentInmomasTrackingWrite();
+    assertTrackingWrite();
     const isSub = Boolean(subscribed);
     const nowIso = new Date().toISOString();
     const patch = {
@@ -4077,7 +4070,7 @@ App.auth = (function() {
   }
 
   async function addB2BTrackingUpdate(userId, updateData = {}) {
-    assertAgentInmomasTrackingWrite();
+    assertTrackingWrite();
     const author = currentUser || {};
     const nowIso = new Date().toISOString();
     const dateVal = String(updateData.date || nowIso.slice(0, 10)).trim();
@@ -4124,7 +4117,7 @@ App.auth = (function() {
   }
 
   async function deleteB2BTrackingUpdate(userId, updateId) {
-    assertAgentInmomasTrackingWrite();
+    assertTrackingWrite();
     const nowIso = new Date().toISOString();
     if (App.demoMode || App.useMock) {
       const idx = App.demoData.users.findIndex(u => u.id === userId);
@@ -4152,7 +4145,7 @@ App.auth = (function() {
   }
 
   async function updateClientTrackingProfile(clientId, profileData = {}) {
-    assertClientTrackingWrite();
+    assertTrackingWrite();
     const author = currentUser || {};
     const authorName = `${author.firstName || ''} ${author.lastName || ''}`.trim() || author.email || 'Equipo Inmomás';
     const nowIso = new Date().toISOString();
@@ -4223,7 +4216,7 @@ App.auth = (function() {
   }
 
   async function addClientTrackingUpdate(clientId, updateData = {}) {
-    assertClientTrackingWrite();
+    assertTrackingWrite();
     const author = currentUser || {};
     const nowIso = new Date().toISOString();
     const dateVal = String(updateData.date || nowIso.slice(0, 10)).trim();
@@ -4270,7 +4263,7 @@ App.auth = (function() {
   }
 
   async function deleteClientTrackingUpdate(clientId, updateId) {
-    assertClientTrackingWrite();
+    assertTrackingWrite();
     const nowIso = new Date().toISOString();
     if (App.demoMode || App.useMock) {
       const idx = App.demoData.clients.findIndex(c => c.id === clientId);

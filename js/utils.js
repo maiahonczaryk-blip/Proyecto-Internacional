@@ -875,6 +875,31 @@ App.utils.renderKanbanBoard = function(containerId, clients, onCardClickGlobalFn
         ? 'linear-gradient(180deg, rgba(254, 243, 199, 0.28) 0%, var(--bg-card) 48%)'
         : 'var(--bg-card)';
 
+      const showTrackingBadges = options.showTrackingBadges === true && !c._isRedactedClient;
+      let trackingBadgesHtml = '';
+      if (showTrackingBadges) {
+        const badgeParts = [];
+        if (c.clientType === 'A') {
+          badgeParts.push(`<span class="trk-type-pill trk-type-pill--a trk-card-badge">⭐ Tipo A</span>`);
+        } else if (c.clientType === 'B') {
+          badgeParts.push(`<span class="trk-type-pill trk-type-pill--b trk-card-badge">🔹 Tipo B</span>`);
+        }
+        if (c.temperature === 'hot') {
+          badgeParts.push(`<span class="trk-temp-pill trk-temp--hot trk-card-badge">🔥 Caliente</span>`);
+        } else if (c.temperature === 'warm') {
+          badgeParts.push(`<span class="trk-temp-pill trk-temp--warm trk-card-badge">🌤️ Templado</span>`);
+        } else if (c.temperature === 'cold') {
+          badgeParts.push(`<span class="trk-temp-pill trk-temp--cold trk-card-badge">❄️ Frío</span>`);
+        }
+        const notesCount = Array.isArray(c.trackingUpdates) ? c.trackingUpdates.length : 0;
+        if (notesCount > 0) {
+          badgeParts.push(`<span class="trk-channel-chip trk-card-badge">💬 ${notesCount}</span>`);
+        }
+        if (badgeParts.length > 0) {
+          trackingBadgesHtml = `<div class="trk-card-badges">${badgeParts.join('')}</div>`;
+        }
+      }
+
       return `
         <div class="pipeline-card" style="cursor: ${isInteractive ? 'grab' : 'pointer'}; margin-bottom: 0.75rem; background: ${cardBg}; border-radius: var(--radius-sm); padding: 12px; box-shadow: var(--shadow-sm); border-top: 3px solid ${App.utils.columnColors[col.key]}; border-left: 4px solid ${leftAccent}; transition: transform 0.2s;"
              draggable="${isInteractive ? 'true' : 'false'}"
@@ -888,6 +913,7 @@ App.utils.renderKanbanBoard = function(containerId, clients, onCardClickGlobalFn
           <div style="font-weight: 600; font-size: 0.95rem; margin-bottom: 0.35rem; color: var(--text-primary);">
             ${App.utils.escapeHtml(c._displayName || `${c.firstName || ''} ${c.lastName || ''}`.trim() || c.name || c._anonCode || '—')}
           </div>
+          ${trackingBadgesHtml}
           ${c._isRedactedClient ? `<div style="font-size: 0.72rem; color: #94a3b8; margin-bottom: 0.3rem;">🔒 <span class="lang-en">Email &amp; phone protected</span><span class="lang-es">Email y tel. protegidos</span></div>` : ''}
           ${c._isRedactedClient && c.country ? `<div style="font-size: 0.76rem; color: #64748b; margin-bottom: 0.25rem;">🌍 ${App.utils.escapeHtml(c.country)}</div>` : ''}
           <div style="font-size: 0.8rem; color: #6b7280; margin-bottom: 0.25rem;">

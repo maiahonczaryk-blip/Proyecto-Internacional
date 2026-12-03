@@ -2922,7 +2922,7 @@
       'App.views.admin.showClientDetail',
       getRealtorName,
       'App.views.admin.handleClientDrop',
-      { users: allUsers, showUmbrellaSubBadge: true }
+      { users: allUsers, showUmbrellaSubBadge: true, showTrackingBadges: true }
     );
 
     // 4. Render List View
@@ -2958,9 +2958,19 @@
             originNames.push(`👑 ${App.utils.escapeHtml(originInfo.embajadorName)}`);
           }
 
+          const miniBadges = [];
+          if (client.clientType === 'A') miniBadges.push(`<span class="trk-type-pill trk-type-pill--a trk-card-badge">⭐ Tipo A</span>`);
+          else if (client.clientType === 'B') miniBadges.push(`<span class="trk-type-pill trk-type-pill--b trk-card-badge">🔹 Tipo B</span>`);
+          if (client.temperature === 'hot') miniBadges.push(`<span class="trk-temp-pill trk-temp--hot trk-card-badge">🔥 Caliente</span>`);
+          else if (client.temperature === 'warm') miniBadges.push(`<span class="trk-temp-pill trk-temp--warm trk-card-badge">🌤️ Templado</span>`);
+          else if (client.temperature === 'cold') miniBadges.push(`<span class="trk-temp-pill trk-temp--cold trk-card-badge">❄️ Frío</span>`);
+
           tr.innerHTML = `
             <td>${dateStr}</td>
-            <td style="font-weight:600;">${App.utils.escapeHtml(client.firstName || '')} ${App.utils.escapeHtml(client.lastName || '')}</td>
+            <td style="font-weight:600;">
+              <span class="trk-person-link">${App.utils.escapeHtml(client.firstName || '')} ${App.utils.escapeHtml(client.lastName || '')}</span>
+              ${miniBadges.length ? `<div class="trk-card-badges" style="margin-top:3px;margin-bottom:0;">${miniBadges.join('')}</div>` : ''}
+            </td>
             <td>${App.utils.escapeHtml(client.email || '')}</td>
             <td>${App.utils.escapeHtml(client.phone || '-')}</td>
             <td>${client.budget && !isNaN(Number(client.budget)) ? '€' + Number(client.budget).toLocaleString() : App.utils.escapeHtml(client.budget || '—')}</td>
@@ -3075,6 +3085,16 @@
         </div>
       `).join('');
 
+      const embeddedTrackingHtml = (App.views.tracking && typeof App.views.tracking.renderEmbeddedTrackingPanel === 'function')
+        ? App.views.tracking.renderEmbeddedTrackingPanel(client, {
+            onUpdated: (patch) => {
+              Object.assign(client, patch);
+              renderClientsView();
+              showClientDetail(clientId);
+            }
+          })
+        : '';
+
       App.utils.showModal({
         title: 'Client Details & Assignment',
         body: `
@@ -3092,6 +3112,8 @@
               ${App.utils.getClientTagBadge(clientTag)}
             </div>
           </div>
+
+          ${embeddedTrackingHtml}
 
           <!-- Convert to Agent / Professional Box -->
           <div style="background: rgba(0, 67, 255, 0.05); border: 1px solid rgba(0, 67, 255, 0.2); padding: 16px; border-radius: 8px; margin-bottom: 20px;">
