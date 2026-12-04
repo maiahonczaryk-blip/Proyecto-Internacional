@@ -1008,10 +1008,15 @@
                  <div style="font-size:0.85rem; color:#374151;">
                    <p style="margin:0 0 0.5rem;"><strong>Contrato:</strong> ${isColab ? 'Acuerdo de Colaborador (10% a éxito)' : 'Acuerdo de Colaboración vía Agencia (25%)'}</p>
                    ${detail}
-                   <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid #e5e7eb;">
+                   <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid #e5e7eb; display:flex; flex-direction:column; gap:6px;">
                      <button type="button" class="btn btn-outline btn-sm" style="width:100%; border-color:${isColab ? '#5b21b6' : '#047857'}; color:${isColab ? '#5b21b6' : '#047857'}; background:${isColab ? '#f5f3ff' : '#ecfdf5'}; font-weight:700;" onclick="App.views.broker.exportRealtorAgreement('${r.id}')">
                        ${isColab ? '🤝' : '🏠'} <span class="lang-en">Export ${isColab ? 'Collaborator (10%)' : 'Realtor (25%)'} Agreement (.doc)</span><span class="lang-es">Exportar Acuerdo de ${isColab ? 'Colaborador (10%)' : 'Agente vía Agencia (25%)'} (.doc)</span><span class="lang-fr">Exporter Accord (${isColab ? '10%' : '25%'}) (.doc)</span><span class="lang-en-ca">Export ${isColab ? 'Collaborator (10%)' : 'Realtor (25%)'} Agreement (.doc)</span>
                      </button>
+                     ${rStatus !== 'signed' ? `
+                       <button type="button" class="btn btn-outline btn-sm" style="width:100%; border-color:#4f46e5; color:#312e81; background:#eef2ff; font-weight:700;" onclick="App.views.broker.copyTeamSignLink('${r.id}')">
+                         🔗 <span class="lang-en">Copy Direct Sign Link</span><span class="lang-es">Copiar Enlace de Firma</span>
+                       </button>
+                     ` : ''}
                    </div>
                  </div>
                </div>`;
@@ -1281,6 +1286,17 @@
     App.generateReferralAgreementDoc(primaryUserData, realtor);
   }
 
+  function copyTeamSignLink(realtorId) {
+    const member = teamRealtors.find(r => r.id === realtorId);
+    if (!member) {
+      App.utils.showToast('Miembro del equipo no encontrado.', 'error');
+      return;
+    }
+    if (App.utils && typeof App.utils.copyPartnerSignLink === 'function') {
+      App.utils.copyPartnerSignLink(member);
+    }
+  }
+
   /* ── Utility ── */
   function setTextById(id, text) {
     const el = document.getElementById(id);
@@ -1306,7 +1322,8 @@
     rejectRealtor,
     showAddClientModal,
     handleAddClient,
-    exportRealtorAgreement
+    exportRealtorAgreement,
+    copyTeamSignLink
   };
 
 })();

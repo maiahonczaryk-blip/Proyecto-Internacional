@@ -42,9 +42,15 @@ service cloud.firestore {
       allow read, update, delete: if isAuthenticated();
     }
 
-    // Agreement notifications: Authenticated users can read/write notifications
+    // Agreement notifications: Authenticated users can read/update/delete;
+    // Public magic signing links may only create a valid partner_signed notification
     match /agreement_notifications/{notifId} {
-      allow read, write: if isAuthenticated();
+      allow read, update, delete: if isAuthenticated();
+      allow create: if isAuthenticated() || (
+        request.resource.data.type == 'partner_signed' &&
+        request.resource.data.userId is string &&
+        request.resource.data.agreementSignature is map
+      );
     }
 
     // System settings (e.g. webinar configuration): Anyone can read, authenticated can write
