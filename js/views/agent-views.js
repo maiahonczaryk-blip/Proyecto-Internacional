@@ -1151,6 +1151,37 @@
       docsAllUsers = await App.auth.getAllUsers();
       const me = docsAllUsers.find(u => u.id === currentUser.id) || currentUser;
       docsPartners = getLinkedPartners(docsAllUsers, me);
+
+      // Merge pending partner_signed notifications (e.g. signed via magic link before admin validation)
+      let pendingSignedNotifs = [];
+      try {
+        if (!App.demoMode && App.db) {
+          const snap = await App.db.collection('agreement_notifications')
+            .where('status', '==', 'pending_admin')
+            .get();
+          snap.forEach(doc => pendingSignedNotifs.push({ id: doc.id, ...doc.data() }));
+        } else if (App.demoData && App.demoData.agreementNotifications) {
+          pendingSignedNotifs = App.demoData.agreementNotifications.filter(n => n.status === 'pending_admin');
+        }
+      } catch (notifErr) {
+        console.warn('[Agent] Could not fetch agreement_notifications:', notifErr);
+      }
+
+      if (pendingSignedNotifs.length > 0) {
+        docsPartners = docsPartners.map(p => {
+          const match = pendingSignedNotifs.find(n => n.userId === p.id && (n.type === 'partner_signed' || n.agreementSignature));
+          if (!match || p.agreementSigned || p.agreementStatus === 'signed') return p;
+          return {
+            ...p,
+            agreementStatus: 'partner_signed',
+            agreementPartnerSignedAt: p.agreementPartnerSignedAt || match.uploadedAt,
+            contractCompanyData: match.contractCompanyData || p.contractCompanyData,
+            agreementSignature: match.agreementSignature || p.agreementSignature,
+            agreementSignedPdfUrl: match.signedPdfUrl || p.agreementSignedPdfUrl || ''
+          };
+        });
+      }
+
       renderAgentDocsPartners();
     } catch (err) {
       console.error('[Agent] initAgentDocuments error:', err);
@@ -1225,13 +1256,26 @@
                   ? `${esc(cd.companyLegalName || '—')}${cd.taxId ? ' · ' + esc(cd.taxId) : ''}${cd.fiscalAddress ? '<br>' + esc(cd.fiscalAddress) : ''}`
                   : '<span style="color:#f59e0b;">—</span>'}
               </div>
-              <div style="display:flex; gap:0.5rem; flex-wrap:wrap; padding-top:0.6rem; border-top:1px solid #e5e7eb;">
-                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="App.views.agentInmomas.previewPartnerAgreement('${safeId}')">
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap; padding-top:0.6rem; border-top:1px solid #e5e7eb;">
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1; min-width:110px;" onclick="App.views.agentInmomas.previewPartnerAgreement('${safeId}')">
                   👁️ <span class="lang-en">View Agreement</span><span class="lang-es">Ver Acuerdo</span>
                 </button>
-                <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="App.views.agentInmomas.downloadPartnerAgreement('${safeId}')">
+                <button type="button" class="btn btn-outline btn-sm" style="min-width:65px;" onclick="App.views.agentInmomas.downloadPartnerAgreement('${safeId}')">
                   ⬇️ .doc
                 </button>
+                ${(state === 'partner_signed' || state === 'signed') ? `
+                  <button type="button" class="btn btn-primary btn-sm" style="flex:1; min-width:110px; background:#4f46e5; border-color:#4f46e5;" onclick="App.views.agentInmomas.downloadPartnerSignedPdf('${safeId}')">
+                    📄 <span class="lang-en">Signed PDF</span><span class="lang-es">PDF Firmado</span>
+                  </button>
+                ` : ''}
+                ${state !== 'signed' ? `
+                  <button type="button" class="btn btn-outline btn-sm" style="flex:1; min-width:120px; border-color:#4f46e5; color:#312e81; background:#eef2ff; font-weight:700;" onclick="App.views.agentInmomas.copyPartnerSignLink('${safeId}')">
+                    🔗 <span class="lang-en">Copy Sign Link</span><span class="lang-es">Copiar Link Firma</span>
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm" style="min-width:105px; border-color:#16a34a; color:#166534; background:#f0fdf4; font-weight:700;" onclick="App.views.agentInmomas.sendPartnerSignWhatsApp('${safeId}')">
+                    💬 WhatsApp
+                  </button>
+                ` : ''}
               </div>
             </div>`;
         }).join('')}
@@ -1288,6 +1332,40 @@
     App.generateReferralAgreementDoc(args[0], args[1]);
   }
 
+  function copyPartnerSignLink(partnerId) {
+    const p = docsPartners.find(u => String(u.id) === String(partnerId));
+    if (!p) { App.utils.showToast('Partner no encontrado.', 'error'); return; }
+    if (App.utils && typeof App.utils.copyPartnerSignLink === 'function') {
+      App.utils.copyPartnerSignLink(p);
+    }
+  }
+
+  function sendPartnerSignWhatsApp(partnerId) {
+    const p = docsPartners.find(u => String(u.id) === String(partnerId));
+    if (!p) { App.utils.showToast('Partner no encontrado.', 'error'); return; }
+    if (App.utils && typeof App.utils.buildPartnerSignWhatsAppUrl === 'function') {
+      const senderName = currentUser ? `${currentUser.firstName || ''} ${currentUser.lastName || ''}`.trim() : '';
+      const waUrl = App.utils.buildPartnerSignWhatsAppUrl(p, senderName);
+      window.open(waUrl, '_blank', 'noopener');
+    }
+  }
+
+  async function downloadPartnerSignedPdf(partnerId) {
+    const p = docsPartners.find(u => String(u.id) === String(partnerId));
+    if (!p) { App.utils.showToast('Partner no encontrado.', 'error'); return; }
+    const existingUrl = p.agreementFinalUrl || p.agreementSignedPdfUrl;
+    if (existingUrl && !String(existingUrl).startsWith('demo://')) {
+      window.open(existingUrl, '_blank');
+      return;
+    }
+    if (typeof App.downloadSignedAgreementPdf === 'function') {
+      const args = resolvePartnerAgreementArgs(partnerId);
+      await App.downloadSignedAgreementPdf(p, args && args[1]);
+    } else {
+      App.utils.showToast('Generador de PDF no disponible.', 'error');
+    }
+  }
+
   /* ── Documents & Collaborator Agreement (#colaborador/documents) ── */
   async function initDocuments() {
     currentUser = App.auth.getCurrentUser();
@@ -1326,6 +1404,9 @@
     downloadAgreementTemplate,
     previewPartnerAgreement,
     downloadPartnerAgreement,
+    copyPartnerSignLink,
+    sendPartnerSignWhatsApp,
+    downloadPartnerSignedPdf,
     initFinances,
     initWebinar,
     renderWebinarRegistrations,

@@ -2181,6 +2181,10 @@
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-outline btn-xs" style="padding:3px 9px; font-size:0.75rem; border-color:${uVar.accentBorder}; color:${uVar.accentColor}; background:#fff; font-weight:700;" onclick="App.views.admin.exportUserAgreementToWord('${user.id}')">${uVar.icon} ${App.utils.escapeHtml(uVar.exportBtnEs)}</button>
                   ${user.contractCompanyData ? `<button type="button" class="btn btn-outline btn-xs" style="padding:3px 8px; font-size:0.75rem; background:#fff;" onclick="App.views.admin.copyContractData('${user.id}')">📋 Copiar Datos</button>` : ''}
+                  ${!(user.agreementSigned || user.agreementStatus === 'signed') ? `
+                    <button type="button" class="btn btn-outline btn-xs" style="padding:3px 8px; font-size:0.75rem; border-color:#4f46e5; color:#312e81; background:#eef2ff; font-weight:700;" onclick="App.views.admin.copyPartnerSignLink('${user.id}')">🔗 Copiar Link Firma</button>
+                    <button type="button" class="btn btn-outline btn-xs" style="padding:3px 8px; font-size:0.75rem; border-color:#16a34a; color:#166534; background:#f0fdf4; font-weight:700;" onclick="App.views.admin.sharePartnerSignWhatsApp('${user.id}')">💬 WhatsApp</button>
+                  ` : ''}
                 </div>
               </div>
               ${user.contractCompanyData ? `
@@ -5151,6 +5155,11 @@
       }
     }
 
+    const signLinkBtn = document.getElementById('admin-agreements-sign-link-btn');
+    const waBtn = document.getElementById('admin-agreements-whatsapp-btn');
+    if (signLinkBtn) signLinkBtn.style.display = isTpl ? 'none' : 'inline-flex';
+    if (waBtn) waBtn.style.display = isTpl ? 'none' : 'inline-flex';
+
     if (window.App && typeof window.App.updateLangDisplay === 'function') {
       window.App.updateLangDisplay();
     }
@@ -5161,6 +5170,9 @@
     const val = sel ? sel.value : 'template:embajador';
     exportUserAgreementToWord(val);
   }
+
+  let currentPendingAgreementNotifs = [];
+  let stalledPartnersCache = [];
 
   async function initAgreementsView() {
     try {
@@ -5221,11 +5233,30 @@
         return new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0);
       });
 
+      currentPendingAgreementNotifs = pendingNotifs;
+
       // Populate top header user/role document selector so the right document variant appears automatically
       populateAgreementDocSelector(usersList, pendingNotifs);
 
       // Render pending agreements in tab
       renderPendingAgreementsTab(pendingNotifs);
+
+      // Render stalled/pending partners table (not yet signed or partner_signed)
+      const contractRolesSet = new Set(['embajador', 'colaborador', 'broker', 'realtor']);
+      const partnerSignedIds = new Set(
+        pendingNotifs
+          .filter(n => n.type === 'partner_signed' || Boolean(n.agreementSignature))
+          .map(n => n.userId)
+      );
+      stalledPartnersCache = usersList.filter(u => {
+        if (!u || u.status === 'rejected') return false;
+        const role = String(u.role || '').toLowerCase();
+        if (!contractRolesSet.has(role)) return false;
+        if (u.agreementSigned === true || u.agreementStatus === 'signed' || u.agreementStatus === 'partner_signed') return false;
+        if (partnerSignedIds.has(u.id)) return false;
+        return true;
+      }).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      renderStalledAgreementsTab();
 
       // 2. Fetch signed agreements
       const signedUsers = usersList.filter(u => u.agreementStatus === 'signed' || u.agreementSigned === true);
@@ -5364,6 +5395,12 @@
               <button type="button" class="btn btn-primary btn-sm" style="background:#16a34a; border-color:#16a34a;" onclick="App.views.admin.markAgreementSigned('${realNotifId}', '${n.userId}')">
                 ✅ Marcar Contrato como Presentado y Firmado
               </button>
+              <button type="button" class="btn btn-outline btn-sm" style="border-color:#4f46e5; color:#312e81; background:#eef2ff; font-weight:700;" onclick="App.views.admin.copyPartnerSignLink('${n.userId}')">
+                🔗 Copiar Link de Firma
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" style="border-color:#16a34a; color:#166534; background:#f0fdf4; font-weight:700;" onclick="App.views.admin.sharePartnerSignWhatsApp('${n.userId}')">
+                💬 WhatsApp
+              </button>
             `}
             <button type="button" class="btn btn-outline btn-sm" style="border-color:${vMeta.accentBorder}; color:${vMeta.accentColor}; background:${vMeta.accentBg}; font-weight:700;" onclick="App.views.admin.exportUserAgreementToWord('${n.userId}')">
               ${vMeta.icon} ${App.utils.escapeHtml(vMeta.exportBtnEs)}
@@ -5494,9 +5531,125 @@
     App.utils.showToast(`📋 Datos fiscales copiados (${vMeta.shortDocEs}).`, 'success');
   }
 
-  async function downloadPartnerAgreementPdf(userId) {
-    const user = (allUsers || []).find(u => u.id === userId) ||
+  function findUserForAgreement(userId) {
+    const baseUser = (allUsers || []).find(u => u.id === userId) ||
       (App.demoData && App.demoData.users ? App.demoData.users.find(u => u.id === userId) : null);
+    if (!baseUser) return null;
+    const notif = (currentPendingAgreementNotifs || []).find(n => n.userId === userId && (n.agreementSignature || n.contractCompanyData));
+    if (!notif) return baseUser;
+    return {
+      ...baseUser,
+      agencyName: (notif.contractCompanyData && notif.contractCompanyData.companyLegalName) || baseUser.agencyName || '',
+      contractCompanyData: notif.contractCompanyData || baseUser.contractCompanyData || null,
+      agreementSignature: notif.agreementSignature || baseUser.agreementSignature || null,
+      agreementSignedPdfUrl: notif.signedPdfUrl || baseUser.agreementSignedPdfUrl || ''
+    };
+  }
+
+  function copyPartnerSignLink(userId) {
+    const user = findUserForAgreement(userId);
+    if (!user) { App.utils.showToast('Partner no encontrado.', 'error'); return; }
+    if (App.utils && typeof App.utils.copyPartnerSignLink === 'function') {
+      App.utils.copyPartnerSignLink(user);
+    }
+  }
+
+  function sharePartnerSignWhatsApp(userId) {
+    const user = findUserForAgreement(userId);
+    if (!user) { App.utils.showToast('Partner no encontrado.', 'error'); return; }
+    if (App.utils && typeof App.utils.buildPartnerSignWhatsAppUrl === 'function') {
+      const adminUser = (App.auth && typeof App.auth.getCurrentUser === 'function') ? App.auth.getCurrentUser() : null;
+      const senderName = adminUser ? `${adminUser.firstName || ''} ${adminUser.lastName || ''}`.trim() : '';
+      const waUrl = App.utils.buildPartnerSignWhatsAppUrl(user, senderName);
+      window.open(waUrl, '_blank', 'noopener');
+    }
+  }
+
+  function copySelectedAgreementSignLink() {
+    const sel = document.getElementById('admin-agreements-doc-selector');
+    const val = sel ? String(sel.value || '') : '';
+    if (!val || val.startsWith('template')) {
+      App.utils.showToast('Selecciona primero un partner concreto arriba.', 'warning');
+      return;
+    }
+    copyPartnerSignLink(val);
+  }
+
+  function shareSelectedAgreementSignWhatsApp() {
+    const sel = document.getElementById('admin-agreements-doc-selector');
+    const val = sel ? String(sel.value || '') : '';
+    if (!val || val.startsWith('template')) {
+      App.utils.showToast('Selecciona primero un partner concreto arriba.', 'warning');
+      return;
+    }
+    sharePartnerSignWhatsApp(val);
+  }
+
+  function renderStalledAgreementsTab() {
+    const tbody = document.getElementById('admin-stalled-agreements-tbody');
+    const countEl = document.getElementById('admin-stalled-count');
+    if (!tbody) return;
+
+    const q = (document.getElementById('admin-stalled-search')?.value || '').toLowerCase().trim();
+    const roleFilter = (document.getElementById('admin-stalled-role-filter')?.value || '').toLowerCase().trim();
+
+    let list = [...(stalledPartnersCache || [])];
+    if (roleFilter) {
+      list = list.filter(u => String(u.role || '').toLowerCase() === roleFilter);
+    }
+    if (q) {
+      list = list.filter(u => `${u.firstName || ''} ${u.lastName || ''} ${u.email || ''} ${u.agencyName || ''}`.toLowerCase().includes(q));
+    }
+
+    if (countEl) {
+      countEl.textContent = `(${list.length})`;
+    }
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:1.5rem;color:#6b7280;">No hay partners pendientes/estancados con estos filtros.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map(u => {
+      const vMeta = getAdminAgreementVariant(u.role, u);
+      const cd = u.contractCompanyData || {};
+      const hasData = u.agreementStatus === 'data_submitted' || u.agreementStatus === 'uploaded' || Boolean(cd.companyLegalName && cd.taxId);
+      const assignedAgent = u.assignedAgentId ? (allUsers || []).find(a => a.id === u.assignedAgentId) : null;
+      const agentLabel = assignedAgent
+        ? `${assignedAgent.firstName || ''} ${assignedAgent.lastName || ''}`.trim()
+        : (u.referredByCode || 'Directo / Sin asignar');
+      const statusBadge = hasData
+        ? '<span class="badge badge--pending" style="background:#dbeafe; color:#1e40af;">📋 Datos listos · Falta Firma</span>'
+        : '<span class="badge badge--pending" style="background:#fef3c7; color:#92400e;">⏳ Sin datos ni firma</span>';
+      const signLink = (App.utils && App.utils.getPartnerSignLink) ? App.utils.getPartnerSignLink(u) : '';
+
+      return `
+      <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid var(--border-light);font-size:.84rem;">
+          <div style="font-weight:700;color:#111827;">${App.utils.escapeHtml(u.firstName || '')} ${App.utils.escapeHtml(u.lastName || '')}</div>
+          <div style="font-size:0.75rem;color:#6b7280;">${App.utils.escapeHtml(u.email || '')}${u.agencyName ? ' · ' + App.utils.escapeHtml(u.agencyName) : ''}</div>
+        </td>
+        <td style="padding:10px 12px;border-bottom:1px solid var(--border-light);font-size:.8rem;white-space:nowrap;">${vMeta.icon} ${App.utils.escapeHtml(vMeta.roleLabelEs)}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid var(--border-light);font-size:.8rem;color:#334155;">${App.utils.escapeHtml(agentLabel)}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid var(--border-light);font-size:.78rem;">${statusBadge}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid var(--border-light);font-size:.76rem;color:#64748b;">${App.utils.formatDate(u.createdAt)}</td>
+        <td style="padding:10px 12px;border-bottom:1px solid var(--border-light);">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-xs" style="padding:3px 9px;font-size:0.75rem;background:#4f46e5;border-color:#4f46e5;font-weight:700;" onclick="App.views.admin.copyPartnerSignLink('${u.id}')">🔗 Copiar Link</button>
+            <button type="button" class="btn btn-outline btn-xs" style="padding:3px 9px;font-size:0.75rem;border-color:#16a34a;color:#166534;background:#f0fdf4;font-weight:700;" onclick="App.views.admin.sharePartnerSignWhatsApp('${u.id}')">💬 WhatsApp</button>
+            ${signLink ? `<a href="${App.utils.escapeHtml(signLink)}" target="_blank" rel="noopener" class="btn btn-outline btn-xs" style="padding:3px 9px;font-size:0.75rem;text-decoration:none;">👁️ Abrir</a>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterStalledAgreements() {
+    renderStalledAgreementsTab();
+  }
+
+  async function downloadPartnerAgreementPdf(userId) {
+    const user = findUserForAgreement(userId);
     if (!user) {
       App.utils.showToast('Usuario no encontrado.', 'error');
       return;
@@ -5530,9 +5683,16 @@
     }
 
     try {
-      const user = (allUsers || []).find(u => u.id === userId) ||
+      const baseUser = (allUsers || []).find(u => u.id === userId) ||
         (App.demoData && App.demoData.users ? App.demoData.users.find(u => u.id === userId) : null);
-      if (!user) throw new Error('Usuario no encontrado');
+      if (!baseUser) throw new Error('Usuario no encontrado');
+
+      const matchedNotif = (currentPendingAgreementNotifs || []).find(n =>
+        (notifId && n.id === notifId) || (n.userId === userId && (n.agreementSignature || n.contractCompanyData))
+      );
+      const mergedCompanyData = (matchedNotif && matchedNotif.contractCompanyData) || baseUser.contractCompanyData || null;
+      const mergedAgencyName = (mergedCompanyData && mergedCompanyData.companyLegalName) || baseUser.agencyName || '';
+      const existingSig = (matchedNotif && matchedNotif.agreementSignature) || baseUser.agreementSignature || {};
 
       const adminUser = (App.auth && typeof App.auth.getCurrentUser === 'function') ? App.auth.getCurrentUser() : {};
       const meta = (App.utils && typeof App.utils.fetchSignAuditMetadata === 'function')
@@ -5540,7 +5700,6 @@
         : { serverTimestamp: new Date().toISOString() };
       const now = meta.serverTimestamp || new Date().toISOString();
 
-      const existingSig = user.agreementSignature || {};
       const updatedSignature = {
         ...existingSig,
         status: 'signed',
@@ -5550,15 +5709,17 @@
       };
 
       const updatedUserSnapshot = {
-        ...user,
+        ...baseUser,
+        agencyName: mergedAgencyName,
+        contractCompanyData: mergedCompanyData,
         agreementStatus: 'signed',
         agreementSigned: true,
-        agreementSignedAt: existingSig.signedAtUtc || user.agreementPartnerSignedAt || now,
+        agreementSignedAt: existingSig.signedAtUtc || baseUser.agreementPartnerSignedAt || now,
         agreementValidatedAt: now,
         agreementSignature: updatedSignature
       };
 
-      let finalPdfUrl = user.agreementFinalUrl || '';
+      let finalPdfUrl = baseUser.agreementFinalUrl || '';
       try {
         if (typeof App.generateSignedAgreementPdf === 'function') {
           const pdfResult = await App.generateSignedAgreementPdf(updatedUserSnapshot, updatedSignature);
@@ -5576,14 +5737,18 @@
       }
 
       if (!App.demoMode && App.db) {
-        await App.db.collection('users').doc(userId).update({
+        const userPatch = {
           agreementStatus: 'signed',
           agreementSigned: true,
           agreementSignedAt: updatedUserSnapshot.agreementSignedAt,
           agreementValidatedAt: now,
           agreementFinalUrl: finalPdfUrl,
           agreementSignature: updatedSignature
-        });
+        };
+        if (mergedCompanyData) userPatch.contractCompanyData = mergedCompanyData;
+        if (mergedAgencyName) userPatch.agencyName = mergedAgencyName;
+
+        await App.db.collection('users').doc(userId).update(userPatch);
         if (notifId) {
           await App.db.collection('agreement_notifications').doc(notifId).update({
             status: 'signed',
@@ -5607,17 +5772,24 @@
           await batch.commit();
         }
       } else {
-        user.agreementStatus = 'signed';
-        user.agreementSigned = true;
-        user.agreementSignedAt = updatedUserSnapshot.agreementSignedAt;
-        user.agreementValidatedAt = now;
-        user.agreementFinalUrl = finalPdfUrl;
-        user.agreementSignature = updatedSignature;
+        baseUser.agreementStatus = 'signed';
+        baseUser.agreementSigned = true;
+        baseUser.agreementSignedAt = updatedUserSnapshot.agreementSignedAt;
+        baseUser.agreementValidatedAt = now;
+        baseUser.agreementFinalUrl = finalPdfUrl;
+        baseUser.agreementSignature = updatedSignature;
+        if (mergedCompanyData) baseUser.contractCompanyData = mergedCompanyData;
+        if (mergedAgencyName) baseUser.agencyName = mergedAgencyName;
         (App.demoData.agreementNotifications || []).forEach(n => {
           if (n.id === notifId || (n.userId === userId && n.status === 'pending_admin')) {
             n.status = 'signed';
             n.adminSignedAt = now;
             n.finalAgreementUrl = finalPdfUrl;
+            n.agreementSignature = updatedSignature;
+          }
+        });
+        if (App.auth && typeof App.auth.saveDemoData === 'function') App.auth.saveDemoData();
+      }
             n.agreementSignature = updatedSignature;
           }
         });
@@ -6344,6 +6516,11 @@
     markAgreementSigned,
     validatePartnerAgreement,
     downloadPartnerAgreementPdf,
+    copyPartnerSignLink,
+    sharePartnerSignWhatsApp,
+    copySelectedAgreementSignLink,
+    shareSelectedAgreementSignWhatsApp,
+    filterStalledAgreements,
     handleDeleteUser,
     handleDeleteWebinarRegistration,
     setWebinarType,

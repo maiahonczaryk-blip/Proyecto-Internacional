@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firma Electrónica de Acuerdo · The Spain Connection | RE/MAX Inmomás</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #07152b;
+      --blue: #003da5;
+      --red: #e11b22;
+      --indigo: #4f46e5;
+      --green: #16a34a;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(160deg, #07152b 0%, #0d2247 260px, #f1f5f9 260px, #f1f5f9 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.5;
+    }
+    .page-shell {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255,255,255,0.96);
+      padding: 8px 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .brand-pill img {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+    .brand-pill span {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border-left: 1px solid #cbd5e1;
+      padding-left: 10px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-outline { background: #ffffff; border-color: #cbd5e1; color: #1e293b; }
+    .btn-sm { padding: 7px 13px; font-size: 0.82rem; }
+    .btn-xs { padding: 4px 10px; font-size: 0.75rem; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .form-field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+
+    /* Language visibility */
+    body.lang-mode-es .lang-en { display: none !important; }
+    body.lang-mode-en .lang-es { display: none !important; }
+
+    /* Toast & Modal for App.utils */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+    }
+    .toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: all 0.2s ease;
+    }
+    .toast--visible { opacity: 1; transform: translateY(0); }
+    .toast--success { background: #166534; }
+    .toast--error { background: #b91c1c; }
+    .toast--warning { background: #92400e; }
+    .toast__close {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.7);
+      z-index: 9990;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 880px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+    }
+    .modal__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal__title { font-size: 1rem; font-weight: 800; color: var(--navy); }
+    .modal__close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .modal__body { padding: 16px 18px; overflow-y: auto; }
+    .modal__footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .card { padding: 16px; }
+      body { padding: 12px 10px 36px; }
+    }
+  </style>
+</head>
+<body class="lang-mode-es">
+  <div id="toast-container" class="toast-container"></div>
+  <div id="modal-overlay" class="modal-overlay"><div id="modal" class="modal"></div></div>
+
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-pill">
+        <img src="LOGO_NUEVO_REMAX_Inmomás_RGB_AZUL-01.png" alt="RE/MAX Inmomás" onerror="this.style.display='none'">
+        <span>The Spain Connection · E-Signature</span>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" id="btn-lang-es" class="lang-btn active" onclick="setPageLang('es')">🇪🇸 Español</button>
+        <button type="button" id="btn-lang-en" class="lang-btn" onclick="setPageLang('en')">🇺🇸 English</button>
+      </div>
+    </header>
+
+    <main id="sign-app-root">
+      <div class="card" style="text-align:center; padding:42px 24px;">
+        <div style="font-size:2rem; margin-bottom:10px;">⏳</div>
+        <h2 style="font-size:1.1rem; color:#0f172a; margin-bottom:6px;">
+          <span class="lang-es">Cargando tu acuerdo personalizado...</span>
+          <span class="lang-en">Loading your personalized collaboration agreement...</span>
+        </h2>
+        <p class="muted">RE/MAX Inmomás · The Spain Connection</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+  <script src="js/notifications.js?v=20261203_v3"></script>
+  <script src="js/firebase-config.js?v=20261119_v4"></script>
+  <script src="js/utils.js?v=20261203_v3"></script>
+  <script src="js/referral-agreement.js?v=20261203_v3"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let currentPartner = null;
+      let responsibleAgentEmail = '';
+      let currentSignedPdfBlob = null;
+      let currentSignedPdfName = '';
+      let currentSigMode = 'draw';
+      let hasDrawnStroke = false;
+      let drawCanvas = null;
+      let drawCtx = null;
+      let isDrawing = false;
+
+      window.setPageLang = function (lang) {
+        const clean = lang === 'en' ? 'en' : 'es';
+        document.body.classList.remove('lang-mode-es', 'lang-mode-en');
+        document.body.classList.add('lang-mode-' + clean);
+        const btnEs = document.getElementById('btn-lang-es');
+        const btnEn = document.getElementById('btn-lang-en');
+        if (btnEs) btnEs.classList.toggle('active', clean === 'es');
+        if (btnEn) btnEn.classList.toggle('active', clean === 'en');
+      };
+
+      function esc(val) {
+        return (App.utils && App.utils.escapeHtml)
+          ? App.utils.escapeHtml(String(val ?? ''))
+          : String(val ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+      }
+
+      function renderErrorCard(titleEs, titleEn, descEs, descEn) {
+        const root = document.getElementById('sign-app-root');
+        root.innerHTML = `
+          <div class="card" style="text-align:center; padding:38px 24px; border-top:4px solid #e11b22;">
+            <div style="font-size:2.4rem; margin-bottom:10px;">🔒</div>
+            <h2 style="font-size:1.2rem; color:#0f172a; margin-bottom:8px;">
+              <span class="lang-es">${esc(titleEs)}</span>
+              <span class="lang-en">${esc(titleEn)}</span>
+            </h2>
+            <p class="muted" style="max-width:520px; margin:0 auto 18px;">
+              <span class="lang-es">${esc(descEs)}</span>
+              <span class="lang-en">${esc(descEn)}</span>
+            </p>
+            <a href="index.html#login" class="btn btn-outline btn-sm">
+              <span class="lang-es">Ir al Portal</span>
+              <span class="lang-en">Go to Portal</span>
+            </a>
+          </div>`;
+      }
+
+      function renderAlreadyActiveCard(user, variant) {
+        const root = document.getElementById('sign-app-root');
+        const sigRec = user.agreementSignature || null;
+        const hasRealFinalUrl = Boolean(user.agreementFinalUrl && !String(user.agreementFinalUrl).startsWith('demo://'));
+        const validatedAt = App.utils.formatDate((sigRec && sigRec.validatedAtUtc) || user.agreementSignedAt);
+
+        root.innerHTML = `
+          <div class="card" style="border-top:4px solid #16a34a;">
+            <div style="display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap;">
+              <span style="font-size:2.3rem;">✅</span>
+              <div style="flex:1; min-width:240px;">
+                <span class="badge" style="background:#dcfce7; color:#166534; margin-bottom:8px;">
+                  ${variant.icon} <span class="lang-es">${esc(variant.docNameEs)}</span><span class="lang-en">${esc(variant.docNameEn)}</span>
+                </span>
+                <h1 style="font-size:1.25rem; color:#065f46; margin-bottom:6px;">
+                  <span class="lang-es">Acuerdo Validado y Activo</span>
+                  <span class="lang-en">Agreement Validated &amp; Active</span>
+                </h1>
+                <p class="muted" style="color:#047857; margin-bottom:14px;">
+                  <span class="lang-es">Hola <strong>${esc(user.firstName || '')} ${esc(user.lastName || '')}</strong>, tu acuerdo ya está validado y activo desde ${esc(validatedAt)}.${sigRec && sigRec.docRefCode ? ` Ref: <code>${esc(sigRec.docRefCode)}</code>` : ''}</span>
+                  <span class="lang-en">Hi <strong>${esc(user.firstName || '')} ${esc(user.lastName || '')}</strong>, your agreement is already validated and active since ${esc(validatedAt)}.${sigRec && sigRec.docRefCode ? ` Ref: <code>${esc(sigRec.docRefCode)}</code>` : ''}</span>
+                </p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  ${hasRealFinalUrl ? `
+                    <a href="${esc(user.agreementFinalUrl)}" target="_blank" class="btn btn-green">
+                      📥 <span class="lang-es">Descargar Acuerdo Oficial (PDF)</span><span class="lang-en">Download Official Agreement (PDF)</span>
+                    </a>
+                  ` : ''}
+                  <button type="button" id="active-pdf-btn" class="btn btn-primary">
+                    📄 <span class="lang-es">Descargar PDF con Sello y Certificado</span><span class="lang-en">Download Certified PDF + Audit Trail</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        const pdfBtn = document.getElementById('active-pdf-btn');
+        if (pdfBtn) {
+          pdfBtn.addEventListener('click', () => App.downloadSignedAgreementPdf(user));
+        }
+      }
+
+      function collectWorkingContractData(baseUser) {
+        const saved = (baseUser && baseUser.contractCompanyData) || {};
+        const val = (id, fb) => {
+          const el = document.getElementById(id);
+          return el ? el.value.trim() : (fb || '');
+        };
+        const countryVal = val('ms-country', saved.country || saved.fiscalCountry || baseUser.country || '');
+        const signerVal = val('ms-broker-name', saved.brokerFullName || saved.brokerSignerName || '');
+        const emailVal = val('ms-broker-email', saved.brokerEmail || saved.brokerSignerEmail || baseUser.email || '');
+        const phoneVal = val('ms-broker-phone', saved.brokerPhone || saved.brokerSignerPhone || baseUser.phone || '');
+        return {
+          ...saved,
+          companyLegalName:  val('ms-legal-name', saved.companyLegalName || baseUser.agencyName || ''),
+          taxId:             val('ms-tax-id', saved.taxId || ''),
+          licenseNumber:     val('ms-license-number', saved.licenseNumber || ''),
+          country:           countryVal,
+          fiscalCountry:     countryVal,
+          fiscalAddress:     val('ms-fiscal-address', saved.fiscalAddress || ''),
+          brokerFullName:    signerVal,
+          brokerSignerName:  signerVal,
+          brokerEmail:       emailVal,
+          brokerSignerEmail: emailVal,
+          brokerPhone:       phoneVal,
+          brokerSignerPhone: phoneVal,
+          bankAccountHolder: val('ms-bank-holder', saved.bankAccountHolder || saved.companyLegalName || ''),
+          bankName:          val('ms-bank-name', saved.bankName || ''),
+          bankAccountNumber: val('ms-bank-account', saved.bankAccountNumber || ''),
+          bankSwiftRouting:  val('ms-bank-swift', saved.bankSwiftRouting || ''),
+          bankAddress:       val('ms-bank-address', saved.bankAddress || ''),
+          submittedAt:       saved.submittedAt || new Date().toISOString()
+        };
+      }
+
+      function buildWorkingUser(baseUser) {
+        const cd = collectWorkingContractData(baseUser);
+        return {
+          ...baseUser,
+          agencyName: cd.companyLegalName || baseUser.agencyName || '',
+          contractCompanyData: cd
+        };
+      }
+
+      function refreshContractIframe() {
+        if (!currentPartner || typeof App.buildAgreementModel !== 'function') return;
+        const iframe = document.getElementById('ms-contract-iframe');
+        if (!iframe) return;
+        try {
+          const workingUser = buildWorkingUser(currentPartner);
+          iframe.srcdoc = App.buildAgreementModel(workingUser, null, null).html;
+        } catch (err) {
+          console.warn('[MagicSign] Preview refresh warning:', err);
+        }
+      }
+
+      function initSignaturePad() {
+        drawCanvas = document.getElementById('ms-sig-canvas');
+        const clearBtn = document.getElementById('ms-clear-sig-btn');
+        const drawModeBtn = document.getElementById('ms-mode-draw-btn');
+        const typeModeBtn = document.getElementById('ms-mode-type-btn');
+        const drawPanel = document.getElementById('ms-draw-panel');
+        const typePanel = document.getElementById('ms-type-panel');
+        const typedInput = document.getElementById('ms-typed-sig-input');
+        const typedPreview = document.getElementById('ms-typed-sig-preview');
+
+        const setupCanvas = () => {
+          if (!drawCanvas) return;
+          const rect = drawCanvas.getBoundingClientRect();
+          const cssW = Math.max(260, Math.floor(rect.width || 520));
+          const cssH = 155;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          drawCanvas.width = cssW * dpr;
+          drawCanvas.height = cssH * dpr;
+          drawCtx = drawCanvas.getContext('2d');
+          drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawCtx.lineCap = 'round';
+          drawCtx.lineJoin = 'round';
+          drawCtx.lineWidth = 2.4;
+          drawCtx.strokeStyle = '#0f295c';
+        };
+
+        if (drawCanvas) {
+          setupCanvas();
+          const getPos = (ev) => {
+            const r = drawCanvas.getBoundingClientRect();
+            const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+            const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+            return { x: clientX - r.left, y: clientY - r.top };
+          };
+          const start = (ev) => {
+            if (!drawCtx) setupCanvas();
+            isDrawing = true;
+            hasDrawnStroke = true;
+            const pos = getPos(ev);
+            drawCtx.beginPath();
+            drawCtx.moveTo(pos.x, pos.y);
+            if (ev.cancelable) ev.preventDefault();
+          };
+          const move = (ev) => {
+            if (!isDrawing || !drawCtx) return;
+            const pos = getPos(ev);
+            drawCtx.lineTo(pos.x, pos.y);
+            drawCtx.stroke();
+            if (ev.cancelable) ev.preventDefault();
+          };
+          const end = () => {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (drawCtx) drawCtx.closePath();
+          };
+          if (window.PointerEvent) {
+            drawCanvas.addEventListener('pointerdown', start);
+            drawCanvas.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', end);
+            drawCanvas.addEventListener('pointercancel', end);
+          } else {
+            drawCanvas.addEventListener('mousedown', start);
+            drawCanvas.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', end);
+            drawCanvas.addEventListener('touchstart', start, { passive: false });
+            drawCanvas.addEventListener('touchmove', move, { passive: false });
+            drawCanvas.addEventListener('touchend', end);
+          }
+        }
+
+        if (clearBtn && drawCanvas) {
+          clearBtn.addEventListener('click', () => {
+            hasDrawnStroke = false;
+            if (drawCtx) drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+          });
+        }
+
+        const updateTyped = () => {
+          if (typedPreview && typedInput) {
+            typedPreview.textContent = typedInput.value.trim() || 'Tu Firma Electrónica';
+          }
+        };
+        if (typedInput) {
+          typedInput.addEventListener('input', updateTyped);
+          updateTyped();
+        }
+
+        const setMode = (mode) => {
+          currentSigMode = mode;
+          if (drawPanel) drawPanel.style.display = mode === 'draw' ? 'block' : 'none';
+          if (typePanel) typePanel.style.display = mode === 'type' ? 'block' : 'none';
+          if (drawModeBtn) drawModeBtn.className = mode === 'draw' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+          if (typeModeBtn) typeModeBtn.className = mode === 'type' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+        };
+        if (drawModeBtn) drawModeBtn.addEventListener('click', () => setMode('draw'));
+        if (typeModeBtn) typeModeBtn.addEventListener('click', () => setMode('type'));
+      }
+
+      function triggerBlobDownload(blob, fileName) {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName || 'Acuerdo_Colaboracion_REMAX_Inmomas.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+
+      function renderSuccessScreen(updatedUser, sigRec, variant) {
+        const root = document.getElementById('sign-app-root');
+        const shortHash = sigRec.sha256 ? String(sigRec.sha256).slice(0, 16) + '…' : '—';
+        root.innerHTML = `
+          <div class="card" style="border-top:5px solid #16a34a; text-align:left;">
+            <div style="display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:16px;">
+              <span style="font-size:2.4rem;">🎉</span>
+              <div style="flex:1; min-width:240px;">
+                <span class="badge" style="background:#dcfce7; color:#166534; margin-bottom:6px;">
+                  ${variant.icon} <span class="lang-es">${esc(variant.docNameEs)}</span><span class="lang-en">${esc(variant.docNameEn)}</span>
+                </span>
+                <h1 style="font-size:1.3rem; color:#065f46; margin-bottom:6px;">
+                  <span class="lang-es">¡Acuerdo Firmado Electrónicamente!</span>
+                  <span class="lang-en">Agreement Electronically Signed!</span>
+                </h1>
+                <p class="muted" style="color:#047857;">
+                  <span class="lang-es">Hemos registrado tu firma y enviado el aviso automático a nuestro equipo y a tu agente responsable para validación en 1 clic. Ya tienes tu copia PDF con nuestro Sello Electrónico Corporativo y Certificado de Evidencia.</span>
+                  <span class="lang-en">Your signature has been recorded and our team + responsible agent have been notified for 1-click validation. Your certified PDF copy with our Official Corporate Electronic Seal has been generated.</span>
+                </p>
+              </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:14px; font-size:0.84rem; margin-bottom:16px; display:grid; gap:6px;">
+              <div><strong>Ref ID:</strong> <code>${esc(sigRec.docRefCode)}</code></div>
+              <div><strong><span class="lang-es">Firmante:</span><span class="lang-en">Signer:</span></strong> ${esc(sigRec.signerName)} (${esc(sigRec.signerTitle)})</div>
+              <div><strong><span class="lang-es">Fecha UTC:</span><span class="lang-en">Timestamp (UTC):</span></strong> ${esc(sigRec.signedAtUtc)}</div>
+              <div><strong>SHA-256:</strong> <code>${esc(shortHash)}</code></div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" id="ms-redownload-pdf-btn" class="btn btn-green">
+                📥 <span class="lang-es">Descargar mi Copia Firmada (PDF)</span><span class="lang-en">Download My Signed Copy (PDF)</span>
+              </button>
+              <a href="index.html#login" class="btn btn-outline">
+                🏠 <span class="lang-es">Acceder al Portal</span><span class="lang-en">Go to Partner Portal</span>
+              </a>
+            </div>
+          </div>`;
+
+        const dlBtn = document.getElementById('ms-redownload-pdf-btn');
+        if (dlBtn) {
+          dlBtn.addEventListener('click', () => {
+            if (currentSignedPdfBlob) {
+              triggerBlobDownload(currentSignedPdfBlob, currentSignedPdfName);
+            } else {
+              App.downloadSignedAgreementPdf(updatedUser);
+            }
+          });
+        }
+      }
+
+      async function handleMagicSignSubmit() {
+        const btn = document.getElementById('ms-sign-submit-btn');
+        const workingUser = buildWorkingUser(currentPartner);
+        const cd = workingUser.contractCompanyData;
+
+        if (!cd.companyLegalName || !cd.taxId || !cd.fiscalAddress || !cd.bankAccountNumber || !cd.bankName || !cd.bankSwiftRouting) {
+          App.utils.showToast('Completa los datos fiscales y bancarios obligatorios antes de firmar.', 'error');
+          const formWrap = document.getElementById('ms-fiscal-form-wrap');
+          if (formWrap) formWrap.style.display = 'block';
+          return;
+        }
+
+        const signerName = (document.getElementById('ms-sign-name')?.value || '').trim();
+        const signerTitle = (document.getElementById('ms-sign-title')?.value || '').trim();
+        const consentTerms = Boolean(document.getElementById('ms-consent-terms')?.checked);
+        const consentEsign = Boolean(document.getElementById('ms-consent-esign')?.checked);
+        const typedText = (document.getElementById('ms-typed-sig-input')?.value || '').trim();
+
+        if (!signerName || !signerTitle) {
+          App.utils.showToast('Introduce el nombre completo y cargo del firmante.', 'error');
+          return;
+        }
+        if (currentSigMode === 'draw' && !hasDrawnStroke) {
+          App.utils.showToast('Dibuja tu firma en el recuadro (o elige "Escribir Firma").', 'error');
+          return;
+        }
+        if (currentSigMode === 'type' && typedText.length < 3) {
+          App.utils.showToast('Escribe tu nombre completo en el campo de firma electrónica.', 'error');
+          return;
+        }
+        if (!consentTerms || !consentEsign) {
+          App.utils.showToast('Debes marcar las dos casillas de aceptación legal y firma electrónica.', 'error');
+          return;
+        }
+
+        const oldHtml = btn ? btn.innerHTML : '';
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = '⏳ Generando certificado PDF y guardando firma...';
+        }
+
+        try {
+          const meta = await App.utils.fetchSignAuditMetadata();
+          const signatureDataUrl = App.utils._exportCompactSignaturePng(currentSigMode, drawCanvas, typedText);
+          const model = App.buildAgreementModel(workingUser, null, null);
+          const sha256 = await App.computeAgreementHash(model.canonicalText);
+
+          const signatureRecord = {
+            docRefCode: model.docRefCode,
+            version: '2.0-electronic',
+            roleVariant: model.targetRole,
+            docTitleEn: model.cfg.docTitleEn,
+            docTitleEs: model.cfg.docTitleEs,
+            signerName,
+            signerTitle,
+            signerEmail: workingUser.email || cd.brokerEmail || '',
+            signatureMode: currentSigMode === 'type' ? 'typed' : 'drawn',
+            signatureDataUrl,
+            signedAtUtc: meta.serverTimestamp,
+            ip: meta.ip,
+            geoCountry: meta.country || '',
+            geoCity: meta.city || '',
+            userAgent: meta.userAgent || navigator.userAgent || '',
+            sha256,
+            consentAccepted: true,
+            consentText: 'Express electronic acceptance under eIDAS / LSSI-CE / ESIGN Act; enters into force upon Portal validation by Megagestion Servicios Inmobiliarios S.L.',
+            status: 'partner_signed'
+          };
+
+          const updatedUser = {
+            ...workingUser,
+            agreementStatus: 'partner_signed',
+            agreementPartnerSignedAt: signatureRecord.signedAtUtc,
+            agreementSignature: signatureRecord
+          };
+
+          const pdfRes = await App.generateSignedAgreementPdf(updatedUser, signatureRecord);
+          currentSignedPdfBlob = pdfRes ? pdfRes.blob : null;
+          currentSignedPdfName = pdfRes ? pdfRes.fileName : `${model.cfg.filePrefix}_${signatureRecord.docRefCode}.pdf`;
+
+          // Save notification in Firestore (public create allowed for type === 'partner_signed')
+          const notifPayload = {
+            userId: workingUser.id,
+            userName: `${workingUser.firstName || ''} ${workingUser.lastName || ''}`.trim() || signerName,
+            userRole: workingUser.role,
+            agencyName: cd.companyLegalName || workingUser.agencyName || workingUser.brokerNameManual || '—',
+            email: workingUser.email || '',
+            phone: workingUser.phone || cd.brokerPhone || '—',
+            type: 'partner_signed',
+            source: 'magic_sign_link',
+            contractCompanyData: cd,
+            agreementSignature: signatureRecord,
+            uploadedAt: signatureRecord.signedAtUtc,
+            status: 'pending_admin'
+          };
+
+          if (!App.demoMode && App.db) {
+            await App.db.collection('agreement_notifications').add(notifPayload);
+            // If user happens to have an active Firebase Auth session, sync users/{id} directly as well
+            try {
+              if (App.firebaseAuth && App.firebaseAuth.currentUser) {
+                await App.db.collection('users').doc(workingUser.id).update({
+                  contractCompanyData: cd,
+                  agencyName: cd.companyLegalName || workingUser.agencyName || '',
+                  agreementStatus: 'partner_signed',
+                  agreementPartnerSignedAt: signatureRecord.signedAtUtc,
+                  agreementSignature: signatureRecord
+                });
+              }
+            } catch (_) {}
+          } else if (App.demoData) {
+            const demoUser = (App.demoData.users || []).find(u => u.id === workingUser.id);
+            if (demoUser) {
+              demoUser.contractCompanyData = cd;
+              demoUser.agencyName = cd.companyLegalName || demoUser.agencyName || '';
+              demoUser.agreementStatus = 'partner_signed';
+              demoUser.agreementPartnerSignedAt = signatureRecord.signedAtUtc;
+              demoUser.agreementSignature = signatureRecord;
+            }
+            App.demoData.agreementNotifications = App.demoData.agreementNotifications || [];
+            App.demoData.agreementNotifications.unshift({ id: 'notif_' + Date.now(), ...notifPayload });
+            if (App.auth && typeof App.auth.saveDemoData === 'function') App.auth.saveDemoData();
+          }
+
+          // Immediately trigger PDF download for the partner
+          if (currentSignedPdfBlob) {
+            triggerBlobDownload(currentSignedPdfBlob, currentSignedPdfName);
+          }
+
+          // Notify Admin + responsible RE/MAX Inmomas agent (non-blocking)
+          if (window.App && App.notifications && typeof App.notifications.onAgreementPartnerSigned === 'function') {
+            App.notifications.onAgreementPartnerSigned(updatedUser, signatureRecord, responsibleAgentEmail).catch(console.warn);
+          }
+
+          const variant = App.utils.getAgreementVariantMeta(updatedUser.role, updatedUser);
+          App.utils.showToast('✍️ ¡Acuerdo firmado y PDF descargado!', 'success');
+          renderSuccessScreen(updatedUser, signatureRecord, variant);
+        } catch (err) {
+          console.error('[MagicSign] Error:', err);
+          App.utils.showToast('Error al firmar el acuerdo: ' + (err.message || err), 'error');
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = oldHtml;
+          }
+        }
+      }
+
+      function renderSigningWorkspace(user) {
+        const root = document.getElementById('sign-app-root');
+        const variant = App.utils.getAgreementVariantMeta(user.role, user);
+        const saved = user.contractCompanyData || {};
+        const isDirectSigner = Boolean(variant.isDirectSigner);
+        const defaultSignerName = isDirectSigner
+          ? `${user.firstName || ''} ${user.lastName || ''}`.trim()
+          : (user.brokerNameManual || '');
+
+        const hasCompleteFiscal = Boolean(
+          saved.companyLegalName &&
+          saved.taxId &&
+          saved.fiscalAddress &&
+          saved.bankAccountNumber &&
+          saved.bankName &&
+          saved.bankSwiftRouting
+        );
+
+        root.innerHTML = `
+          <!-- Partner Header Card -->
+          <div class="card" style="border-left:5px solid ${variant.accentBorder};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+              <div>
+                <span class="badge" style="background:${variant.accentBg}; color:${variant.accentColor}; border:1px solid ${variant.accentBorder}; margin-bottom:8px;">
+                  ${variant.icon} <span class="lang-es">${esc(variant.docNameEs)}</span><span class="lang-en">${esc(variant.docNameEn)}</span>
+                </span>
+                <h1 style="font-size:1.35rem; color:#07152b; margin-bottom:4px;">
+                  <span class="lang-es">Firma de Acuerdo · ${esc(user.firstName || '')} ${esc(user.lastName || '')}</span>
+                  <span class="lang-en">Agreement Signature · ${esc(user.firstName || '')} ${esc(user.lastName || '')}</span>
+                </h1>
+                <p class="muted">
+                  ${esc(saved.companyLegalName || user.agencyName || user.brokerNameManual || 'Partner')} · ${esc(user.email || '')}
+                </p>
+              </div>
+              <span class="badge" style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe;">
+                🔐 <span class="lang-es">Sello Corporativo Pre-Emitido</span><span class="lang-en">Corporate Seal Pre-Issued</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Step 1: Fiscal & Bank Details -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:${hasCompleteFiscal ? '10px' : '14px'};">
+              <div>
+                <h2 class="section-title">
+                  1️⃣ <span class="lang-es">Tus Datos Fiscales y Bancarios</span><span class="lang-en">Your Fiscal &amp; Bank Account Details</span>
+                </h2>
+                <p class="muted">
+                  <span class="lang-es">${hasCompleteFiscal ? 'Tus datos ya están guardados. Puedes revisar el resumen o editarlos si es necesario.' : 'Completa tus datos para incorporarlos al contrato antes de firmar.'}</span>
+                  <span class="lang-en">${hasCompleteFiscal ? 'Your details are already on file. Review the summary or edit if needed.' : 'Complete your details so they appear in your agreement before signing.'}</span>
+                </p>
+              </div>
+              ${hasCompleteFiscal ? `
+                <button type="button" id="ms-toggle-fiscal-btn" class="btn btn-outline btn-sm">
+                  ✏️ <span class="lang-es">Editar Datos</span><span class="lang-en">Edit Details</span>
+                </button>
+              ` : ''}
+            </div>
+
+            ${hasCompleteFiscal ? `
+              <div id="ms-fiscal-summary" style="background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; padding:12px 14px; font-size:0.84rem; color:#065f46; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
+                <div><strong><span class="lang-es">Entidad:</span><span class="lang-en">Entity:</span></strong> ${esc(saved.companyLegalName)} (${esc(saved.taxId)})</div>
+                <div><strong><span class="lang-es">Dirección:</span><span class="lang-en">Address:</span></strong> ${esc(saved.fiscalAddress)}</div>
+                <div><strong><span class="lang-es">Banco:</span><span class="lang-en">Bank:</span></strong> ${esc(saved.bankName)} · <code>${esc(saved.bankAccountNumber)}</code></div>
+              </div>
+            ` : ''}
+
+            <div id="ms-fiscal-form-wrap" style="display:${hasCompleteFiscal ? 'none' : 'block'}; margin-top:${hasCompleteFiscal ? '14px' : '0'};">
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="form-field">
+                  <label><span class="lang-es">${esc(variant.legalNameLabelEs)}</span><span class="lang-en">${esc(variant.legalNameLabelEn)}</span></label>
+                  <input type="text" id="ms-legal-name" class="form-input" value="${esc(saved.companyLegalName || user.agencyName || (isDirectSigner && variant.role !== 'broker' ? defaultSignerName : ''))}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">NIF / CIF / Tax ID / EIN *</span><span class="lang-en">Tax ID / EIN / NIF *</span></label>
+                  <input type="text" id="ms-tax-id" class="form-input" value="${esc(saved.taxId || '')}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">${esc(variant.licenseLabelEs)}</span><span class="lang-en">${esc(variant.licenseLabelEn)}</span></label>
+                  <input type="text" id="ms-license-number" class="form-input" value="${esc(saved.licenseNumber || '')}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">País *</span><span class="lang-en">Country *</span></label>
+                  <input type="text" id="ms-country" class="form-input" value="${esc(saved.country || saved.fiscalCountry || user.country || '')}">
+                </div>
+                <div class="form-field" style="grid-column:1 / -1;">
+                  <label><span class="lang-es">Dirección Fiscal Completa *</span><span class="lang-en">Full Registered Tax Address *</span></label>
+                  <input type="text" id="ms-fiscal-address" class="form-input" value="${esc(saved.fiscalAddress || '')}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">${esc(variant.signerNameLabelEs)}</span><span class="lang-en">${esc(variant.signerNameLabelEn)}</span></label>
+                  <input type="text" id="ms-broker-name" class="form-input" value="${esc(saved.brokerFullName || saved.brokerSignerName || defaultSignerName)}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">${esc(variant.signerEmailLabelEs)}</span><span class="lang-en">${esc(variant.signerEmailLabelEn)}</span></label>
+                  <input type="email" id="ms-broker-email" class="form-input" value="${esc(saved.brokerEmail || saved.brokerSignerEmail || user.email || '')}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">${esc(variant.signerPhoneLabelEs)}</span><span class="lang-en">${esc(variant.signerPhoneLabelEn)}</span></label>
+                  <input type="tel" id="ms-broker-phone" class="form-input" value="${esc(saved.brokerPhone || saved.brokerSignerPhone || user.phone || '')}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">Titular Cuenta Bancaria *</span><span class="lang-en">Bank Account Holder *</span></label>
+                  <input type="text" id="ms-bank-holder" class="form-input" value="${esc(saved.bankAccountHolder || saved.companyLegalName || user.agencyName || (isDirectSigner && variant.role !== 'broker' ? defaultSignerName : ''))}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">Nombre del Banco *</span><span class="lang-en">Bank Name *</span></label>
+                  <input type="text" id="ms-bank-name" class="form-input" value="${esc(saved.bankName || '')}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">IBAN / Nº Cuenta *</span><span class="lang-en">Account Number / IBAN *</span></label>
+                  <input type="text" id="ms-bank-account" class="form-input" value="${esc(saved.bankAccountNumber || '')}">
+                </div>
+                <div class="form-field">
+                  <label><span class="lang-es">SWIFT / BIC / Routing (ABA) *</span><span class="lang-en">SWIFT / BIC / Routing (ABA) *</span></label>
+                  <input type="text" id="ms-bank-swift" class="form-input" value="${esc(saved.bankSwiftRouting || '')}">
+                </div>
+                <div class="form-field" style="grid-column:1 / -1;">
+                  <label><span class="lang-es">Dirección Sucursal Bancaria (Opcional)</span><span class="lang-en">Bank Address (Optional)</span></label>
+                  <input type="text" id="ms-bank-address" class="form-input" value="${esc(saved.bankAddress || '')}">
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="button" id="ms-apply-data-btn" class="btn btn-outline btn-sm">
+                  🔄 <span class="lang-es">Actualizar Vista Previa y Continuar</span><span class="lang-en">Update Preview &amp; Continue</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Contract Preview & Electronic Signature -->
+          <div class="card" id="ms-esign-card" style="border:2px solid #4f46e5;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+              <div>
+                <h2 class="section-title" style="color:#312e81;">
+                  2️⃣ <span class="lang-es">Revisa y Firma Electrónicamente tu Acuerdo</span><span class="lang-en">Review &amp; Electronically Sign Your Agreement</span>
+                </h2>
+                <p class="muted">
+                  <span class="lang-es">RE/MAX Inmomás / The Spain Connection ya suscribe mediante Sello Electrónico Corporativo. Al firmar descargarás tu PDF certificado al instante.</span>
+                  <span class="lang-en">RE/MAX Inmomás / The Spain Connection executes via Official Corporate Electronic Seal. You will download your certified PDF immediately upon signing.</span>
+                </p>
+              </div>
+              <button type="button" id="ms-expand-preview-btn" class="btn btn-outline btn-sm">
+                🔍 <span class="lang-es">Ampliar Contrato</span><span class="lang-en">Full Screen Preview</span>
+              </button>
+            </div>
+
+            <iframe id="ms-contract-iframe" title="Vista previa del contrato" style="width:100%; height:360px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; margin-bottom:16px;"></iframe>
+
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="form-field">
+                <label><span class="lang-es">Nombre Completo del Firmante *</span><span class="lang-en">Authorized Signer Full Name *</span></label>
+                <input type="text" id="ms-sign-name" class="form-input" value="${esc(saved.brokerFullName || saved.brokerSignerName || defaultSignerName || '')}">
+              </div>
+              <div class="form-field">
+                <label><span class="lang-es">Cargo / Representación *</span><span class="lang-en">Role / Title *</span></label>
+                <input type="text" id="ms-sign-title" class="form-input" value="${esc(variant.roleLabelEs)}">
+              </div>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                <button type="button" id="ms-mode-draw-btn" class="btn btn-primary btn-sm">✍️ <span class="lang-es">Dibujar Firma</span><span class="lang-en">Draw Signature</span></button>
+                <button type="button" id="ms-mode-type-btn" class="btn btn-outline btn-sm">⌨️ <span class="lang-es">Escribir Firma</span><span class="lang-en">Type Signature</span></button>
+              </div>
+
+              <div id="ms-draw-panel" style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <span class="muted" style="font-weight:600;">
+                    <span class="lang-es">Firma dentro del recuadro con ratón o dedo:</span>
+                    <span class="lang-en">Sign inside the box below using mouse or touch:</span>
+                  </span>
+                  <button type="button" id="ms-clear-sig-btn" class="btn btn-outline btn-xs">🧹 <span class="lang-es">Borrar</span><span class="lang-en">Clear</span></button>
+                </div>
+                <canvas id="ms-sig-canvas" style="width:100%; height:155px; background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+              </div>
+
+              <div id="ms-type-panel" style="display:none; background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:12px;">
+                <input type="text" id="ms-typed-sig-input" class="form-input" style="margin-bottom:8px;" value="${esc(saved.brokerFullName || saved.brokerSignerName || defaultSignerName || '')}" placeholder="Tu nombre y apellidos">
+                <div id="ms-typed-sig-preview" style="background:#ffffff; border:1px solid #cbd5e1; border-radius:8px; padding:16px; min-height:70px; display:flex; align-items:center; justify-content:center; font-family:'Brush Script MT','Segoe Script',Georgia,serif; font-style:italic; font-size:1.75rem; color:#0f295c;"></div>
+              </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:16px; display:grid; gap:10px; font-size:0.83rem;">
+              <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="ms-consent-terms" style="margin-top:3px; flex-shrink:0;">
+                <span>
+                  <span class="lang-es">Declaro haber leído y aceptado íntegramente las cláusulas de este Acuerdo de Colaboración, contando con capacidad legal para suscribirlo.</span>
+                  <span class="lang-en">I confirm that I have read and accepted all clauses of this Collaboration Agreement and hold legal authority to execute it.</span>
+                </span>
+              </label>
+              <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="ms-consent-esign" style="margin-top:3px; flex-shrink:0;">
+                <span>
+                  <span class="lang-es">Acepto expresamente la firma electrónica (eIDAS / LSSI-CE / ESIGN Act), el registro de evidencia SHA-256 e IP y que el acuerdo entre en vigor tras su validación en el Portal por RE/MAX Inmomás / The Spain Connection.</span>
+                  <span class="lang-en">I expressly consent to electronic execution (eIDAS / LSSI-CE / ESIGN Act), SHA-256/IP audit recording, and activation upon Portal validation by RE/MAX Inmomás / The Spain Connection.</span>
+                </span>
+              </label>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end;">
+              <button type="button" id="ms-sign-submit-btn" class="btn btn-primary" style="padding:12px 24px; font-size:0.95rem;">
+                ✍️ <span class="lang-es">Firmar Electrónicamente y Descargar mi PDF</span><span class="lang-en">Sign Electronically &amp; Download My PDF</span>
+              </button>
+            </div>
+          </div>`;
+
+        refreshContractIframe();
+        initSignaturePad();
+
+        const toggleBtn = document.getElementById('ms-toggle-fiscal-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            const wrap = document.getElementById('ms-fiscal-form-wrap');
+            if (wrap) wrap.style.display = wrap.style.display === 'none' ? 'block' : 'none';
+          });
+        }
+
+        const applyDataBtn = document.getElementById('ms-apply-data-btn');
+        if (applyDataBtn) {
+          applyDataBtn.addEventListener('click', () => {
+            refreshContractIframe();
+            document.getElementById('ms-esign-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            App.utils.showToast('✅ Vista previa del contrato actualizada.', 'success');
+          });
+        }
+
+        document.querySelectorAll('#ms-fiscal-form-wrap input').forEach(inp => {
+          inp.addEventListener('change', refreshContractIframe);
+        });
+
+        const expandBtn = document.getElementById('ms-expand-preview-btn');
+        if (expandBtn) {
+          expandBtn.addEventListener('click', () => {
+            if (typeof App.generateReferralAgreementDoc === 'function') {
+              App.generateReferralAgreementDoc(buildWorkingUser(currentPartner), null, { preview: true });
+            }
+          });
+        }
+
+        const submitBtn = document.getElementById('ms-sign-submit-btn');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', handleMagicSignSubmit);
+        }
+      }
+
+      async function bootstrap() {
+        const params = new URLSearchParams(window.location.search);
+        const uid = (params.get('u') || '').trim();
+        const key = (params.get('k') || '').trim();
+
+        if (!uid || !key) {
+          renderErrorCard(
+            'Enlace de firma incompleto',
+            'Incomplete signing link',
+            'Este enlace no contiene los parámetros necesarios. Pide a tu agente responsable de RE/MAX Inmomás un nuevo enlace personal.',
+            'This link is missing required parameters. Please request a fresh personal signing link from your RE/MAX Inmomás agent.'
+          );
+          return;
+        }
+
+        let userDoc = null;
+        try {
+          if (!App.demoMode && App.db) {
+            const snap = await App.db.collection('users').doc(uid).get();
+            if (snap.exists) {
+              userDoc = { id: snap.id, ...snap.data() };
+            }
+          } else if (App.demoData && App.demoData.users) {
+            const savedUsersStr = localStorage.getItem('remax_demo_users');
+            const pool = savedUsersStr ? JSON.parse(savedUsersStr) : App.demoData.users;
+            const found = pool.find(u => u.id === uid);
+            if (found) userDoc = { ...found };
+          }
+        } catch (err) {
+          console.error('[MagicSign] Error loading partner:', err);
+        }
+
+        if (!userDoc) {
+          renderErrorCard(
+            'Partner no encontrado',
+            'Partner not found',
+            'No hemos encontrado el perfil asociado a este enlace. Contacta con tu agente de RE/MAX Inmomás.',
+            'We could not locate the profile associated with this link. Please contact your RE/MAX Inmomás agent.'
+          );
+          return;
+        }
+
+        const expectedKey = App.utils.computePartnerSignKey(userDoc);
+        if (key !== expectedKey) {
+          renderErrorCard(
+            'Enlace de firma inválido',
+            'Invalid signing link',
+            'La clave de verificación del enlace no coincide. Solicita un nuevo enlace personal a tu agente responsable.',
+            'The verification key for this link does not match. Please request a new personal link from your responsible agent.'
+          );
+          return;
+        }
+
+        currentPartner = userDoc;
+
+        // Try fetching responsible agent email (non-blocking)
+        if (userDoc.assignedAgentId && !App.demoMode && App.db) {
+          try {
+            const agentSnap = await App.db.collection('users').doc(userDoc.assignedAgentId).get();
+            if (agentSnap.exists && agentSnap.data().email) {
+              responsibleAgentEmail = String(agentSnap.data().email).trim();
+            }
+          } catch (_) {}
+        }
+
+        // Default page language based on user preference/country
+        if (userDoc.preferredLanguage === 'en' || userDoc.preferredLanguage === 'en-ca') {
+          window.setPageLang('en');
+        }
+
+        const variant = App.utils.getAgreementVariantMeta(userDoc.role, userDoc);
+        if (userDoc.agreementSigned === true || userDoc.agreementStatus === 'signed') {
+          renderAlreadyActiveCard(userDoc, variant);
+          return;
+        }
+
+        renderSigningWorkspace(userDoc);
+      }
+
+      document.addEventListener('DOMContentLoaded', bootstrap);
+    })();
+  </script>
+</body>
+</html>

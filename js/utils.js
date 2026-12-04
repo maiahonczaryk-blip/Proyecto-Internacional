@@ -3406,6 +3406,73 @@ App.utils.populateBrokerSelect = async function(selectEl, opts = {}) {
   return brokers;
 };
 
+/* ============================================
+   MAGIC SIGNING LINKS (One-click per-partner URL)
+   ============================================ */
+
+App.utils.computePartnerSignKey = function(user) {
+  if (!user) return '';
+  if (user.signToken && String(user.signToken).trim()) {
+    return String(user.signToken).trim();
+  }
+  const uid = String(user.id || '').trim();
+  const email = String(user.email || '').trim().toLowerCase();
+  const input = `${uid}|${email}|tsc-esign-2026`;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+};
+
+App.utils.getPartnerSignLink = function(user) {
+  if (!user || !user.id) return '';
+  const key = App.utils.computePartnerSignKey(user);
+  let origin = 'https://thespainconnection.com';
+  if (typeof window !== 'undefined' && window.location) {
+    const host = window.location.hostname || '';
+    if (host === 'localhost' || host === '127.0.0.1') {
+      origin = window.location.origin;
+    }
+  }
+  return `${origin}/sign-agreement.html?u=${encodeURIComponent(user.id)}&k=${encodeURIComponent(key)}`;
+};
+
+App.utils.copyPartnerSignLink = function(user) {
+  const link = App.utils.getPartnerSignLink(user);
+  if (!link) {
+    App.utils.showToast('No se pudo generar el enlace de firma para este partner.', 'error');
+    return '';
+  }
+  App.utils.copyToClipboard(link);
+  const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email || 'Partner';
+  App.utils.showToast(`🔗 Enlace directo de firma copiado para ${fullName}`, 'success');
+  return link;
+};
+
+App.utils.buildPartnerSignWhatsAppUrl = function(user, senderName) {
+  const link = App.utils.getPartnerSignLink(user);
+  const partnerName = `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Partner';
+  const variant = App.utils.getAgreementVariantMeta(user.role, user);
+  const senderLabel = senderName ? ` (${senderName} · RE/MAX Inmomás / The Spain Connection)` : ' (RE/MAX Inmomás / The Spain Connection)';
+  const msg = [
+    `Hola ${partnerName},`,
+    `Para finalizar tu alta y dejar activo tu *${variant.docNameEs}*${senderLabel}, puedes revisarlo y firmarlo electrónicamente en 30 segundos desde este enlace personal (descargarás tu copia PDF al instante):`,
+    link,
+    ``,
+    `Hi ${partnerName}, please use your personal link above to review and e-sign your *${variant.docNameEn}* in 30 seconds and download your certified PDF copy immediately.`
+  ].join('\n');
+
+  const rawPhone = String(user.phone || (user.contractCompanyData && user.contractCompanyData.brokerPhone) || '').replace(/[^\d]/g, '');
+  if (rawPhone.length >= 7) {
+    return `https://wa.me/${rawPhone}?text=${encodeURIComponent(msg)}`;
+  }
+  return `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+};
+
 
 
 

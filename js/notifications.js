@@ -384,7 +384,7 @@
     }
   }
 
-  async function onAgreementPartnerSigned(user, signatureRecord) {
+  async function onAgreementPartnerSigned(user, signatureRecord, extraRecipientEmail = null) {
     const sig = signatureRecord || {};
     const name = `${user.firstName || ''} ${user.lastName || ''}`.trim() || sig.signerName || user.email;
     const cd = user.contractCompanyData || {};
@@ -401,8 +401,13 @@
       admin_url:     'https://thespainconnection.com/app.html#admin/agreements'
     };
 
-    const targetList = Array.isArray(ADMIN_EMAILS) && ADMIN_EMAILS.length ? ADMIN_EMAILS : [ADMIN_EMAIL];
-    for (const target of targetList) {
+    const baseList = Array.isArray(ADMIN_EMAILS) && ADMIN_EMAILS.length ? [...ADMIN_EMAILS] : [ADMIN_EMAIL];
+    const normalizedSet = new Set(baseList.map(e => String(e || '').trim().toLowerCase()));
+    const extraClean = String(extraRecipientEmail || '').trim();
+    if (extraClean && !normalizedSet.has(extraClean.toLowerCase())) {
+      baseList.push(extraClean);
+    }
+    for (const target of baseList) {
       await sendEmail(EMAILJS_TEMPLATE_NEW_REG, emailData, target);
     }
   }
