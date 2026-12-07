@@ -184,6 +184,70 @@
     });
   }
 
+  function setupAdminReferralLinks(currentUser) {
+    if (!currentUser) return;
+    const curEmail = String(currentUser.email || '').trim().toLowerCase();
+    const fallbackAdmCode = curEmail === 'jose.martinez@remax.es' ? 'ADM-MARTINEZ' : 'ADM-INMOMAS';
+    if (isMaiaOrSuperAdmin() && (!currentUser.referralCode || currentUser.referralCode.startsWith('BRK-') || currentUser.referralCode.startsWith('REA-'))) {
+      currentUser.referralCode = fallbackAdmCode;
+    } else if (!currentUser.referralCode) {
+      currentUser.referralCode = fallbackAdmCode;
+    }
+
+    const referralLink = App.utils.generateReferralLink(currentUser.referralCode);
+    const clientWebinarLink = App.utils.generateClientWebinarLink(currentUser.referralCode);
+
+    const linkInput = document.getElementById('admin-dash-referral-link');
+    if (linkInput) {
+      linkInput.value = referralLink;
+    }
+    const copyBtn = document.getElementById('admin-dash-copy-link');
+    if (copyBtn) {
+      copyBtn.onclick = () => {
+        App.utils.copyToClipboard(referralLink);
+        App.utils.showToast('🔗 Enlace profesional de Administración copiado al portapapeles', 'success');
+      };
+    }
+
+    const clientLinkInput = document.getElementById('admin-dash-client-webinar-link');
+    if (clientLinkInput) {
+      clientLinkInput.value = clientWebinarLink;
+    }
+    const copyClientBtn = document.getElementById('admin-dash-copy-client-link');
+    if (copyClientBtn) {
+      copyClientBtn.onclick = () => {
+        App.utils.copyToClipboard(clientWebinarLink);
+        App.utils.showToast('🎙️ Enlace exclusivo de Webinario para Clientes copiado al portapapeles', 'success');
+      };
+    }
+
+    const copyEmbBtn = document.getElementById('admin-dash-copy-embajador-link');
+    if (copyEmbBtn) {
+      copyEmbBtn.onclick = () => {
+        const embUrl = `${referralLink}&type=embajador`;
+        App.utils.copyToClipboard(embUrl);
+        App.utils.showToast('👑 Enlace exclusivo de postulación como Embajador copiado al portapapeles', 'success');
+      };
+    }
+
+    const waEmbBtn = document.getElementById('admin-dash-wa-embajador-link');
+    if (waEmbBtn) {
+      waEmbBtn.onclick = () => {
+        const embUrl = `${referralLink}&type=embajador`;
+        App.utils.shareEmbajadorWhatsApp(embUrl);
+      };
+    }
+
+    const copyMasBtn = document.getElementById('admin-dash-copy-mas-agent-link');
+    if (copyMasBtn) {
+      copyMasBtn.onclick = () => {
+        const masUrl = `${referralLink}&type=agent_inmomas`;
+        App.utils.copyToClipboard(masUrl);
+        App.utils.showToast('🇪🇸 Enlace de registro interno para Agente RE/MAX Inmomás copiado al portapapeles', 'success');
+      };
+    }
+  }
+
   /* ============================================
      initDashboard()
      Populates #view-admin-dashboard with stat
@@ -192,10 +256,14 @@
      ============================================ */
   async function initDashboard() {
     try {
+      // 0. Setup Admin Referral Links immediately (does not depend on collection queries)
+      const currentUser = App.auth.getCurrentUser();
+      setupAdminReferralLinks(currentUser);
+
       // 1. Load all users, clients, leads, and webinar registrations
       const [loadedUsers, loadedClients, loadedLeads, loadedWebinars] = await Promise.all([
-        App.auth.getAllUsers(),
-        App.auth.getClients(),
+        App.auth.getAllUsers().catch(err => { console.error('[Admin] getAllUsers error:', err); return []; }),
+        App.auth.getClients().catch(err => { console.warn('[Admin] getClients warning:', err); return []; }),
         App.auth.getDossierLeads().catch(() => []),
         App.auth.getWebinarRegistrations().catch(() => [])
       ]);
@@ -208,67 +276,12 @@
       setupDashboardGeoFilters();
       applyDashboardGeoFilters();
 
-      // 3. Setup Admin Referral Link
-      const currentUser = App.auth.getCurrentUser();
+      // 3. Re-sync Referral Links with fresh user record & Quick Access to Marketing Lab
       if (currentUser) {
-        const curEmail = String(currentUser.email || '').trim().toLowerCase();
-        const fallbackAdmCode = curEmail === 'jose.martinez@remax.es' ? 'ADM-MARTINEZ' : 'ADM-INMOMAS';
-        if (isMaiaOrSuperAdmin() && (!currentUser.referralCode || currentUser.referralCode.startsWith('BRK-') || currentUser.referralCode.startsWith('REA-'))) {
-          currentUser.referralCode = fallbackAdmCode;
-        } else if (!currentUser.referralCode) {
-          currentUser.referralCode = fallbackAdmCode;
-        }
-        const referralLink = App.utils.generateReferralLink(currentUser.referralCode);
-        const clientWebinarLink = App.utils.generateClientWebinarLink(currentUser.referralCode);
-        const linkInput = document.getElementById('admin-dash-referral-link');
-        if (linkInput) {
-          linkInput.value = referralLink;
-        }
-        const copyBtn = document.getElementById('admin-dash-copy-link');
-        if (copyBtn) {
-          copyBtn.onclick = () => {
-            App.utils.copyToClipboard(referralLink);
-            App.utils.showToast('🔗 Enlace profesional de Administración copiado al portapapeles', 'success');
-          };
-        }
-        const clientLinkInput = document.getElementById('admin-dash-client-webinar-link');
-        if (clientLinkInput) {
-          clientLinkInput.value = clientWebinarLink;
-        }
-        const copyClientBtn = document.getElementById('admin-dash-copy-client-link');
-        if (copyClientBtn) {
-          copyClientBtn.onclick = () => {
-            App.utils.copyToClipboard(clientWebinarLink);
-            App.utils.showToast('🎙️ Enlace exclusivo de Webinario para Clientes copiado al portapapeles', 'success');
-          };
-        }
-        const copyEmbBtn = document.getElementById('admin-dash-copy-embajador-link');
-        if (copyEmbBtn) {
-          copyEmbBtn.onclick = () => {
-            const embUrl = `${referralLink}&type=embajador`;
-            App.utils.copyToClipboard(embUrl);
-            App.utils.showToast('👑 Enlace exclusivo de postulación como Embajador copiado al portapapeles', 'success');
-          };
-        }
-        const waEmbBtn = document.getElementById('admin-dash-wa-embajador-link');
-        if (waEmbBtn) {
-          waEmbBtn.onclick = () => {
-            App.utils.shareEmbajadorWhatsApp(referralLink);
-          };
-        }
-        const copyMasBtn = document.getElementById('admin-dash-copy-mas-agent-link');
-        if (copyMasBtn) {
-          copyMasBtn.onclick = () => {
-            const masUrl = `${referralLink}&type=agent_inmomas`;
-            App.utils.copyToClipboard(masUrl);
-            App.utils.showToast('🇪🇸 Enlace de registro interno para Agente RE/MAX Inmomás copiado al portapapeles', 'success');
-          };
-        }
-
-        // 3b. Quick Access to Marketing & Document Customization Lab on Admin Dashboard
+        const freshAdmin = allUsers.find(u => u.id === currentUser.id) || currentUser;
+        setupAdminReferralLinks(freshAdmin);
         const adminDashGuideWrap = document.getElementById('admin-dash-buyer-guide');
         if (adminDashGuideWrap && App.marketingLab) {
-          const freshAdmin = allUsers.find(u => u.id === currentUser.id) || currentUser;
           App.marketingLab.renderQuickCard(adminDashGuideWrap, freshAdmin, { route: 'admin/marketing' });
         }
       }
@@ -446,7 +459,7 @@
           return false;
         });
 
-    const pendingUsers = filteredUsers.filter(u => u.status === 'pending');
+    const pendingUsers = filteredUsers.filter(u => String(u.status || '').trim().toLowerCase() === 'pending');
     const activePartners = filteredUsers.filter(u =>
       ['embajador', 'broker', 'realtor', 'colaborador'].includes(u.role) &&
       (u.status === 'active' || u.status === 'approved')
@@ -5785,11 +5798,6 @@
             n.status = 'signed';
             n.adminSignedAt = now;
             n.finalAgreementUrl = finalPdfUrl;
-            n.agreementSignature = updatedSignature;
-          }
-        });
-        if (App.auth && typeof App.auth.saveDemoData === 'function') App.auth.saveDemoData();
-      }
             n.agreementSignature = updatedSignature;
           }
         });
