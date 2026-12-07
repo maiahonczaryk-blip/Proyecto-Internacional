@@ -485,11 +485,15 @@ App.views.public = {
 
     function lookupReferrerSync() {
       if (!refCode) return null;
+      const refClean = String(refCode).trim();
+      const refUpper = refClean.toUpperCase();
 
       if (App.demoData && App.demoData.users) {
-        const mappedPType = PARTNER_TYPE_BY_REF[refCode];
+        const mappedPType = PARTNER_TYPE_BY_REF[refClean];
         const found = App.demoData.users.find(u =>
-          u.referralCode === refCode || (mappedPType && u.partnerType === mappedPType)
+          u.referralCode === refClean || (mappedPType && u.partnerType === mappedPType)
+        ) || App.demoData.users.find(u =>
+          u.referralCode && String(u.referralCode).trim().toUpperCase() === refUpper
         ) || null;
         if (found) return enrichReferrerFromPool(found, App.demoData.users);
       }
@@ -612,7 +616,11 @@ App.views.public = {
           availableTypes = ['realtor', 'colaborador'];
         } else if (upperRefCode.startsWith('REA-')) {
           availableTypes = ['realtor'];
-        } else if (upperRefCode.startsWith('LOC-') || upperRefCode.startsWith('ADM-') || upperRefCode === 'ADMIN-001') {
+        } else if (upperRefCode.startsWith('ADM-') || upperRefCode === 'ADMIN-001') {
+          availableTypes = requestedType === 'agent_inmomas'
+            ? ['agent_inmomas']
+            : ['embajador', 'broker', 'realtor', 'colaborador'];
+        } else if (upperRefCode.startsWith('LOC-')) {
           availableTypes = ['embajador', 'broker', 'realtor', 'colaborador'];
         } else {
           availableTypes = ['realtor', 'broker', 'colaborador'];
