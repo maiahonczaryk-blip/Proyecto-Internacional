@@ -17,7 +17,7 @@ window.App = window.App || {};
 
 App.marketingLab = (function() {
 
-  const TEMPLATE_VERSION = '20261119_ml1';
+  const TEMPLATE_VERSION = '20261209_ml2';
   const DEFAULT_WEBSITE = 'remaxinmomas.com';
 
   const COLORS = {
@@ -48,6 +48,15 @@ App.marketingLab = (function() {
       partner: 'Official Partner',
       agent_inmomas: 'Real Estate Agent · International Division',
       admin: 'International Advisory'
+    },
+    fr: {
+      embajador: 'Ambassadeur International',
+      broker: "Directeur d'Agence / Broker",
+      realtor: 'Conseiller Immobilier / Mandataire',
+      colaborador: 'Partenaire Officiel',
+      partner: 'Partenaire Officiel',
+      agent_inmomas: 'Conseiller Immobilier · Division Internationale',
+      admin: 'Direction Internationale'
     }
   };
 
@@ -67,6 +76,14 @@ App.marketingLab = (function() {
       cardLabelSpain: 'YOUR CONTACT IN SPAIN',
       cardLabelPartner: 'YOUR TRUSTED ADVISOR',
       phoneLabel: 'Phone'
+    },
+    fr: {
+      label: '🇫🇷 Français',
+      file: 'pdfs/Dossier_Neuf_Opportunites_FR.pdf',
+      fileName: 'Dossier_Neuf_Opportunites_FR',
+      cardLabelSpain: 'VOTRE CONTACT EN ESPAGNE',
+      cardLabelPartner: 'VOTRE CONSEILLER DÉDIÉ',
+      phoneLabel: 'Tél.'
     }
   };
 
@@ -94,6 +111,11 @@ App.marketingLab = (function() {
           label: '🇺🇸 English',
           file: 'pdfs/Presentacion_Spain_Connection_Embajadores_EN.pdf',
           fileName: 'Commercial_Presentation_Ambassadors_EN'
+        },
+        fr: {
+          label: '🇫🇷 Français',
+          file: 'pdfs/Presentacion_Spain_Connection_Embajadores_FR.pdf',
+          fileName: 'Presentation_Commerciale_Ambassadeurs_FR'
         }
       }
     },
@@ -120,6 +142,11 @@ App.marketingLab = (function() {
           label: '🇺🇸 English',
           file: 'pdfs/Presentacion_Spain_Connection_Brokers_EN.pdf',
           fileName: 'Commercial_Presentation_Brokers_EN'
+        },
+        fr: {
+          label: '🇫🇷 Français',
+          file: 'pdfs/Presentacion_Spain_Connection_Brokers_FR.pdf',
+          fileName: 'Presentation_Commerciale_Agences_Brokers_FR'
         }
       }
     },
@@ -146,6 +173,11 @@ App.marketingLab = (function() {
           label: '🇺🇸 English',
           file: 'pdfs/Presentacion_Spain_Connection_Agentes_EN.pdf',
           fileName: 'Commercial_Presentation_Agents_Realtors_EN'
+        },
+        fr: {
+          label: '🇫🇷 Français',
+          file: 'pdfs/Presentacion_Spain_Connection_Agentes_FR.pdf',
+          fileName: 'Presentation_Commerciale_Conseillers_Mandataires_FR'
         }
       }
     }
@@ -174,6 +206,24 @@ App.marketingLab = (function() {
 
   function isEnglishUI() {
     return document.body.classList.contains('lang-en') || document.body.classList.contains('lang-en-ca');
+  }
+
+  function isFrenchUI() {
+    return document.body.classList.contains('lang-fr') || document.body.classList.contains('lang-fr-eu');
+  }
+
+  function getDefaultContentLang() {
+    const cl = document.body.classList;
+    if (cl.contains('lang-fr') || cl.contains('lang-fr-eu')) return 'fr';
+    if (cl.contains('lang-en') || cl.contains('lang-en-ca') || cl.contains('lang-nl') || cl.contains('lang-sv') || cl.contains('lang-bg')) return 'en';
+    return 'es';
+  }
+
+  function uiText(esText, enText, frText) {
+    const lang = getDefaultContentLang();
+    if (lang === 'fr') return frText;
+    if (lang === 'en') return enText;
+    return esText;
   }
 
   function fetchBytes(path) {
@@ -273,7 +323,10 @@ App.marketingLab = (function() {
   function getEffectiveTitle(data, langKey) {
     const pdfSafe = App.buyerGuide.pdfSafe;
     const map = ROLE_TITLES[langKey] || ROLE_TITLES.es;
-    const defaultRole = map[data.role] || (langKey === 'en' ? 'Real Estate Advisor' : 'Asesor Inmobiliario');
+    const fallback = langKey === 'fr'
+      ? 'Conseiller Immobilier'
+      : (langKey === 'en' ? 'Real Estate Advisor' : 'Asesor Inmobiliario');
+    const defaultRole = map[data.role] || fallback;
     const customTitle = pdfSafe(data.title);
     if (customTitle) return customTitle;
     if (data.agencyName && !['agent_inmomas', 'admin'].includes(data.role)) {
@@ -428,7 +481,7 @@ App.marketingLab = (function() {
     const lowerMaxW = K.x + K.width - tx - 18;
 
     const kicker = ['agent_inmomas', 'admin'].includes(data.role) ? cfg.cardLabelSpain : cfg.cardLabelPartner;
-    const title = getEffectiveTitle(data, lang === 'en' ? 'en' : 'es');
+    const title = getEffectiveTitle(data, ROLE_TITLES[lang] ? lang : 'es');
     const phoneHref = 'tel:' + String(data.mobile).replace(/[^\d+]/g, '');
     const mailHref = 'mailto:' + String(data.email).trim();
     const webHref = normalizeWebsiteHref(data.website);
@@ -454,7 +507,8 @@ App.marketingLab = (function() {
     addLink(backPage, ph.x, ph.top, ph.size, ph.size, mailHref);
 
     const authorOrg = App.buyerGuide.pdfSafe(data.agencyName) || 'The Spain Connection · RE/MAX Inmomás';
-    pdfDoc.setTitle(`The Spain Connection · Obra Nueva — ${App.buyerGuide.pdfSafe(data.name)}`);
+    const docPrefix = lang === 'fr' ? 'Neuf & Opportunites' : (lang === 'en' ? 'New Build' : 'Obra Nueva');
+    pdfDoc.setTitle(`The Spain Connection · ${docPrefix} — ${App.buyerGuide.pdfSafe(data.name)}`);
     pdfDoc.setAuthor(`${App.buyerGuide.pdfSafe(data.name)} · ${authorOrg}`);
     pdfDoc.setCreator('The Spain Connection · Laboratorio de Marketing');
 
@@ -574,14 +628,18 @@ App.marketingLab = (function() {
     const upperMaxW = Math.max(180, rightBadgesLeftX - tx - 12);
     const fullTextMaxW = B.x + B.width - tx - 20;
 
-    const kicker = lang === 'en'
-      ? 'YOUR DIRECT CONNECTION · THE SPAIN CONNECTION'
-      : 'TU ENLACE DIRECTO CON THE SPAIN CONNECTION';
-    const subLine = lang === 'en'
-      ? 'The Spain Connection · International Division of RE/MAX Inmomás'
-      : 'The Spain Connection · División Internacional de RE/MAX Inmomás';
-    const title = getEffectiveTitle(data, lang === 'en' ? 'en' : 'es');
-    const phoneLabel = lang === 'en' ? 'Phone' : 'Tel.';
+    const kicker = lang === 'fr'
+      ? 'VOTRE LIEN DIRECT · THE SPAIN CONNECTION'
+      : (lang === 'en'
+        ? 'YOUR DIRECT CONNECTION · THE SPAIN CONNECTION'
+        : 'TU ENLACE DIRECTO CON THE SPAIN CONNECTION');
+    const subLine = lang === 'fr'
+      ? 'The Spain Connection · Division Internationale de RE/MAX Inmomás'
+      : (lang === 'en'
+        ? 'The Spain Connection · International Division of RE/MAX Inmomás'
+        : 'The Spain Connection · División Internacional de RE/MAX Inmomás');
+    const title = getEffectiveTitle(data, ROLE_TITLES[lang] ? lang : 'es');
+    const phoneLabel = lang === 'fr' ? 'Tél.' : (lang === 'en' ? 'Phone' : 'Tel.');
 
     drawText(lastPage, kicker, tx, B.top + 31, fontBold, 7.6, upperMaxW, C(COLORS.peach));
     drawText(lastPage, data.name, tx, B.top + 54, fontBold, 16.8, upperMaxW, rgb(1, 1, 1));
@@ -745,8 +803,8 @@ App.marketingLab = (function() {
             </p>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span style="${pillStyle}">📘 <span class="lang-en">Buyer's Guide (4 langs)</span><span class="lang-es">Guía Comprador (4 idiomas)</span></span>
-              <span style="${pillStyle}">🏗️ <span class="lang-en">New-Build Dossier (ES/EN)</span><span class="lang-es">Dossier Obra Nueva (ES/EN)</span></span>
-              ${decks.length ? `<span style="${pillStyle}">📊 <span class="lang-en">${decks.length} Commercial ${decks.length === 1 ? 'Deck' : 'Decks'} (ES/EN)</span><span class="lang-es">${decks.length} ${decks.length === 1 ? 'Presentación Comercial' : 'Presentaciones Comerciales'} (ES/EN)</span></span>` : ''}
+              <span style="${pillStyle}">🏗️ <span class="lang-en">New-Build Dossier (ES/EN/FR)</span><span class="lang-es">Dossier Obra Nueva (ES/EN/FR)</span></span>
+              ${decks.length ? `<span style="${pillStyle}">📊 <span class="lang-en">${decks.length} Commercial ${decks.length === 1 ? 'Deck' : 'Decks'} (ES/EN/FR)</span><span class="lang-es">${decks.length} ${decks.length === 1 ? 'Presentación Comercial' : 'Presentaciones Comerciales'} (ES/EN/FR)</span></span>` : ''}
             </div>
           </div>
         </div>
@@ -774,7 +832,7 @@ App.marketingLab = (function() {
     const data = App.buyerGuide.getGuideData(targetUser);
     let currentPhoto = data.photo;
 
-    const defaultLang = isEnglishUI() ? 'en' : 'es';
+    const defaultLang = getDefaultContentLang();
     const rolePlaceholderEs = (ROLE_TITLES.es[targetUser.role]) || 'Asesor Inmobiliario';
     const defaultTitlePreview = targetUser.agencyName && !['agent_inmomas', 'admin'].includes(targetUser.role)
       ? `${rolePlaceholderEs} · ${targetUser.agencyName}`
@@ -953,7 +1011,7 @@ App.marketingLab = (function() {
                 <span style="background:rgba(6,114,197,0.10); color:#0672C5; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:999px;">
                   📘 <span class="lang-en">16 pages · A4 · 4 Languages</span><span class="lang-es">16 págs. · A4 · 4 Idiomas</span>
                 </span>
-                <a href="dossier.html" target="_blank" rel="noopener" style="font-size:0.76rem; font-weight:600; color:#64748b; text-decoration:none;">
+                <a href="dossier.html${isFrenchUI() ? '#fr' : (isEnglishUI() ? '#en' : '')}" target="_blank" rel="noopener" style="font-size:0.76rem; font-weight:600; color:#64748b; text-decoration:none;">
                   👁️ <span class="lang-en">Base Guide ↗</span><span class="lang-es">Ver Base ↗</span>
                 </a>
               </div>
@@ -982,7 +1040,7 @@ App.marketingLab = (function() {
             <div>
               <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                 <span style="background:rgba(254,137,51,0.14); color:#c2410c; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:999px;">
-                  🏗️ <span class="lang-en">14 slides · 16:9 Panoramic · ES &amp; EN</span><span class="lang-es">14 láminas · Panorámico 16:9 · ES y EN</span>
+                  🏗️ <span class="lang-en">14 slides · 16:9 Panoramic · ES / EN / FR</span><span class="lang-es">14 láminas · Panorámico 16:9 · ES / EN / FR</span>
                 </span>
                 <button type="button" data-base-preview="new_build_dossier" style="border:none; background:transparent; cursor:pointer; font-size:0.76rem; font-weight:600; color:#64748b; padding:0;">
                   👁️ <span class="lang-en">Base PDF ↗</span><span class="lang-es">Ver Base ↗</span>
@@ -1018,8 +1076,8 @@ App.marketingLab = (function() {
               🤝 <span class="lang-en">COMMERCIAL B2B PRESENTATIONS · THE SPAIN CONNECTION</span><span class="lang-es">PRESENTACIONES COMERCIALES B2B · THE SPAIN CONNECTION</span>
             </div>
             <h2 style="margin:0 0 4px; font-size:1.16rem; font-weight:800; color:var(--text-primary, #0f172a);">
-              <span class="lang-en">Partner Recruitment &amp; Commercial Decks (Spanish &amp; English)</span>
-              <span class="lang-es">Presentaciones Comerciales en Español e Inglés</span>
+              <span class="lang-en">Partner Recruitment &amp; Commercial Decks (ES / EN / FR)</span>
+              <span class="lang-es">Presentaciones Comerciales en Español, Inglés y Francés</span>
             </h2>
             <p style="margin:0; font-size:0.83rem; color:#475569;">
               <span class="lang-en">16:9 executive presentations customized on Slide 10 with your headshot, role, agency, and clickable contact links.</span>
@@ -1141,7 +1199,7 @@ App.marketingLab = (function() {
       }));
       if (!silent && App.utils) {
         App.utils.showToast(
-          isEnglishUI() ? 'Professional identity saved ✅' : 'Identidad profesional guardada ✅',
+          uiText('Identidad profesional guardada ✅', 'Professional identity saved ✅', 'Identité professionnelle enregistrée ✅'),
           'success'
         );
       }
@@ -1161,7 +1219,7 @@ App.marketingLab = (function() {
           await persistIdentity(true);
           if (App.utils) {
             App.utils.showToast(
-              isEnglishUI() ? 'Professional photo saved 📸' : 'Foto profesional guardada 📸',
+              uiText('Foto profesional guardada 📸', 'Professional photo saved 📸', 'Photo professionnelle enregistrée 📸'),
               'success'
             );
           }
@@ -1246,9 +1304,11 @@ App.marketingLab = (function() {
         const formValues = readForm();
         const missing = App.buyerGuide.getMissing(App.buyerGuide.getGuideData(targetUser, formValues));
         if (missing.length) {
-          const msg = isEnglishUI()
-            ? 'Please complete first: ' + missing.map(m => m.en).join(', ')
-            : 'Completa antes en el Paso 1: ' + missing.map(m => m.es).join(', ');
+          const msg = uiText(
+            'Completa antes en el Paso 1: ' + missing.map(m => m.es).join(', '),
+            'Please complete first: ' + missing.map(m => m.en).join(', '),
+            "Complétez d'abord à l'Étape 1 : " + missing.map(m => m.fr || m.en).join(', ')
+          );
           if (App.utils) App.utils.showToast(msg, 'error');
           if (!currentPhoto && $('photo-btn')) {
             $('photo-btn').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1259,7 +1319,7 @@ App.marketingLab = (function() {
         const preWin = action === 'open' ? window.open('about:blank', '_blank') : null;
         const oldHtml = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = `<span class="spinner"></span> ${isEnglishUI() ? 'Generating PDF...' : 'Generando PDF...'}`;
+        btn.innerHTML = `<span class="spinner"></span> ${uiText('Generando PDF...', 'Generating PDF...', 'Génération du PDF...')}`;
 
         try {
           try {
@@ -1271,7 +1331,7 @@ App.marketingLab = (function() {
             openBytesInTab(result.bytes, preWin);
             if (App.utils) {
               App.utils.showToast(
-                isEnglishUI() ? 'Personalized PDF opened in a new tab 📄' : 'PDF personalizado abierto en nueva pestaña 📄',
+                uiText('PDF personalizado abierto en nueva pestaña 📄', 'Personalized PDF opened in a new tab 📄', 'PDF personnalisé ouvert dans un nouvel onglet 📄'),
                 'success'
               );
             }
@@ -1279,7 +1339,7 @@ App.marketingLab = (function() {
             App.buyerGuide.triggerDownload(result.bytes, result.fileName);
             if (App.utils) {
               App.utils.showToast(
-                isEnglishUI() ? 'Personalized PDF downloaded 📥' : 'Documento personalizado descargado 📥',
+                uiText('Documento personalizado descargado 📥', 'Personalized PDF downloaded 📥', 'PDF personnalisé téléchargé 📥'),
                 'success'
               );
             }
@@ -1287,7 +1347,7 @@ App.marketingLab = (function() {
         } catch (err) {
           if (preWin && !preWin.closed) preWin.close();
           console.error('[MarketingLab] PDF generation error:', err);
-          if (App.utils) App.utils.showToast(err.message || 'Error al generar el PDF.', 'error');
+          if (App.utils) App.utils.showToast(err.message || uiText('Error al generar el PDF.', 'Error generating PDF.', 'Erreur lors de la génération du PDF.'), 'error');
         } finally {
           btn.disabled = false;
           btn.innerHTML = oldHtml;
@@ -1326,12 +1386,13 @@ App.marketingLab = (function() {
     if (App.marketingVideos && $('videos')) {
       App.marketingVideos.renderSection($('videos'), targetUser, {
         isAdminViewer,
-        getCardData: () => {
+        getCardData: (videoLang) => {
           const d = App.buyerGuide.getGuideData(targetUser, readForm());
           if (App.buyerGuide.getMissing(d).length) return null;
+          const tLang = ROLE_TITLES[videoLang] ? videoLang : getDefaultContentLang();
           return {
             name: App.buyerGuide.pdfSafe(d.name),
-            title: getEffectiveTitle(Object.assign({}, d, { agencyName: targetUser.agencyName || '' }), 'en'),
+            title: getEffectiveTitle(Object.assign({}, d, { agencyName: targetUser.agencyName || '' }), tLang),
             mobile: d.mobile,
             email: d.email,
             photo: d.photo,
@@ -1340,9 +1401,11 @@ App.marketingLab = (function() {
         },
         onMissing: () => {
           const missing = App.buyerGuide.getMissing(App.buyerGuide.getGuideData(targetUser, readForm()));
-          const msg = isEnglishUI()
-            ? 'Please complete first: ' + missing.map(m => m.en).join(', ')
-            : 'Completa antes en el Paso 1: ' + missing.map(m => m.es).join(', ');
+          const msg = uiText(
+            'Completa antes en el Paso 1: ' + missing.map(m => m.es).join(', '),
+            'Please complete first: ' + missing.map(m => m.en).join(', '),
+            "Complétez d'abord à l'Étape 1 : " + missing.map(m => m.fr || m.en).join(', ')
+          );
           if (App.utils) App.utils.showToast(msg, 'error');
           if (!currentPhoto && $('photo-btn')) $('photo-btn').scrollIntoView({ behavior: 'smooth', block: 'center' });
         },
@@ -1422,8 +1485,8 @@ App.marketingLab = (function() {
         <div>
           <h1>🎨 <span class="lang-en">Marketing &amp; Document Customization Lab</span><span class="lang-es">Laboratorio de Marketing y Personalización</span></h1>
           <p class="dashboard-subtitle">
-            <span class="lang-en">Personalize and download your official Buyer's Guides, New-Build Property Dossiers (ES/EN) &amp; Commercial Presentations (ES/EN)</span>
-            <span class="lang-es">Personaliza con tu foto y contacto tus Guías del Comprador, Dossieres de Obra Nueva (ES/EN) y Presentaciones Comerciales (ES/EN)</span>
+            <span class="lang-en">Personalize and download your official Buyer's Guides, New-Build Property Dossiers (ES/EN/FR) &amp; Commercial Presentations (ES/EN/FR)</span>
+            <span class="lang-es">Personaliza con tu foto y contacto tus Guías del Comprador, Dossieres de Obra Nueva (ES/EN/FR) y Presentaciones Comerciales (ES/EN/FR)</span>
           </p>
         </div>
       </div>
