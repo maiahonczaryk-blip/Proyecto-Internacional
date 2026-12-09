@@ -57,6 +57,12 @@ LAB_IDS = {
     "brokers_es": "broker-presentation-es",
     "realtor_es": "realtor-presentation-es",
     "ambassador_es": "ambassador-presentation-es",
+    # Versiones en francés (mismo id + sufijo "-fr")
+    "overview_fr": "what-is-the-spain-connection-fr",
+    "guide_fr": "buyers-guide-fr",
+    "brokers_fr": "broker-presentation-fr",
+    "realtor_fr": "realtor-presentation-fr",
+    "ambassador_fr": "ambassador-presentation-fr",
 }
 LAB_DIR = os.path.join(motor.ROOT, "videos")
 

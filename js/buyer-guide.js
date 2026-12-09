@@ -278,10 +278,10 @@ App.buyerGuide = (function() {
 
   function getMissing(data) {
     const missing = [];
-    if (!data.photo) missing.push({ es: 'foto profesional', en: 'professional photo' });
-    if (!data.name) missing.push({ es: 'nombre', en: 'name' });
-    if (!data.mobile) missing.push({ es: 'teléfono', en: 'phone' });
-    if (!data.email) missing.push({ es: 'email', en: 'email' });
+    if (!data.photo) missing.push({ es: 'foto profesional', en: 'professional photo', fr: 'photo professionnelle' });
+    if (!data.name) missing.push({ es: 'nombre', en: 'name', fr: 'nom' });
+    if (!data.mobile) missing.push({ es: 'teléfono', en: 'phone', fr: 'téléphone' });
+    if (!data.email) missing.push({ es: 'email', en: 'email', fr: 'e-mail' });
     return missing;
   }
 
@@ -600,10 +600,15 @@ App.buyerGuide = (function() {
     const preview = $('photo-preview');
     const statusEl = $('status');
 
-    // Default guide language to EN when dashboard is in English, ES when in Spanish
+    // Default guide language to EN/FR/ES matching the active dashboard language
     const langSel = $('lang');
-    if (langSel && document.body.classList.contains('lang-en')) {
-      langSel.value = 'en';
+    if (langSel) {
+      const cl = document.body.classList;
+      if (cl.contains('lang-fr') || cl.contains('lang-fr-eu')) {
+        langSel.value = 'fr';
+      } else if (cl.contains('lang-en') || cl.contains('lang-en-ca')) {
+        langSel.value = 'en';
+      }
     }
 
     const syncLangVisibility = () => {

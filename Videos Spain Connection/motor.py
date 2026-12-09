@@ -576,13 +576,15 @@ class Card(El):
         return self.base()
 
 
-NUM_LOCALE = "es"   # "es" -> 1.234,5   ·   "en" -> 1,234.5
+NUM_LOCALE = "es"   # "es" -> 1.234,5   ·   "en" -> 1,234.5   ·   "fr" -> 1 234,5
 
 
 def fmt_num(v, dec=0):
     s = f"{v:,.{dec}f}" if dec else f"{int(round(v)):,}"
     if NUM_LOCALE == "en":
         return s
+    if NUM_LOCALE == "fr":
+        return s.replace(",", " ").replace(".", ",")
     return s.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
@@ -932,7 +934,8 @@ def find_word(words, key):
     k = norm(key)
     c = 0
     for st, _, w in words:
-        if any(norm(p).startswith(k) for p in w.split() or [w]):
+        parts = [p for p in re.split(r"[\s'’\-]+", w) if p] or [w]
+        if any(norm(p).startswith(k) for p in parts) or norm(w).startswith(k):
             c += 1
             if c == occ:
                 return st

@@ -16,49 +16,54 @@
 window.App = window.App || {};
 
 App.marketingVideos = (function () {
-  const VERSION = '20261123_v3';
+  const VERSION = '20261209_v4';
   const BASE = 'videos/';
   const PAD = 46; // margen de sombra (igual que el motor de render)
 
   const VIDEOS = [
     {
-      id: 'what-is-the-spain-connection', icon: '🌍', accent: '#0672C5', duration: '1:59', durationEs: '2:12',
-      fileName: 'What_is_The_Spain_Connection', fileNameEs: 'Que_es_The_Spain_Connection',
-      titleEn: 'What is The Spain Connection?', titleEs: '¿Qué es The Spain Connection?',
+      id: 'what-is-the-spain-connection', icon: '🌍', accent: '#0672C5', duration: '1:59', durationEs: '2:12', durationFr: '1:59',
+      fileName: 'What_is_The_Spain_Connection', fileNameEs: 'Que_es_The_Spain_Connection', fileNameFr: 'Quest_ce_que_The_Spain_Connection',
+      titleEn: 'What is The Spain Connection?', titleEs: '¿Qué es The Spain Connection?', titleFr: "Qu'est-ce que The Spain Connection ?",
       descEn: 'The big picture: why Spain, how the platform works, our partners (RE/MAX Inmomás, Fuster, UCI, Inmomás Holidays) and every role — brokers, realtors, ambassadors & collaborators.',
       descEs: 'La visión general: por qué España, cómo funciona la plataforma, los socios (RE/MAX Inmomás, Fuster, UCI, Inmomás Holidays) y el rol de brokers, realtors, embajadores y colaboradores.',
+      descFr: "Vue d'ensemble : pourquoi l'Espagne, comment fonctionne la plateforme, nos partenaires (RE/MAX Inmomás, Fuster, UCI, Inmomás Holidays) et chaque profil — agences, agents, ambassadeurs et apporteurs.",
       roles: 'all'
     },
     {
-      id: 'buyers-guide', icon: '📘', accent: '#fe8933', duration: '1:56', durationEs: '2:14',
-      fileName: 'Buyers_Guide_The_Spain_Connection', fileNameEs: 'Guia_del_Comprador_The_Spain_Connection',
-      titleEn: "Buyer's Guide — Your Home in Spain", titleEs: 'Guía del Comprador — Tu casa en España',
+      id: 'buyers-guide', icon: '📘', accent: '#fe8933', duration: '1:56', durationEs: '2:14', durationFr: '2:04',
+      fileName: 'Buyers_Guide_The_Spain_Connection', fileNameEs: 'Guia_del_Comprador_The_Spain_Connection', fileNameFr: 'Guide_Achat_The_Spain_Connection',
+      titleEn: "Buyer's Guide — Your Home in Spain", titleEs: 'Guía del Comprador — Tu casa en España', titleFr: "Guide de l'Acquéreur — Votre Bien en Espagne",
       descEn: 'For your buyers: lifestyle, cost of living, new builds, the buying process, costs & taxes, visas and the partner team.',
       descEs: 'Para tus compradores: estilo de vida, coste de vida, obra nueva, proceso de compra, costes e impuestos, visados y el equipo de socios.',
+      descFr: "Pour vos acheteurs : art de vivre, coût de la vie, immobilier neuf, processus d'achat, frais et impôts, visas et l'équipe de partenaires.",
       roles: 'all'
     },
     {
-      id: 'broker-presentation', icon: '🏢', accent: '#0672C5', duration: '1:47', durationEs: '1:58',
-      fileName: 'Broker_Presentation_The_Spain_Connection', fileNameEs: 'Presentacion_Brokers_The_Spain_Connection',
-      titleEn: 'Broker Presentation', titleEs: 'Presentación para Brokers',
+      id: 'broker-presentation', icon: '🏢', accent: '#0672C5', duration: '1:47', durationEs: '1:58', durationFr: '1:50',
+      fileName: 'Broker_Presentation_The_Spain_Connection', fileNameEs: 'Presentacion_Brokers_The_Spain_Connection', fileNameFr: 'Presentation_Agences_The_Spain_Connection',
+      titleEn: 'Broker Presentation', titleEs: 'Presentación para Brokers', titleFr: 'Présentation Agences & Brokers',
       descEn: 'Turnkey Spain division for brokerages: 3-step model, broker portal, VIP trips and the 25% buyer-side commission.',
       descEs: 'División llave en mano para agencias: modelo en 3 pasos, portal del broker, viajes VIP y el 25 % de la comisión de compra.',
+      descFr: "Division Espagne clés en main pour agences : modèle en 3 étapes, portail agence, séjours VIP et 25 % de la commission acquéreur.",
       roles: ['admin', 'agent_inmomas', 'embajador', 'broker']
     },
     {
-      id: 'realtor-presentation', icon: '🏠', accent: '#059669', duration: '1:31', durationEs: '1:44',
-      fileName: 'Realtor_Presentation_The_Spain_Connection', fileNameEs: 'Presentacion_Realtors_The_Spain_Connection',
-      titleEn: 'Realtor Presentation', titleEs: 'Presentación para Realtors',
+      id: 'realtor-presentation', icon: '🏠', accent: '#059669', duration: '1:31', durationEs: '1:44', durationFr: '1:38',
+      fileName: 'Realtor_Presentation_The_Spain_Connection', fileNameEs: 'Presentacion_Realtors_The_Spain_Connection', fileNameFr: 'Presentation_Agents_Realtors_The_Spain_Connection',
+      titleEn: 'Realtor Presentation', titleEs: 'Presentación para Realtors', titleFr: 'Présentation Agents & Mandataires',
       descEn: 'For agents & Realtors®: refer with your link, we handle Spain, you earn 15% direct (or via your broker).',
       descEs: 'Para agentes y Realtors®: refieren con su enlace, nosotros gestionamos España y cobran un 15 % directo (o vía su broker).',
+      descFr: "Pour agents et conseillers : partagez votre lien, nous gérons l'Espagne et vous percevez 15 % en direct (ou via votre agence).",
       roles: ['admin', 'agent_inmomas', 'embajador', 'broker', 'realtor', 'colaborador']
     },
     {
-      id: 'ambassador-presentation', icon: '👑', accent: '#d97706', duration: '1:35', durationEs: '1:43',
-      fileName: 'Ambassador_Presentation_The_Spain_Connection', fileNameEs: 'Presentacion_Embajadores_The_Spain_Connection',
-      titleEn: 'Ambassador Presentation', titleEs: 'Presentación para Embajadores',
+      id: 'ambassador-presentation', icon: '👑', accent: '#d97706', duration: '1:35', durationEs: '1:43', durationFr: '1:38',
+      fileName: 'Ambassador_Presentation_The_Spain_Connection', fileNameEs: 'Presentacion_Embajadores_The_Spain_Connection', fileNameFr: 'Presentation_Ambassadeurs_The_Spain_Connection',
+      titleEn: 'Ambassador Presentation', titleEs: 'Presentación para Embajadores', titleFr: 'Présentation Ambassadeurs',
       descEn: 'Executive program: build an umbrella network of brokers, agents & buyers — 15% net across it, 25% on direct buyers.',
       descEs: 'Programa ejecutivo: construir una red paraguas de brokers, agentes y compradores — 15 % neto sobre la red y 25 % por comprador directo.',
+      descFr: "Programme exécutif : bâtissez un réseau parapluie d'agences, d'agents et d'acquéreurs — 15 % net sur le réseau et 25 % en client direct.",
       roles: ['admin', 'agent_inmomas']
     }
   ];
@@ -71,22 +76,43 @@ App.marketingVideos = (function () {
   const esc = (v) => String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const isEn = () => document.body.classList.contains('lang-en') || document.body.classList.contains('lang-en-ca');
+  const isFr = () => document.body.classList.contains('lang-fr') || document.body.classList.contains('lang-fr-eu');
+  const isEs = () => document.body.classList.contains('lang-es');
+  const uiLangKey = () => {
+    if (isFr()) return 'fr';
+    if (isEn()) return 'en';
+    if (isEs()) return 'es';
+    return 'en';
+  };
+  const msgText = (es, en, fr) => {
+    const k = uiLangKey();
+    if (k === 'fr') return fr;
+    if (k === 'es') return es;
+    return en;
+  };
   const eo3 = (p) => 1 - Math.pow(1 - p, 3);
   const eio = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-  /* ---------- Idioma del vídeo (EN / ES) ---------- */
+  /* ---------- Idioma del vídeo (EN / ES / FR) ---------- */
   let selectedLang = null; // null → sigue el idioma de la interfaz
-  const curLang = () => selectedLang || (isEn() ? 'en' : 'es');
-  /** Devuelve el vídeo con el id de recurso del idioma elegido (<id> o <id>-es). */
+  const curLang = () => selectedLang || (isFr() ? 'fr' : (isEn() ? 'en' : (isEs() ? 'es' : 'en')));
+  /** Devuelve el vídeo con el id de recurso del idioma elegido (<id>, <id>-es o <id>-fr). */
   function localized(video, lang) {
-    const es = (lang || curLang()) === 'es';
+    const l = ['es', 'en', 'fr'].includes(lang) ? lang : curLang();
+    const id = l === 'en' ? video.id : `${video.id}-${l}`;
+    const baseName = l === 'fr'
+      ? (video.fileNameFr || video.fileName)
+      : (l === 'es' ? (video.fileNameEs || video.fileName) : video.fileName);
+    const dur = l === 'fr'
+      ? (video.durationFr || video.duration)
+      : (l === 'es' ? (video.durationEs || video.duration) : video.duration);
     return Object.assign({}, video, {
-      id: es ? `${video.id}-es` : video.id,
+      id,
       baseId: video.id,
-      lang: es ? 'es' : 'en',
-      fileName: es ? (video.fileNameEs || video.fileName) + '_ES' : video.fileName + '_EN',
-      duration: es ? (video.durationEs || video.duration) : video.duration
+      lang: l,
+      fileName: `${baseName}_${l.toUpperCase()}`,
+      duration: dur
     });
   }
 
@@ -224,7 +250,9 @@ App.marketingVideos = (function () {
     ctx.fillStyle = C.blue;
     ctx.font = `700 17px ${FONT}`;
     ctx.textBaseline = 'alphabetic';
-    drawTracked(ctx, (lang || curLang()) === 'es' ? 'TU CONTACTO DIRECTO' : 'YOUR DIRECT CONTACT', tx, top + 22, 2.6);
+    const cardL = ['es', 'en', 'fr'].includes(lang) ? lang : curLang();
+    const cardKicker = cardL === 'fr' ? 'VOTRE CONTACT DIRECT' : (cardL === 'es' ? 'TU CONTACTO DIRECTO' : 'YOUR DIRECT CONTACT');
+    drawTracked(ctx, cardKicker, tx, top + 22, 2.6);
 
     ctx.fillStyle = C.navy;
     fitFont(ctx, data.name, 800, 42, textW, 24);
@@ -513,7 +541,7 @@ App.marketingVideos = (function () {
     overlay.innerHTML = `
       <div style="width:min(1100px, 100%); background:#0c1c30; border-radius:16px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.45);">
         <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; color:#fff;">
-          <strong style="font-size:0.95rem;">${video.icon} ${esc(video.lang === 'es' ? video.titleEs : video.titleEn)} · <span style="color:#FFB37A;">${esc(data.name)}</span></strong>
+          <strong style="font-size:0.95rem;">${video.icon} ${esc(video.lang === 'fr' ? (video.titleFr || video.titleEn) : (video.lang === 'es' ? video.titleEs : video.titleEn))} · <span style="color:#FFB37A;">${esc(data.name)}</span></strong>
           <button type="button" data-close style="background:transparent; border:none; color:#fff; font-size:1.4rem; cursor:pointer; line-height:1;">×</button>
         </div>
         <div style="position:relative; aspect-ratio:16/9; background:#000;">
@@ -563,8 +591,8 @@ App.marketingVideos = (function () {
             <span class="lang-es">Vídeos explicativos con tu tarjeta de contacto</span>
           </h2>
           <p style="margin:0; font-size:0.83rem; color:#475569;">
-            <span class="lang-en">Animated 1080p videos with voice-over, available in English and Spanish. When exported, the closing scene shows your photo, name, role, phone and email.</span>
-            <span class="lang-es">Vídeos animados en 1080p con voz en off, disponibles en español y en inglés. Al exportarlos, la escena final muestra tu foto, nombre, cargo, teléfono y email.</span>
+            <span class="lang-en">Animated 1080p videos with voice-over, available in English, Spanish and French. When exported, the closing scene shows your photo, name, role, phone and email.</span>
+            <span class="lang-es">Vídeos animados en 1080p con voz en off, disponibles en español, inglés y francés. Al exportarlos, la escena final muestra tu foto, nombre, cargo, teléfono y email.</span>
           </p>
           ${hasWebCodecs ? '' : `<p style="margin:8px 0 0; font-size:0.78rem; color:#92400e; background:#fef3c7; border:1px solid #fde68a; border-radius:8px; padding:6px 10px; display:inline-block;">
             ⏱️ <span class="lang-en">Your browser will record the video in real time (keep this tab open). For a faster export use Chrome, Edge or Safari 17+.</span>
@@ -578,7 +606,7 @@ App.marketingVideos = (function () {
                 <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;">
                   <span style="width:58px; height:58px; border-radius:50%; background:rgba(254,137,51,0.95); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 6px 18px rgba(0,0,0,0.3);">▶</span>
                 </span>
-                <span style="position:absolute; right:10px; bottom:10px; background:rgba(12,28,48,0.85); color:#fff; font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:6px;">${v.lang === 'es' ? '🇪🇸 ES' : '🇺🇸 EN'} · ${esc(v.duration)}</span>
+                <span style="position:absolute; right:10px; bottom:10px; background:rgba(12,28,48,0.85); color:#fff; font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:6px;">${v.lang === 'fr' ? '🇫🇷 FR' : (v.lang === 'es' ? '🇪🇸 ES' : '🇺🇸 EN')} · ${esc(v.duration)}</span>
               </button>
               <div style="padding:1rem 1.15rem 1.15rem; display:flex; flex-direction:column; gap:10px; flex:1; justify-content:space-between;">
                 <div>
@@ -588,17 +616,21 @@ App.marketingVideos = (function () {
                 <div style="display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid #f1f5f9;">
                   <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#64748b;">🎬 <span class="lang-en">Export with my name</span><span class="lang-es">Exportar con mi nombre</span></div>
                   <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary btn-sm" data-video-export="${esc(v.baseId)}" data-lang="es" style="flex:1; min-width:130px; justify-content:center; font-weight:700; padding:9px 10px; border-radius:9px;">
+                    <button type="button" class="btn btn-primary btn-sm" data-video-export="${esc(v.baseId)}" data-lang="es" style="flex:1; min-width:118px; justify-content:center; font-weight:700; padding:9px 10px; border-radius:9px;">
                       🇪🇸 <span class="lang-en">Download in Spanish</span><span class="lang-es">Descargar en español</span>
                     </button>
-                    <button type="button" class="btn btn-primary btn-sm" data-video-export="${esc(v.baseId)}" data-lang="en" style="flex:1; min-width:130px; justify-content:center; font-weight:700; padding:9px 10px; border-radius:9px;">
+                    <button type="button" class="btn btn-primary btn-sm" data-video-export="${esc(v.baseId)}" data-lang="en" style="flex:1; min-width:118px; justify-content:center; font-weight:700; padding:9px 10px; border-radius:9px;">
                       🇺🇸 <span class="lang-en">Download in English</span><span class="lang-es">Descargar en inglés</span>
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm" data-video-export="${esc(v.baseId)}" data-lang="fr" style="flex:1; min-width:118px; justify-content:center; font-weight:700; padding:9px 10px; border-radius:9px;">
+                      🇫🇷 <span class="lang-en">Download in French</span><span class="lang-es">Descargar en francés</span>
                     </button>
                   </div>
                   <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
                     <span style="font-size:0.78rem; font-weight:600; color:#475569;">👁️ <span class="lang-en">Preview:</span><span class="lang-es">Vista previa:</span></span>
                     <button type="button" class="btn btn-outline btn-sm" data-video-preview="${esc(v.baseId)}" data-lang="es" style="background:#fff; font-weight:600; padding:6px 11px; border-radius:8px; font-size:0.78rem;">🇪🇸 ES</button>
                     <button type="button" class="btn btn-outline btn-sm" data-video-preview="${esc(v.baseId)}" data-lang="en" style="background:#fff; font-weight:600; padding:6px 11px; border-radius:8px; font-size:0.78rem;">🇺🇸 EN</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-video-preview="${esc(v.baseId)}" data-lang="fr" style="background:#fff; font-weight:600; padding:6px 11px; border-radius:8px; font-size:0.78rem;">🇫🇷 FR</button>
                   </div>
                 </div>
                 <div data-video-progress="${esc(v.baseId)}" style="display:none; height:8px; border-radius:999px; background:#e2e8f0; overflow:hidden;">
@@ -609,17 +641,18 @@ App.marketingVideos = (function () {
         </div>
       </div>`;
 
-    const getData = () => {
-      const d = opts.getCardData ? opts.getCardData() : null;
+    const getData = (btnLang) => {
+      const d = opts.getCardData ? opts.getCardData(btnLang || lang) : null;
       if (!d) { if (opts.onMissing) opts.onMissing(); return null; }
       return d;
     };
 
     container.querySelectorAll('[data-video-preview]').forEach(btn => {
       btn.addEventListener('click', async () => {
-        const d = getData();
+        const btnLang = btn.getAttribute('data-lang') || lang;
+        const d = getData(btnLang);
         if (!d) return;
-        try { await openPreview(btn.getAttribute('data-video-preview'), d, btn.getAttribute('data-lang') || lang); }
+        try { await openPreview(btn.getAttribute('data-video-preview'), d, btnLang); }
         catch (err) { if (App.utils) App.utils.showToast(err.message || 'Preview error', 'error'); }
       });
     });
@@ -627,7 +660,8 @@ App.marketingVideos = (function () {
     container.querySelectorAll('[data-video-export]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-video-export');
-        const d = getData();
+        const btnLang = btn.getAttribute('data-lang') || lang;
+        const d = getData(btnLang);
         if (!d) return;
         if (opts.beforeExport) { try { await opts.beforeExport(); } catch (_) {} }
         const bar = container.querySelector(`[data-video-progress="${id}"]`);
@@ -639,16 +673,16 @@ App.marketingVideos = (function () {
         const setP = (p) => {
           const pct = Math.round(p * 100);
           if (fill) fill.style.width = pct + '%';
-          btn.innerHTML = `<span class="spinner"></span> ${isEn() ? 'Creating your video…' : 'Creando tu vídeo…'} ${pct}%`;
+          btn.innerHTML = `<span class="spinner"></span> ${msgText('Creando tu vídeo…', 'Creating your video…', 'Création de votre vidéo…')} ${pct}%`;
         };
         setP(0);
         try {
-          const { blob, fileName } = await exportPersonalized(id, d, setP, btn.getAttribute('data-lang') || lang);
+          const { blob, fileName } = await exportPersonalized(id, d, setP, btnLang);
           downloadBlob(blob, fileName);
-          if (App.utils) App.utils.showToast(isEn() ? 'Personalized video downloaded 🎬' : 'Vídeo personalizado descargado 🎬', 'success');
+          if (App.utils) App.utils.showToast(msgText('Vídeo personalizado descargado 🎬', 'Personalized video downloaded 🎬', 'Vidéo personnalisée téléchargée 🎬'), 'success');
         } catch (err) {
           console.error('[MarketingVideos] export error:', err);
-          if (App.utils) App.utils.showToast((isEn() ? 'Could not create the video: ' : 'No se pudo crear el vídeo: ') + (err.message || err), 'error');
+          if (App.utils) App.utils.showToast(msgText('No se pudo crear el vídeo: ', 'Could not create the video: ', 'Impossible de créer la vidéo : ') + (err.message || err), 'error');
         } finally {
           siblings.forEach(b => { b.disabled = false; });
           btn.innerHTML = oldHtml;
