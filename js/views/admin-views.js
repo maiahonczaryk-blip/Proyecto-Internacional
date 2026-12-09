@@ -4504,6 +4504,103 @@
     }
   }
 
+  /* ── Admin: Register client manually, with umbrella/partner attribution ── */
+  async function showAddClientModal() {
+    let users = allUsers;
+    try { users = await App.auth.getAllUsers(); allUsers = users; } catch (e) {}
+    const esc = App.utils.escapeHtml;
+    const roleLabel = { embajador: 'Embajador', broker: 'Broker', realtor: 'Realtor', colaborador: 'Colaborador', agent_inmomas: 'Agente Inmomás', partner: 'Partner' };
+    const partners = (users || []).filter(u => roleLabel[u.role] && u.role !== 'agent_inmomas' && u.status !== 'rejected')
+      .sort((a, b) => (a.role + a.firstName).localeCompare(b.role + b.firstName));
+    const partnerOpts = partners.map(u => `<option value="${esc(u.id)}">${esc(roleLabel[u.role])} — ${esc(((u.firstName || '') + ' ' + (u.lastName || '')).trim() || u.email || u.id)}</option>`).join('');
+    const agents = (users || []).filter(u => u.role === 'agent_inmomas' && u.status !== 'rejected');
+    const agentOpts = agents.map(u => `<option value="${esc(u.id)}">${esc(((u.firstName || '') + ' ' + (u.lastName || '')).trim() || u.email)}</option>`).join('');
+    const lbl = 'font-size:0.8rem;font-weight:600;color:#374151;display:block;margin-bottom:4px;';
+    App.utils.showModal({
+      title: '➕ Registrar Cliente / Register Client',
+      body: `
+        <form id="adm-client-form" style="display:grid;gap:1rem;" onsubmit="return false;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div><label style="${lbl}">Nombre / First Name *</label><input id="adm-mc-firstName" class="form-input" style="margin-bottom:0;"></div>
+            <div><label style="${lbl}">Apellido / Last Name *</label><input id="adm-mc-lastName" class="form-input" style="margin-bottom:0;"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div><label style="${lbl}">Email *</label><input type="email" id="adm-mc-email" class="form-input" style="margin-bottom:0;"></div>
+            <div><label style="${lbl}">Teléfono / Phone</label><input type="tel" id="adm-mc-phone" class="form-input" style="margin-bottom:0;"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div><label style="${lbl}">País / Country</label><input id="adm-mc-country" class="form-input" style="margin-bottom:0;"></div>
+            <div><label style="${lbl}">Presupuesto / Budget</label><input id="adm-mc-budget" class="form-input" placeholder="€250,000 - €400,000" style="margin-bottom:0;"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div><label style="${lbl}">Zona de interés / Interest Area</label><input id="adm-mc-interestArea" class="form-input" style="margin-bottom:0;"></div>
+            <div><label style="${lbl}">Objetivo / Objective</label><input id="adm-mc-objective" class="form-input" style="margin-bottom:0;"></div>
+          </div>
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:grid;gap:10px;">
+            <div>
+              <label style="${lbl}">☂️ ¿Viene del paraguas / referido por? (Embajador, Broker, Realtor, Colaborador)</label>
+              <select id="adm-mc-referrer" class="form-input" style="margin-bottom:0;">
+                <option value="">— Directo (sin referidor) —</option>${partnerOpts}
+              </select>
+            </div>
+            <div>
+              <label style="${lbl}">Agente RE/MAX Inmomás asignado</label>
+              <select id="adm-mc-agent" class="form-input" style="margin-bottom:0;">
+                <option value="">— Sin asignar —</option>${agentOpts}
+              </select>
+            </div>
+          </div>
+          <div><label style="${lbl}">Notas / Notes</label><textarea id="adm-mc-notes" class="form-input" rows="3" style="margin-bottom:0;resize:vertical;"></textarea></div>
+        </form>`,
+      footer: `
+        <button class="btn btn-outline btn-sm" onclick="App.utils.closeModal()">Cancelar / Cancel</button>
+        <button id="adm-mc-save" class="btn btn-primary btn-sm" onclick="App.views.admin.handleAddClient()" style="margin-left:0.5rem;">Guardar Cliente / Save Client</button>`
+    });
+  }
+
+  async function handleAddClient() {
+    const v = id => (document.getElementById(id)?.value || '').trim();
+    const firstName = v('adm-mc-firstName'), lastName = v('adm-mc-lastName'), email = v('adm-mc-email');
+    if (!firstName || !lastName || !email) {
+      App.utils.showToast('Completa Nombre, Apellido y Email. / Fill in First Name, Last Name and Email.', 'error');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      App.utils.showToast('Email no válido. / Invalid email.', 'error');
+      return;
+    }
+    const refId = v('adm-mc-referrer');
+    const ref = refId ? (allUsers || []).find(u => u.id === refId) : null;
+    let brokerId = null, embajadorId = null, referredBy = null;
+    if (ref) {
+      if (ref.role === 'broker') { brokerId = ref.id; embajadorId = ref.embajadorId || null; }
+      else if (ref.role === 'embajador') { embajadorId = ref.id; referredBy = ref.id; }
+      else { referredBy = ref.id; brokerId = ref.brokerId || null; embajadorId = ref.embajadorId || null; }
+      if (ref.role === 'broker') referredBy = null;
+    }
+    const agentId = v('adm-mc-agent');
+    const agent = agentId ? (allUsers || []).find(u => u.id === agentId) : null;
+    const btn = document.getElementById('adm-mc-save');
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+    try {
+      await App.auth.addClientManually({
+        firstName, lastName, email,
+        phone: v('adm-mc-phone'), country: v('adm-mc-country'), budget: v('adm-mc-budget'),
+        interestArea: v('adm-mc-interestArea'), objective: v('adm-mc-objective'), notes: v('adm-mc-notes'),
+        referredBy, brokerId, embajadorId,
+        localAgentId: agent ? agent.id : null,
+        localAgentName: agent ? `${agent.firstName || ''} ${agent.lastName || ''}`.trim() : null
+      });
+      App.utils.closeModal();
+      App.utils.showToast('✅ Cliente registrado / Client registered', 'success');
+      initClients();
+    } catch (err) {
+      console.error('[Admin] handleAddClient error:', err);
+      App.utils.showToast('Error: ' + err.message, 'error');
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+    }
+  }
+
   function exportClientsToExcel() {
     const hasFilter = !!(clientRegionFilter || clientCountryFilter || clientAgentFilter || clientSearchQuery);
     const targetClients = hasFilter ? filteredClientsCache : allClients;
@@ -6500,6 +6597,8 @@
     setWebinarAgentFilter,
     exportUsersToExcel,
     exportClientsToExcel,
+    showAddClientModal,
+    handleAddClient,
     toggleClientView,
     exportWebinarToExcel,
     exportUnifiedToExcel,

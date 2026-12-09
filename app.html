@@ -1125,6 +1125,7 @@
               <button class="btn btn-secondary active" onclick="App.views.admin.toggleClientView('board')" id="btn-admin-client-board" style="border: none; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">Kanban</button>
               <button class="btn btn-secondary" onclick="App.views.admin.toggleClientView('list')" id="btn-admin-client-list" style="border: none; background: transparent;"><span class="lang-en">List</span><span class="lang-es">Lista</span><span class="lang-fr">Liste</span><span class="lang-fr-eu">Liste</span><span class="lang-nl">Lijst</span><span class="lang-sv">Lista</span><span class="lang-bg">Списък</span></button>
             </div>
+            <button class="btn btn-primary" onclick="App.views.admin.showAddClientModal()">➕ <span class="lang-en">Register Client</span><span class="lang-es">Registrar Cliente</span></button>
             <button class="btn btn-primary" onclick="App.views.admin.exportClientsToExcel()">
               <span class="lang-en">Export Clients</span><span class="lang-es">Exportar Clientes</span><span class="lang-fr">Exporter les acquéreurs</span><span class="lang-fr-eu">Exporter les acquéreurs</span><span class="lang-nl">Cliënten exporteren</span><span class="lang-sv">Exportera kunder</span><span class="lang-bg">Експорт на клиенти</span>
             </button>
@@ -1963,7 +1964,9 @@
     <!-- ==================== VIEW: BROKER CLIENTS ==================== -->
     <div id="view-broker-clients" class="app-view">
       <div class="dashboard-content">
-        <div class="dashboard-header"><h1><span class="lang-en">All Clients</span><span class="lang-es">Todos los Clientes</span><span class="lang-fr">Tous les acquéreurs</span><span class="lang-fr-eu">Tous les acquéreurs</span><span class="lang-nl">Alle cliënten</span><span class="lang-sv">Alla kunder</span><span class="lang-bg">Всички клиенти</span></h1></div>
+        <div class="dashboard-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;"><h1><span class="lang-en">All Clients</span><span class="lang-es">Todos los Clientes</span><span class="lang-fr">Tous les acquéreurs</span><span class="lang-fr-eu">Tous les acquéreurs</span><span class="lang-nl">Alle cliënten</span><span class="lang-sv">Alla kunder</span><span class="lang-bg">Всички клиенти</span></h1>
+          <button type="button" class="btn btn-primary btn-sm" onclick="App.views.broker.showAddClientModal()" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; font-size:0.85rem; border-radius:8px; white-space:nowrap;">➕ <span class="lang-en">Register Client</span><span class="lang-es">Registrar Cliente</span><span class="lang-fr">Enregistrer un acquéreur</span><span class="lang-fr-eu">Enregistrer un acquéreur</span><span class="lang-nl">Cliënt registreren</span><span class="lang-sv">Registrera kund</span><span class="lang-bg">Регистрирай клиент</span></button>
+        </div>
         <div id="broker-pipeline-board" class="pipeline-board"></div>
       </div>
     </div>
@@ -2098,7 +2101,9 @@
     <!-- ==================== VIEW: REALTOR CLIENTS (PIPELINE) ==================== -->
     <div id="view-realtor-clients" class="app-view">
       <div class="dashboard-content">
-        <div class="dashboard-header"><h1><span class="lang-en">Client Pipeline</span><span class="lang-es">Pipeline de Clientes</span><span class="lang-fr">Suivi des Dossiers Acquéreurs</span><span class="lang-fr-eu">Suivi des Dossiers Acquéreurs</span><span class="lang-nl">Cliëntenpipeline</span><span class="lang-sv">Kundpipeline</span><span class="lang-bg">Клиентски поток (Pipeline)</span></h1></div>
+        <div class="dashboard-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;"><h1><span class="lang-en">Client Pipeline</span><span class="lang-es">Pipeline de Clientes</span><span class="lang-fr">Suivi des Dossiers Acquéreurs</span><span class="lang-fr-eu">Suivi des Dossiers Acquéreurs</span><span class="lang-nl">Cliëntenpipeline</span><span class="lang-sv">Kundpipeline</span><span class="lang-bg">Клиентски поток (Pipeline)</span></h1>
+          <button type="button" class="btn btn-primary btn-sm" onclick="App.views.realtor.showAddClientModal()" style="display:inline-flex; align-items:center; gap:6px; padding:7px 14px; font-size:0.85rem; border-radius:8px; white-space:nowrap;">➕ <span class="lang-en">Register Client</span><span class="lang-es">Registrar Cliente</span><span class="lang-fr">Enregistrer un acquéreur</span><span class="lang-fr-eu">Enregistrer un acquéreur</span><span class="lang-nl">Cliënt registreren</span><span class="lang-sv">Registrera kund</span><span class="lang-bg">Регистрирай клиент</span></button>
+        </div>
         <div id="realtor-pipeline-board" class="pipeline-board"></div>
       </div>
     </div>
