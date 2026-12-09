@@ -3779,6 +3779,8 @@
         pendingAdminCountryFilter = '';
       }
 
+      syncClientLinksToggle(currentWebinarSettings);
+
       // 2. Populate Parallel Region Tabs & Config Form
       populateWebinarForm(currentWebinarSettings);
 
@@ -4023,6 +4025,37 @@
     populateWebinarForm(currentWebinarSettings);
     const rName = (App.utils && App.utils.REGIONS[selectedWebinarConfigRegion]) ? App.utils.REGIONS[selectedWebinarConfigRegion].shortEs : selectedWebinarConfigRegion;
     App.utils.showToast(`Modo cambiado a ${newType.toUpperCase()} para ${rName}. Haz clic en "Guardar y Publicar" para confirmar.`, 'info');
+  }
+
+  /* ── Client-link visibility toggle (partner dashboards) ── */
+  function syncClientLinksToggle(settings) {
+    const on = !!(settings && settings.showClientLinks);
+    const cb = document.getElementById('admin-toggle-client-links');
+    const lb = document.getElementById('admin-toggle-client-links-label');
+    if (cb) cb.checked = on;
+    if (lb) lb.textContent = on ? 'ON' : 'OFF';
+  }
+
+  async function toggleClientLinks(checked) {
+    if (!isMaiaOrSuperAdmin()) {
+      syncClientLinksToggle(currentWebinarSettings);
+      await requestChangeApproval(
+        'Mostrar/ocultar Enlace de Cliente',
+        `${checked ? 'Activar' : 'Desactivar'} la visibilidad del Enlace de Cliente en los dashboards de partners.`
+      );
+      return;
+    }
+    try {
+      if (!currentWebinarSettings) currentWebinarSettings = App.auth.getDefaultWebinarSettings();
+      currentWebinarSettings.showClientLinks = !!checked;
+      await App.auth.saveWebinarSettings(currentWebinarSettings);
+      syncClientLinksToggle(currentWebinarSettings);
+      App.utils.showToast(checked ? '✅ Enlace de Cliente visible para partners' : '🙈 Enlace de Cliente oculto para partners', 'success');
+    } catch (err) {
+      console.error('[Admin] toggleClientLinks error:', err);
+      App.utils.showToast('Error: ' + err.message, 'error');
+      syncClientLinksToggle(currentWebinarSettings);
+    }
   }
 
   async function saveWebinarConfig(e) {
@@ -6598,6 +6631,7 @@
     exportUsersToExcel,
     exportClientsToExcel,
     showAddClientModal,
+    toggleClientLinks,
     handleAddClient,
     toggleClientView,
     exportWebinarToExcel,

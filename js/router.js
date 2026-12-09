@@ -641,6 +641,20 @@ App.router = (function() {
     if (initFn) {
       try { initFn(); } catch(e) { console.error(`[Router] Error initializing view "${routeKey}":`, e); }
     }
+
+    applyClientLinkVisibility(routeKey);
+  }
+
+  /* Client webinar link cards are hidden by default; admin enables them in Admin > Webinar */
+  async function applyClientLinkVisibility(routeKey) {
+    if (String(routeKey).startsWith('admin/')) return;
+    const nodes = document.querySelectorAll('[data-hidden-client-link]');
+    if (!nodes.length) return;
+    try {
+      const st = App.auth && App.auth.getWebinarSettings ? await App.auth.getWebinarSettings() : null;
+      const show = !!(st && st.showClientLinks);
+      nodes.forEach(n => { n.style.display = show ? '' : 'none'; });
+    } catch (e) { /* keep hidden */ }
   }
 
   /* ---- Get Current Route ---- */

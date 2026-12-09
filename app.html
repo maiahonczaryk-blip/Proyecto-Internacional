@@ -1552,6 +1552,18 @@
             </span>
           </div>
 
+          <!-- Client-link visibility toggle (controls the Client Webinar Link cards on partner dashboards) -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff1f2;border:1px solid rgba(225,29,72,0.25);border-radius:12px;padding:12px 16px;margin-bottom:18px;">
+            <div style="font-size:0.88rem;color:#9f1239;font-weight:600;">
+              🎙️ <span class="lang-en">Show "Client Link" to brokers, agents &amp; collaborators</span><span class="lang-es">Mostrar "Enlace de Cliente" a brokers, agentes y colaboradores</span>
+              <div style="font-size:0.75rem;font-weight:400;color:#6b7280;margin-top:2px;"><span class="lang-en">Turn on only when a client webinar is scheduled.</span><span class="lang-es">Actívalo solo cuando haya un webinario de clientes previsto.</span></div>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:0.85rem;color:#0f172a;cursor:pointer;">
+              <input type="checkbox" id="admin-toggle-client-links" onchange="App.views.admin.toggleClientLinks(this.checked)" style="width:18px;height:18px;">
+              <span id="admin-toggle-client-links-label">OFF</span>
+            </label>
+          </div>
+
           <!-- Configuration Form Grid -->
           <form id="admin-webinar-config-form" onsubmit="App.views.admin.saveWebinarConfig(event)">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:18px;">
@@ -2181,7 +2193,7 @@
           <div class="stat-card stat-card--blue"><div class="stat-card__icon stat-card__icon--blue">✅</div><div class="stat-card__body"><div class="stat-card__value" id="referral-stat-converted">0</div><div class="stat-card__label"><span class="lang-en">Converted</span><span class="lang-es">Convertidos</span><span class="lang-fr">Actés / Signés</span><span class="lang-fr-eu">Actés / Signés</span><span class="lang-nl">Afgerond</span><span class="lang-sv">Avslutade</span><span class="lang-bg">Реализирани</span></div></div></div>
           <div class="stat-card stat-card--blue"><div class="stat-card__icon stat-card__icon--blue">📊</div><div class="stat-card__body"><div class="stat-card__value" id="referral-stat-conversion">0%</div><div class="stat-card__label"><span class="lang-en">Conversion Rate</span><span class="lang-es">Tasa de Conversión</span><span class="lang-fr">Taux de Transformation</span><span class="lang-fr-eu">Taux de Transformation</span><span class="lang-nl">Conversatio-percentage</span><span class="lang-sv">Konverteringsgrad</span><span class="lang-bg">Процент реализация</span></div></div></div>
         </div>
-        <div class="dashboard-section" style="display:none;">
+        <div class="dashboard-section" data-hidden-client-link="1" style="display:none;">
           <h2><span class="lang-en">QR Code</span><span class="lang-es">Código QR</span><span class="lang-fr">Code QR</span><span class="lang-fr-eu">Code QR</span><span class="lang-nl">QR-code</span><span class="lang-sv">QR-kod</span><span class="lang-bg">QR код</span></h2>
           <div id="referral-qr-code" class="qr-placeholder"></div>
         </div>
@@ -3846,9 +3858,9 @@
   <script src="js/marketing-lab.js?v=20261209_v3"></script>
   <script src="js/marketing-videos.js?v=20261209_v4"></script>
   <script src="js/referral-branding.js?v=20261119_v2"></script>
-  <script src="js/router.js?v=20261124_v4"></script>
+  <script src="js/router.js?v=20261209_v2"></script>
   <script src="js/views/auth-views.js?v=20261124_v2"></script>
-  <script src="js/views/admin-views.js?v=20261209_v1"></script>
+  <script src="js/views/admin-views.js?v=20261209_v2"></script>
   <script src="js/views/embajador-views.js?v=20261203_v2"></script>
   <script src="js/views/broker-views.js?v=20261209_v1"></script>
   <script src="js/views/realtor-views.js?v=20261209_v1"></script>
