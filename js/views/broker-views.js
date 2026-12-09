@@ -1257,7 +1257,8 @@
 
       App.utils.closeModal();
       App.utils.showToast('Client added successfully! 🎉', 'success');
-      initDashboard(); // Refresh dashboard
+      const route = (App.router && App.router.getCurrentRoute) ? App.router.getCurrentRoute() : '';
+      if (route && route.endsWith('/clients')) { initClients(); } else { initDashboard(); }
     } catch (err) {
       console.error('[Broker] handleAddClient error:', err);
       App.utils.showToast('Error adding client: ' + err.message, 'error');
