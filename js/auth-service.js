@@ -105,12 +105,36 @@ App.auth = (function() {
     return emailLower === 'jose.martinez@remax.es' ? 'ADM-MARTINEZ' : 'ADM-INMOMAS';
   }
 
+  function isNewsletterAdminProfile(email) {
+    const emailLower = String(email || '').trim().toLowerCase();
+    return emailLower === 'dailet.esposito@remax.es';
+  }
+
+  function buildNewsletterAdminProfile(uid, email, existing = {}) {
+    const nowIso = new Date().toISOString();
+    return {
+      firstName: existing.firstName || 'Dailet',
+      lastName: existing.lastName || 'Espósito',
+      email: email || existing.email || 'dailet.esposito@remax.es',
+      role: 'newsletter',
+      status: 'active',
+      agencyName: existing.agencyName || 'The Spain Connection / RE/MAX Inmomás',
+      country: existing.country || 'Spain',
+      referralCode: existing.referralCode || `NWL-ESPOSITO-${String(uid || '0001').substring(0, 4)}`,
+      createdAt: existing.createdAt || nowIso,
+      updatedAt: nowIso
+    };
+  }
+
   function normalizeUserRoleObj(u) {
     if (!u || typeof u !== 'object') return u;
     const emailLower = String(u.email || '').trim().toLowerCase();
     const rawRole = String(u.role || '').trim().toLowerCase();
     if (emailLower === 'jose.martinez@remax.es' || emailLower === 'maia.honczaryk@remax.es') {
       u.role = 'admin';
+      if (u.status !== 'active') u.status = 'active';
+    } else if (isNewsletterAdminProfile(emailLower)) {
+      u.role = 'newsletter';
       if (u.status !== 'active') u.status = 'active';
     } else if (rawRole === 'ambassador' || rawRole === 'embajador') {
       u.role = 'embajador';
@@ -214,6 +238,18 @@ App.auth = (function() {
                     }
                   }
                 }
+                if (isNewsletterAdminProfile(emailLower)) {
+                  const nlUpdates = {};
+                  if (userData.role !== 'newsletter') nlUpdates.role = 'newsletter';
+                  if (userData.status !== 'active') nlUpdates.status = 'active';
+                  if (Object.keys(nlUpdates).length > 0) {
+                    try { await App.db.collection('users').doc(firebaseUser.uid).update(nlUpdates); } catch (_) {}
+                  }
+                }
+              } else if (isNewsletterAdminProfile(firebaseUser.email)) {
+                const provisioned = buildNewsletterAdminProfile(firebaseUser.uid, firebaseUser.email);
+                try { await App.db.collection('users').doc(firebaseUser.uid).set(provisioned, { merge: true }); } catch (_) {}
+                currentUser = { id: firebaseUser.uid, ...provisioned };
               } else {
                 currentUser = null;
               }
@@ -397,10 +433,15 @@ App.auth = (function() {
       const emailLower = email.toLowerCase().trim();
       const fullNameLower = `${firstName || ''} ${lastName || ''}`.toLowerCase();
       const isMaiaAccount = isSuperAdminProfile(emailLower, fullNameLower);
+      const isNewsletterAccount = isNewsletterAdminProfile(emailLower);
 
-      const finalRole = isMaiaAccount ? 'admin' : role;
-      const finalStatus = isMaiaAccount ? 'active' : 'pending';
-      const finalReferralCode = isMaiaAccount ? getSuperAdminReferralCode(emailLower) : `${getPrefixForRole(role)}-${lastName.toUpperCase()}-${uid.substring(0, 4)}`;
+      const finalRole = isMaiaAccount ? 'admin' : (isNewsletterAccount ? 'newsletter' : role);
+      const finalStatus = (isMaiaAccount || isNewsletterAccount) ? 'active' : 'pending';
+      const finalReferralCode = isMaiaAccount
+        ? getSuperAdminReferralCode(emailLower)
+        : (isNewsletterAccount
+          ? `NWL-ESPOSITO-${uid.substring(0, 4)}`
+          : `${getPrefixForRole(role)}-${lastName.toUpperCase()}-${uid.substring(0, 4)}`);
 
       // Resolve umbrella embajadorId from referrer (ID or referralCode) or selected broker
       let resolvedEmbajadorId = data.embajadorId || null;
@@ -559,12 +600,18 @@ App.auth = (function() {
         const credential = await App.firebaseAuth.signInWithEmailAndPassword(loginIdentifier, password);
         const doc = await App.db.collection('users').doc(credential.user.uid).get();
 
+        let userData;
         if (!doc.exists) {
-          await App.firebaseAuth.signOut();
-          throw new Error('Account not found. Please register first.');
+          if (isNewsletterAdminProfile(credential.user.email)) {
+            userData = buildNewsletterAdminProfile(credential.user.uid, credential.user.email);
+            await App.db.collection('users').doc(credential.user.uid).set(userData, { merge: true });
+          } else {
+            await App.firebaseAuth.signOut();
+            throw new Error('Account not found. Please register first.');
+          }
+        } else {
+          userData = doc.data();
         }
-
-        const userData = doc.data();
 
         if (userData.status === 'rejected') {
           await App.firebaseAuth.signOut();
@@ -609,6 +656,15 @@ App.auth = (function() {
             try {
               await App.db.collection('users').doc(credential.user.uid).update(updates);
             } catch (_) {}
+          }
+        }
+
+        if (isNewsletterAdminProfile(emailLower)) {
+          const nlUpdates = {};
+          if (userData.role !== 'newsletter') { userData.role = 'newsletter'; nlUpdates.role = 'newsletter'; }
+          if (userData.status !== 'active') { userData.status = 'active'; nlUpdates.status = 'active'; }
+          if (Object.keys(nlUpdates).length > 0) {
+            try { await App.db.collection('users').doc(credential.user.uid).update(nlUpdates); } catch (_) {}
           }
         }
 
@@ -663,22 +719,40 @@ App.auth = (function() {
       const firebaseUser = credential.user;
       
       const doc = await App.db.collection('users').doc(firebaseUser.uid).get();
+      let userData;
       if (!doc.exists) {
-        const nameParts = (firebaseUser.displayName || '').split(' ');
-        const firstName = nameParts[0] || '';
-        const lastName = nameParts.slice(1).join(' ') || '';
-        
-        await App.firebaseAuth.signOut();
-        
-        const error = new Error('Google account not registered.');
-        error.code = 'USER_NOT_REGISTERED';
-        error.email = firebaseUser.email;
-        error.firstName = firstName;
-        error.lastName = lastName;
-        throw error;
+        if (isNewsletterAdminProfile(firebaseUser.email)) {
+          const nameParts = (firebaseUser.displayName || '').split(' ');
+          userData = buildNewsletterAdminProfile(firebaseUser.uid, firebaseUser.email, {
+            firstName: nameParts[0] || 'Dailet',
+            lastName: nameParts.slice(1).join(' ') || 'Espósito'
+          });
+          await App.db.collection('users').doc(firebaseUser.uid).set(userData, { merge: true });
+        } else {
+          const nameParts = (firebaseUser.displayName || '').split(' ');
+          const firstName = nameParts[0] || '';
+          const lastName = nameParts.slice(1).join(' ') || '';
+          
+          await App.firebaseAuth.signOut();
+          
+          const error = new Error('Google account not registered.');
+          error.code = 'USER_NOT_REGISTERED';
+          error.email = firebaseUser.email;
+          error.firstName = firstName;
+          error.lastName = lastName;
+          throw error;
+        }
+      } else {
+        userData = doc.data();
+        if (isNewsletterAdminProfile(firebaseUser.email)) {
+          const nlUpdates = {};
+          if (userData.role !== 'newsletter') { userData.role = 'newsletter'; nlUpdates.role = 'newsletter'; }
+          if (userData.status !== 'active') { userData.status = 'active'; nlUpdates.status = 'active'; }
+          if (Object.keys(nlUpdates).length > 0) {
+            try { await App.db.collection('users').doc(firebaseUser.uid).update(nlUpdates); } catch (_) {}
+          }
+        }
       }
-
-      const userData = doc.data();
 
       if (userData.status === 'rejected') {
         await App.firebaseAuth.signOut();
@@ -823,11 +897,16 @@ App.auth = (function() {
         if (!finalLastName) finalLastName = nameParts.slice(1).join(' ') || '';
       }
 
+      const gEmailLower = String(firebaseUser.email || '').toLowerCase().trim();
+      const isNewsletterGoogle = isNewsletterAdminProfile(gEmailLower);
+      const effectiveGoogleRole = isNewsletterGoogle ? 'newsletter' : role;
+      const effectiveGoogleStatus = isNewsletterGoogle ? 'active' : 'pending';
+
       const userData = {
-        email: firebaseUser.email.toLowerCase(),
-        role,
-        status: 'pending',
-        brokerStatus: ['realtor', 'colaborador'].includes(role) && brokerId ? 'pending' : null,
+        email: gEmailLower,
+        role: effectiveGoogleRole,
+        status: effectiveGoogleStatus,
+        brokerStatus: ['realtor', 'colaborador'].includes(effectiveGoogleRole) && brokerId ? 'pending' : null,
         firstName: finalFirstName,
         lastName: finalLastName,
         agencyName: agencyName || '',
@@ -3699,50 +3778,88 @@ App.auth = (function() {
    * 5. Fill in EMAILJS_SERVICE_ID and EMAILJS_TEMPLATE_ID below
    */
   async function saveNewsletter(newsletterData) {
-    // ── EmailJS configuration ─────────────────────────────────────────────
-    // TODO: Replace with your real IDs from https://www.emailjs.com
-    const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // e.g. 'service_abc123'
-    const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // e.g. 'template_xyz456'
+    // ── EmailJS fallback configuration ────────────────────────────────────
+    const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';
+    const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';
     const emailjsReady = (
       typeof emailjs !== 'undefined' &&
       EMAILJS_SERVICE_ID  !== 'YOUR_SERVICE_ID' &&
       EMAILJS_TEMPLATE_ID !== 'YOUR_TEMPLATE_ID'
     );
-    // ─────────────────────────────────────────────────────────────────────
 
-    const record = {
-      ...newsletterData,
-      sentAt: new Date().toISOString(),
-      status: emailjsReady ? 'sent' : 'simulated',
-      id: 'nl-' + Date.now()
-    };
+    let deliveryStatus = 'saved';
+    let deliveryProvider = 'firestore';
+    let deliveryDetails = null;
 
-    // Send real emails via EmailJS (one per recipient)
-    if (emailjsReady && Array.isArray(newsletterData.recipientEmails)) {
+    // 1. Try server-side Vercel API (/api/newsletter-send — Resend / SMTP)
+    if (Array.isArray(newsletterData.recipientEmails) && newsletterData.recipientEmails.length > 0 && !newsletterData.skipServerSend) {
+      try {
+        const resp = await fetch('/api/newsletter-send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subject: newsletterData.subject,
+            preheader: newsletterData.preheader || '',
+            html: newsletterData.html || '',
+            text: newsletterData.body || '',
+            recipients: newsletterData.recipientEmails,
+            senderName: newsletterData.sentBy || 'The Spain Connection · RE/MAX Inmomás'
+          })
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.sent) {
+            deliveryStatus = 'sent';
+            deliveryProvider = data.provider || 'resend';
+            deliveryDetails = data;
+          } else if (data && data.mode === 'not_configured') {
+            deliveryStatus = 'simulated';
+            deliveryProvider = 'simulated';
+            deliveryDetails = data;
+          }
+        }
+      } catch (apiErr) {
+        console.info('[Newsletter] /api/newsletter-send unavailable, falling back:', apiErr.message || apiErr);
+      }
+    }
+
+    // 2. Fallback to EmailJS if configured and not already sent
+    if (deliveryStatus !== 'sent' && emailjsReady && Array.isArray(newsletterData.recipientEmails)) {
       const sendPromises = newsletterData.recipientEmails.map(email =>
         emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
           to_email: email,
           subject:  newsletterData.subject,
-          message:  newsletterData.body,
-          sent_by:  newsletterData.sentBy || 'RE/MAX Inmomás International'
+          message:  newsletterData.body || newsletterData.subject,
+          sent_by:  newsletterData.sentBy || 'The Spain Connection · RE/MAX Inmomás'
         }).catch(err => {
           console.warn(`[EmailJS] Failed to send to ${email}:`, err);
         })
       );
       await Promise.allSettled(sendPromises);
-    } else if (!emailjsReady) {
-      console.info('[Newsletter] EmailJS not configured — campaign saved as simulated. See saveNewsletter() comments to activate real sending.');
+      deliveryStatus = 'sent';
+      deliveryProvider = 'emailjs';
+    } else if (deliveryStatus !== 'sent') {
+      deliveryStatus = 'simulated';
     }
+
+    const record = {
+      ...newsletterData,
+      sentAt: new Date().toISOString(),
+      status: deliveryStatus,
+      provider: deliveryProvider,
+      id: newsletterData.id || ('nl-' + Date.now())
+    };
+    delete record.skipServerSend;
 
     // Always save the campaign record (Firestore or demo store)
     if (App.demoMode) {
       if (!App.demoData.newsletters) App.demoData.newsletters = [];
       App.demoData.newsletters.unshift(record);
       saveDemoData();
-      return { success: true, record };
+      return { success: true, record, deliveryDetails };
     } else {
       await App.db.collection('newsletters').doc(record.id).set(record);
-      return { success: true, record };
+      return { success: true, record, deliveryDetails };
     }
   }
 
@@ -3758,6 +3875,90 @@ App.auth = (function() {
       const snap = await App.db.collection('newsletters').orderBy('sentAt', 'desc').get();
       return snap.docs.map(d => ({ id: d.id, ...d.data() }));
     }
+  }
+
+  async function getNewsletterDrafts() {
+    if (App.demoMode) {
+      try {
+        return JSON.parse(localStorage.getItem('tsc_newsletter_drafts') || '[]');
+      } catch (_) { return []; }
+    }
+    try {
+      const snap = await App.db.collection('newsletter_drafts').orderBy('updatedAt', 'desc').get();
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) {
+      console.warn('[Newsletter] getNewsletterDrafts fallback:', e);
+      return [];
+    }
+  }
+
+  async function saveNewsletterDraft(draft) {
+    const nowIso = new Date().toISOString();
+    const record = {
+      ...draft,
+      id: draft.id || ('nld-' + Date.now()),
+      updatedAt: nowIso,
+      createdAt: draft.createdAt || nowIso
+    };
+    if (App.demoMode) {
+      const list = await getNewsletterDrafts();
+      const idx = list.findIndex(d => d.id === record.id);
+      if (idx >= 0) list[idx] = record;
+      else list.unshift(record);
+      localStorage.setItem('tsc_newsletter_drafts', JSON.stringify(list));
+      return record;
+    }
+    await App.db.collection('newsletter_drafts').doc(record.id).set(record, { merge: true });
+    return record;
+  }
+
+  async function deleteNewsletterDraft(draftId) {
+    if (App.demoMode) {
+      const list = (await getNewsletterDrafts()).filter(d => d.id !== draftId);
+      localStorage.setItem('tsc_newsletter_drafts', JSON.stringify(list));
+      return true;
+    }
+    await App.db.collection('newsletter_drafts').doc(draftId).delete();
+    return true;
+  }
+
+  async function getNewsletterCadences() {
+    const defaults = [
+      { key: 'clients_hot',     label: 'Clientes Calientes 🔥 (0–6 meses)',       audience: 'clients', temp: 'hot',       frequencyDays: 7,  description: 'Propiedades exclusivas, nuevas oportunidades y llamada a visita VIP' },
+      { key: 'clients_warm',    label: 'Clientes Templados 🌤️ (6–12 meses)',      audience: 'clients', temp: 'warm',      frequencyDays: 15, description: 'Guías de compra, zonas de Costa Blanca, fiscalidad y financiación UCI' },
+      { key: 'clients_cold',    label: 'Clientes Fríos ❄️ (+12 meses)',           audience: 'clients', temp: 'cold',      frequencyDays: 30, description: 'Inspiración mediterránea, estilo de vida en Alicante y casos de éxito' },
+      { key: 'clients_type_a',  label: 'Clientes VIP ⭐ Tipo A',                  audience: 'clients', clientType: 'A',   frequencyDays: 10, description: 'Seguimiento prioritario, obra nueva premium y novedades exclusivas' },
+      { key: 'b2b_realtors',    label: 'Realtors Internacionales 🏠',             audience: 'realtor',                    frequencyDays: 15, description: 'Comisiones, herramientas de referidos y webinars Beyond Borders' },
+      { key: 'b2b_brokers',     label: 'Brokers & Agencias 🏢',                   audience: 'broker',                     frequencyDays: 21, description: 'Crecimiento de equipo, acuerdos B2B y oportunidades de mercado España' },
+      { key: 'b2b_ambassadors', label: 'Embajadores & Colaboradores 👑🤝',        audience: 'amb_col',                    frequencyDays: 30, description: 'Novedades de red paraguas, incentivos y material promocional' }
+    ];
+    if (App.demoMode) {
+      try {
+        const saved = JSON.parse(localStorage.getItem('tsc_newsletter_cadences') || 'null');
+        return Array.isArray(saved) && saved.length ? saved : defaults;
+      } catch (_) { return defaults; }
+    }
+    try {
+      const doc = await App.db.collection('system_settings').doc('newsletter_cadences').get();
+      if (doc.exists && Array.isArray(doc.data().items) && doc.data().items.length) {
+        return doc.data().items;
+      }
+      return defaults;
+    } catch (_) {
+      return defaults;
+    }
+  }
+
+  async function saveNewsletterCadences(items) {
+    if (App.demoMode) {
+      localStorage.setItem('tsc_newsletter_cadences', JSON.stringify(items));
+      return items;
+    }
+    await App.db.collection('system_settings').doc('newsletter_cadences').set({
+      items,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+    return items;
   }
 
   /* ============================================
@@ -4047,8 +4248,14 @@ App.auth = (function() {
     }
   }
 
+  function assertNewsletterWrite() {
+    if (!currentUser || !['agent_inmomas', 'admin', 'newsletter'].includes(currentUser.role)) {
+      throw new Error('No tienes permisos para actualizar el estado de suscripción al newsletter.');
+    }
+  }
+
   async function updateUserNewsletter(userId, subscribed) {
-    assertTrackingWrite();
+    assertNewsletterWrite();
     const isSub = Boolean(subscribed);
     const nowIso = new Date().toISOString();
     const patch = {
@@ -4067,6 +4274,28 @@ App.auth = (function() {
 
     await App.db.collection('users').doc(userId).update(patch);
     return { id: userId, ...patch };
+  }
+
+  async function updateClientNewsletter(clientId, subscribed) {
+    assertNewsletterWrite();
+    const isSub = Boolean(subscribed);
+    const nowIso = new Date().toISOString();
+    const patch = {
+      newsletterConsent: isSub,
+      newsletterConsentAt: isSub ? nowIso : null,
+      updatedAt: nowIso
+    };
+
+    if (App.demoMode || App.useMock) {
+      const idx = App.demoData.clients.findIndex(c => c.id === clientId);
+      if (idx === -1) throw new Error('Client not found.');
+      App.demoData.clients[idx] = { ...App.demoData.clients[idx], ...patch };
+      saveDemoData();
+      return App.demoData.clients[idx];
+    }
+
+    await App.db.collection('clients').doc(clientId).update(patch);
+    return { id: clientId, ...patch };
   }
 
   async function addB2BTrackingUpdate(userId, updateData = {}) {
@@ -4338,6 +4567,12 @@ App.auth = (function() {
     getNewsletterSubscribers,
     saveNewsletter,
     getNewsletterHistory,
+    getNewsletterDrafts,
+    saveNewsletterDraft,
+    deleteNewsletterDraft,
+    getNewsletterCadences,
+    saveNewsletterCadences,
+    updateClientNewsletter,
     saveWebinarRegistration,
     getWebinarRegistrations,
     deleteUser,

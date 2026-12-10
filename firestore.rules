@@ -53,10 +53,19 @@ service cloud.firestore {
       );
     }
 
-    // System settings (e.g. webinar configuration): Anyone can read, authenticated can write
+    // System settings (e.g. webinar configuration, newsletter cadences): Anyone can read, authenticated can write
     match /system_settings/{settingId} {
       allow read: if true;
       allow write: if isAuthenticated();
+    }
+
+    // Newsletters & Studio drafts: Authenticated users can read/write
+    match /newsletters/{newsletterId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /newsletter_drafts/{draftId} {
+      allow read, write: if isAuthenticated();
     }
   }
 }

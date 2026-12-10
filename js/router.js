@@ -86,7 +86,12 @@ App.router = (function() {
 
     // Partner routes
     'partner/dashboard': { view: 'view-partner-dashboard', role: 'partner', sidebar: 'partner', title: 'Partner Dashboard' },
-    'partner/marketing': { view: 'view-marketing-lab',     role: 'partner', sidebar: 'partner', title: 'Marketing Lab' }
+    'partner/marketing': { view: 'view-marketing-lab',     role: 'partner', sidebar: 'partner', title: 'Marketing Lab' },
+
+    // Newsletter Manager routes (Dailet Espósito — dedicated newsletter-only admin)
+    'newsletter/dashboard': { view: 'view-newsletter-database',  role: 'newsletter', sidebar: 'newsletter', title: 'Newsletter · Base de Datos' },
+    'newsletter/studio':    { view: 'view-newsletter-studio',    role: 'newsletter', sidebar: 'newsletter', title: 'Newsletter · Estudio Visual & IA' },
+    'newsletter/campaigns': { view: 'view-newsletter-campaigns', role: 'newsletter', sidebar: 'newsletter', title: 'Newsletter · Campañas y Frecuencias' }
   };
 
   let currentRoute = null;
@@ -449,10 +454,11 @@ App.router = (function() {
           colaborador: '🤝 <span><span class="lang-en">Collaborator</span><span class="lang-es">Colaborador</span><span class="lang-fr">Collaborateur</span><span class="lang-fr-eu">Apporteur / CGP</span><span class="lang-nl">Partner</span><span class="lang-sv">Partner</span><span class="lang-bg">Партньор</span></span>',
           broker: '🏢 <span><span class="lang-en">Broker</span><span class="lang-es">Broker</span><span class="lang-fr">Agence / Courtier</span><span class="lang-fr-eu">Agence / Cabinet</span><span class="lang-nl">Makelaarskantoor</span><span class="lang-sv">Mäklarbyrå</span><span class="lang-bg">Агенция</span></span>',
           realtor: '🏠 <span><span class="lang-en">Realtor</span><span class="lang-es">Realtor</span><span class="lang-fr">Courtier / Agent</span><span class="lang-fr-eu">Mandataire / Agent</span><span class="lang-nl">Makelaar</span><span class="lang-sv">Mäklare</span><span class="lang-bg">Брокер</span></span>',
-          partner: '🤝 <span><span class="lang-en">Partner</span><span class="lang-es">Partner</span><span class="lang-fr">Partenaire</span><span class="lang-fr-eu">Partenaire</span><span class="lang-nl">Partner</span><span class="lang-sv">Partner</span><span class="lang-bg">Партньор</span></span>'
+          partner: '🤝 <span><span class="lang-en">Partner</span><span class="lang-es">Partner</span><span class="lang-fr">Partenaire</span><span class="lang-fr-eu">Partenaire</span><span class="lang-nl">Partner</span><span class="lang-sv">Partner</span><span class="lang-bg">Партньор</span></span>',
+          newsletter: '📧 <span><span class="lang-en">Newsletter Admin</span><span class="lang-es">Admin Newsletters</span><span class="lang-fr">Admin Newsletter</span><span class="lang-fr-eu">Admin Newsletter</span><span class="lang-nl">Nieuwsbrief Admin</span><span class="lang-sv">Nyhetsbrev Admin</span><span class="lang-bg">Бюлетин Админ</span></span>'
         };
         let formattedRoleHtml = roleLabelsHtml[user.role] || App.utils.escapeHtml(user.role ? (user.role.charAt(0).toUpperCase() + user.role.slice(1)) : '');
-        if (user.role !== 'admin' && App.utils && typeof App.utils.getUserRegions === 'function') {
+        if (user.role !== 'admin' && user.role !== 'newsletter' && App.utils && typeof App.utils.getUserRegions === 'function') {
           const uRegs = App.utils.getUserRegions(user);
           if (uRegs.length > 0 && App.utils.REGIONS && App.utils.REGIONS[uRegs[0]]) {
             const regMeta = App.utils.REGIONS[uRegs[0]];
@@ -489,7 +495,7 @@ App.router = (function() {
           }
         }
         
-        sidebar.classList.remove('sidebar--admin', 'sidebar--embajador', 'sidebar--broker', 'sidebar--realtor', 'sidebar--agent_inmomas', 'sidebar--colaborador');
+        sidebar.classList.remove('sidebar--admin', 'sidebar--embajador', 'sidebar--broker', 'sidebar--realtor', 'sidebar--agent_inmomas', 'sidebar--colaborador', 'sidebar--newsletter');
         sidebar.classList.add(`sidebar--${user.role}`);
       }
     } else {
@@ -633,6 +639,9 @@ App.router = (function() {
       'colaborador/partners':  () => App.views.agentInmomas && App.views.agentInmomas.initPartners(),
       'partner/dashboard': () => App.views.partner && App.views.partner.initDashboard(),
       'partner/marketing': () => App.marketingLab && App.marketingLab.initView(),
+      'newsletter/dashboard': () => App.views.newsletter && App.views.newsletter.initDatabase(),
+      'newsletter/studio':    () => App.views.newsletter && App.views.newsletter.initStudio(),
+      'newsletter/campaigns': () => App.views.newsletter && App.views.newsletter.initCampaigns(),
       'profile':           () => App.views.auth && App.views.auth.initProfile(),
       'survey':            () => App.views.public && App.views.public.initSurvey && App.views.public.initSurvey()
     };
