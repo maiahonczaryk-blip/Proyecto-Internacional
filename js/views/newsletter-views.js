@@ -645,7 +645,7 @@ App.views.newsletter = (function () {
           </div>
           <div class="nl-segment-bar__actions">
             <button type="button" class="btn btn-outline btn-sm" onclick="App.views.newsletter.resetDbFilters()">🔄 Limpiar filtros</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="App.views.newsletter.copyFilteredEmails()">📋 Copiar Emails</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="App.views.newsletter.copyFilteredEmails()">📋 Copiar Emails (CCO)</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="App.views.newsletter.exportFilteredExcel()">📥 Exportar Excel</button>
             <button type="button" class="btn nl-btn-primary btn-sm" onclick="App.views.newsletter.launchStudioFromFiltered()">✨ Diseñar Newsletter (${filteredSubs.length})</button>
           </div>
@@ -1113,8 +1113,9 @@ App.views.newsletter = (function () {
         </div>
         <div class="nl-studio-topbar__actions">
           <button type="button" class="btn btn-outline btn-sm" onclick="App.views.newsletter.saveDraft()">💾 Guardar</button>
-          <button type="button" id="nl-studio-send-btn" class="btn nl-btn-sun btn-sm" onclick="App.views.newsletter.sendCurrentNewsletter()">
-            🚀 Enviar (${activeSegment.emails.length})
+          <button type="button" class="btn nl-btn-primary btn-sm" onclick="App.views.newsletter.copyNewsletterDesign()">🎨 Copiar Diseño</button>
+          <button type="button" id="nl-studio-send-btn" class="btn nl-btn-sun btn-sm" onclick="App.views.newsletter.openManualSendModal()">
+            📤 Enviar por Correo / CCO (${activeSegment.emails.length})
           </button>
         </div>
       </div>
@@ -1153,7 +1154,7 @@ App.views.newsletter = (function () {
                   <button type="button" class="${previewMode === 'desktop' ? 'active' : ''}" onclick="App.views.newsletter.setPreviewMode('desktop')">🖥️ PC</button>
                   <button type="button" class="${previewMode === 'mobile' ? 'active' : ''}" onclick="App.views.newsletter.setPreviewMode('mobile')">📱 Móvil</button>
                 </div>
-                <button type="button" class="btn btn-outline btn-xs" onclick="App.views.newsletter.copyNewsletterHtml()" title="Copiar HTML">📋 HTML</button>
+                <button type="button" class="btn btn-outline btn-xs" onclick="App.views.newsletter.copyNewsletterDesign()" title="Copiar diseño visual para pegar en Gmail/Outlook">🎨 Copiar Diseño</button>
                 <button type="button" class="btn btn-outline btn-xs" onclick="App.views.newsletter.downloadNewsletterHtml()" title="Descargar archivo HTML">⬇️</button>
               </div>
             </div>
@@ -1884,6 +1885,181 @@ App.views.newsletter = (function () {
     }
   }
 
+  async function copyNewsletterDesign() {
+    const html = compileNewsletterHtml(docState, true);
+    const plain = `${docState.subject}\n\n${docState.heroTitle}\n${docState.heroSubtitle}\n\n${docState.greeting}\n${docState.intro}\n\n${docState.ctaText}: ${docState.ctaUrl}`;
+
+    // 1. Modern ClipboardItem API (pastes rendered rich HTML directly into Gmail / Outlook / Apple Mail)
+    if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+      try {
+        const htmlBlob = new Blob([html], { type: 'text/html' });
+        const textBlob = new Blob([plain], { type: 'text/plain' });
+        await navigator.clipboard.write([new ClipboardItem({ 'text/html': htmlBlob, 'text/plain': textBlob })]);
+        App.utils.showToast('🎨 ¡Diseño copiado! Abre tu correo (Gmail/Outlook) y pulsa Pegar (Ctrl+V / Cmd+V).', 'success');
+        return;
+      } catch (_) {}
+    }
+
+    // 2. Fallback via offscreen rich selection + execCommand('copy')
+    try {
+      const container = document.createElement('div');
+      container.style.position = 'fixed';
+      container.style.left = '-9999px';
+      container.style.top = '0';
+      container.setAttribute('contenteditable', 'true');
+      // Extract body innerHTML so the table pastes cleanly
+      const bodyMatch = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+      container.innerHTML = bodyMatch ? bodyMatch[1] : html;
+      document.body.appendChild(container);
+      const range = document.createRange();
+      range.selectNodeContents(container);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      document.execCommand('copy');
+      sel.removeAllRanges();
+      document.body.removeChild(container);
+      App.utils.showToast('🎨 ¡Diseño copiado! Pega directamente en el cuerpo de tu email (Ctrl+V / Cmd+V).', 'success');
+    } catch (err) {
+      copyNewsletterHtml();
+    }
+  }
+
+  function copySubjectText() {
+    const subj = docState.subject || '';
+    if (!subj) return;
+    navigator.clipboard.writeText(subj).then(() => {
+      App.utils.showToast('📋 Asunto copiado al portapapeles.', 'success');
+    }).catch(() => {});
+  }
+
+  function copyBccEmails(separator = ', ') {
+    const emails = activeSegment.emails || [];
+    if (!emails.length) {
+      App.utils.showToast('No hay suscriptores con email en esta categoría.', 'error');
+      return;
+    }
+    const text = emails.join(separator);
+    navigator.clipboard.writeText(text).then(() => {
+      const appName = separator.includes(';') ? 'Outlook' : 'Gmail';
+      App.utils.showToast(`📬 ${emails.length} direcciones copiadas para Copia Oculta (CCO) en ${appName}.`, 'success');
+    }).catch(() => {
+      App.utils.showToast('No se pudo copiar automáticamente; selecciona el cuadro de emails.', 'error');
+    });
+  }
+
+  function openManualSendModal() {
+    if (!docState.subject || !docState.heroTitle) {
+      App.utils.showToast('Completa el asunto y el titular antes de preparar el envío.', 'error');
+      return;
+    }
+    const modal = document.getElementById('modal');
+    const overlay = document.getElementById('modal-overlay');
+    if (!modal || !overlay) return;
+
+    const emails = activeSegment.emails || [];
+    const emailsComma = emails.join(', ');
+    const mailtoUrl = emails.length > 0 && emailsComma.length < 1800
+      ? `mailto:?bcc=${encodeURIComponent(emailsComma)}&subject=${encodeURIComponent(docState.subject)}`
+      : '';
+
+    modal.innerHTML = `
+      <div style="padding:24px;max-width:660px;width:94vw;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">
+          <div>
+            <h3 style="margin:0 0 4px;color:#0B1E36;">📤 Enviar desde tu Correo (Copia Oculta · CCO)</h3>
+            <p style="margin:0;font-size:0.84rem;color:#64748b;">Envía el newsletter bonito desde tu correo de RE/MAX <strong>sin gastar envíos limitados</strong> de la plataforma.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-xs" onclick="document.getElementById('modal-overlay').classList.remove('active')">✕ Cerrar</button>
+        </div>
+
+        <!-- Step 1: Subject -->
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <strong style="font-size:0.84rem;color:#0B1E36;">1. Asunto del correo</strong>
+            <button type="button" class="btn btn-outline btn-xs" onclick="App.views.newsletter.copySubjectText()">📋 Copiar Asunto</button>
+          </div>
+          <div style="font-size:0.88rem;color:#334155;font-weight:600;">${esc(docState.subject)}</div>
+        </div>
+
+        <!-- Step 2: BCC Recipients -->
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:0.84rem;color:#0B1E36;">2. Direcciones en Copia Oculta (CCO / BCC)</strong>
+              <span class="nl-pill nl-pill--ok" style="margin-left:6px;">${emails.length} suscripto${emails.length !== 1 ? 's' : ''}</span>
+              <div style="font-size:0.76rem;color:#64748b;margin-top:2px;">Categoría: ${esc(activeSegment.label)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn nl-btn-primary btn-xs" onclick="App.views.newsletter.copyBccEmails(', ')">📋 Copiar CCO (Gmail)</button>
+              <button type="button" class="btn btn-outline btn-xs" onclick="App.views.newsletter.copyBccEmails('; ')">📋 Copiar CCO (Outlook)</button>
+            </div>
+          </div>
+          ${emails.length === 0
+            ? `<div style="font-size:0.82rem;color:#b45309;background:#fef3c7;padding:10px;border-radius:8px;">No hay suscriptores con email en este segmento. Cambia la categoría en el selector superior o suscribe contactos en Base de Datos.</div>`
+            : `<textarea readonly rows="3" onclick="this.select()" style="width:100%;padding:9px 11px;border:1px solid #CBD5E1;border-radius:8px;font-size:0.8rem;color:#334155;background:#ffffff;resize:vertical;">${esc(emailsComma)}</textarea>`
+          }
+        </div>
+
+        <!-- Step 3: Copy Visual Design -->
+        <div style="background:#FFF8F1;border:1px solid #FED7AA;border-radius:12px;padding:14px;margin-bottom:16px;">
+          <strong style="font-size:0.86rem;color:#0B1E36;display:block;margin-bottom:4px;">3. Copia el diseño bonito y pégalo en el correo</strong>
+          <p style="margin:0 0 10px;font-size:0.8rem;color:#64748b;">Pulsa el botón naranja y luego pega (<code>Ctrl+V</code> o <code>Cmd+V</code>) directamente en el cuerpo del correo de Gmail u Outlook.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn nl-btn-sun btn-sm" onclick="App.views.newsletter.copyNewsletterDesign()">🎨 Copiar Diseño Visual</button>
+            ${mailtoUrl ? `<a href="${mailtoUrl}" class="btn btn-outline btn-sm">✉️ Abrir correo con CCO</a>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" onclick="App.views.newsletter.downloadNewsletterHtml()">⬇️ Descargar .HTML</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Log in History without spending quota -->
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #E2E8F0;">
+          <span style="font-size:0.78rem;color:#64748b;">Cuando ya lo hayas enviado desde tu correo, regístralo aquí para actualizar el planificador de frecuencias (0 envíos consumidos).</span>
+          <button type="button" id="nl-manual-log-btn" class="btn nl-btn-primary btn-sm" onclick="App.views.newsletter.markAsManuallySent()">
+            ✅ Marcar como Enviada (Guardar en Historial)
+          </button>
+        </div>
+      </div>
+    `;
+    overlay.classList.add('active');
+  }
+
+  async function markAsManuallySent() {
+    const btn = document.getElementById('nl-manual-log-btn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Guardando...'; }
+
+    try {
+      const html = compileNewsletterHtml(docState, true);
+      const user = App.auth.getCurrentUser();
+      const senderName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Dailet Espósito';
+
+      await App.auth.saveNewsletter({
+        subject: docState.subject,
+        preheader: docState.preheader,
+        body: docState.intro,
+        html,
+        docState: JSON.parse(JSON.stringify(docState)),
+        recipientRole: activeSegment.label,
+        cadenceKey: activeSegment.cadenceKey || '',
+        recipientCount: (activeSegment.emails || []).length,
+        recipientEmails: activeSegment.emails || [],
+        sentBy: senderName || 'Dailet Espósito',
+        skipServerSend: true,
+        skipEmailJS: true,
+        manualBcc: true
+      });
+
+      allHistory = await App.auth.getNewsletterHistory();
+      document.getElementById('modal-overlay')?.classList.remove('active');
+      App.utils.showToast(`✅ Campaña registrada en historial (${(activeSegment.emails || []).length} destinatarios CCO · 0 envíos consumidos).`, 'success');
+      App.router.navigateTo('newsletter/campaigns');
+    } catch (err) {
+      App.utils.showToast('Error registrando campaña: ' + err.message, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '✅ Marcar como Enviada (Guardar en Historial)'; }
+    }
+  }
+
   function copyNewsletterHtml() {
     const html = compileNewsletterHtml(docState, true);
     navigator.clipboard.writeText(html).then(() => {
@@ -2107,7 +2283,10 @@ App.views.newsletter = (function () {
                 <tbody>
                   ${allHistory.map(h => {
                     const dt = h.sentAt ? new Date(h.sentAt).toLocaleString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-                    const isLive = h.status === 'sent';
+                    const isLive = h.status === 'sent' || h.status === 'sent_manual';
+                    const statusBadgeText = h.status === 'sent_manual'
+                      ? '✅ Enviado (CCO)'
+                      : (h.status === 'sent' ? '✅ Enviado' : '📋 Guardado / HTML');
                     return `
                       <tr>
                         <td style="font-weight:600;color:#0f172a;">${esc(h.subject || '(Sin asunto)')}</td>
@@ -2116,7 +2295,7 @@ App.views.newsletter = (function () {
                         <td style="font-size:0.84rem;color:#64748b;">${dt}</td>
                         <td>
                           <span class="nl-pill ${isLive ? 'nl-pill--ok' : 'nl-pill--warn'}">
-                            ${isLive ? '✅ Enviado' : '📋 Guardado / HTML'}
+                            ${statusBadgeText}
                           </span>
                         </td>
                         <td>
@@ -2227,6 +2406,11 @@ App.views.newsletter = (function () {
     selectMainIllustration,
     applyStarterTemplate,
     saveDraft,
+    copyNewsletterDesign,
+    copySubjectText,
+    copyBccEmails,
+    openManualSendModal,
+    markAsManuallySent,
     copyNewsletterHtml,
     downloadNewsletterHtml,
     sendCurrentNewsletter,

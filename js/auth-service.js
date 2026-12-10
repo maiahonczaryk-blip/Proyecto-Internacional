@@ -3823,8 +3823,11 @@ App.auth = (function() {
       }
     }
 
-    // 2. Fallback to EmailJS if configured and not already sent
-    if (deliveryStatus !== 'sent' && emailjsReady && Array.isArray(newsletterData.recipientEmails)) {
+    // 2. Fallback to EmailJS if configured and not already sent (unless manual BCC mode)
+    if (newsletterData.manualBcc) {
+      deliveryStatus = 'sent_manual';
+      deliveryProvider = 'manual_bcc';
+    } else if (deliveryStatus !== 'sent' && emailjsReady && !newsletterData.skipEmailJS && Array.isArray(newsletterData.recipientEmails)) {
       const sendPromises = newsletterData.recipientEmails.map(email =>
         emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
           to_email: email,
@@ -3850,6 +3853,8 @@ App.auth = (function() {
       id: newsletterData.id || ('nl-' + Date.now())
     };
     delete record.skipServerSend;
+    delete record.skipEmailJS;
+    delete record.manualBcc;
 
     // Always save the campaign record (Firestore or demo store)
     if (App.demoMode) {
