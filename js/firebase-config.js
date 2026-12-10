@@ -108,6 +108,21 @@ App.demoData = {
       createdAt: '2026-09-18T10:00:00Z'
     },
     {
+      id: 'newsletter-001',
+      email: 'dailet.esposito@remax.es',
+      password: 'proyectointernacional2026',
+      role: 'newsletter',
+      status: 'active',
+      firstName: 'Dailet',
+      lastName: 'Espósito',
+      agencyName: 'The Spain Connection / RE/MAX Inmomás',
+      phone: '+34 965 123 456',
+      country: 'Spain',
+      referralCode: 'NWL-ESPOSITO',
+      profileImage: null,
+      createdAt: '2026-12-10T10:00:00Z'
+    },
+    {
       id: 'broker-001',
       email: 'john.broker@remaxusa.com',
       password: 'broker123',

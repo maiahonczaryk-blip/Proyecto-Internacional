@@ -223,7 +223,9 @@
       body[data-role="realtor"] #msec-group-realtor,
       body[data-route^="realtor/"] #msec-group-realtor,
       body[data-role="partner"] #msec-group-partner,
-      body[data-route^="partner/"] #msec-group-partner {
+      body[data-route^="partner/"] #msec-group-partner,
+      body[data-role="newsletter"] #msec-group-newsletter,
+      body[data-route^="newsletter/"] #msec-group-newsletter {
         display: grid !important;
       }
       .mobile-section-pill {
@@ -295,7 +297,9 @@
       body[data-role="realtor"] #bnav-group-realtor,
       body[data-route^="realtor/"] #bnav-group-realtor,
       body[data-role="partner"] #bnav-group-partner,
-      body[data-route^="partner/"] #bnav-group-partner {
+      body[data-route^="partner/"] #bnav-group-partner,
+      body[data-role="newsletter"] #bnav-group-newsletter,
+      body[data-route^="newsletter/"] #bnav-group-newsletter {
         display: flex !important;
       }
       .dashboard-bnav-item {
@@ -535,6 +539,14 @@
       <div class="sidebar-nav__title"><span class="lang-en">Partner Portal</span><span class="lang-es">Portal Partner</span><span class="lang-fr">Portail Partenaires</span><span class="lang-fr-eu">Portail Partenaires</span><span class="lang-nl">Partnerportaal</span><span class="lang-sv">Partnerportal</span><span class="lang-bg">Партньорски портал</span></div>
       <a href="#partner/dashboard" class="sidebar-link"><span class="sidebar-link__icon">📊</span> <span class="lang-en">Dashboard</span><span class="lang-es">Panel</span><span class="lang-fr">Tableau de bord</span><span class="lang-fr-eu">Tableau de bord</span><span class="lang-nl">Overzicht</span><span class="lang-sv">Översikt</span><span class="lang-bg">Табло</span></a>
       <a href="#partner/marketing" class="sidebar-link"><span class="sidebar-link__icon">🎨</span> <span class="lang-en">Marketing Lab</span><span class="lang-es">Laboratorio de Marketing</span><span class="lang-fr">Studio Marketing</span><span class="lang-fr-eu">Studio Marketing</span><span class="lang-nl">Marketing Studio</span><span class="lang-sv">Marknadsstudio</span><span class="lang-bg">Маркетинг студио</span></a>
+    </nav>
+
+    <!-- Newsletter Admin Sidebar Nav (The Spain Connection — Dedicated Newsletter Portal) -->
+    <nav class="sidebar-nav" id="sidebar-newsletter" style="display:none;">
+      <div class="sidebar-nav__title">📧 <span class="lang-en">Newsletter Studio</span><span class="lang-es">Gestión Newsletters</span><span class="lang-fr">Studio Newsletter</span><span class="lang-fr-eu">Studio Newsletter</span><span class="lang-nl">Nieuwsbrief Studio</span><span class="lang-sv">Nyhetsbrevsstudio</span><span class="lang-bg">Бюлетин Студио</span></div>
+      <a href="#newsletter/dashboard" class="sidebar-link"><span class="sidebar-link__icon">🗂️</span> <span class="lang-en">Audience Database</span><span class="lang-es">Base de Datos</span><span class="lang-fr">Base d'Audiences</span><span class="lang-fr-eu">Base d'Audiences</span><span class="lang-nl">Doelgroepen</span><span class="lang-sv">Målgruppsdatabas</span><span class="lang-bg">База данни</span></a>
+      <a href="#newsletter/studio" class="sidebar-link"><span class="sidebar-link__icon">✨</span> <span class="lang-en">AI &amp; Visual Studio</span><span class="lang-es">Estudio Visual &amp; IA</span><span class="lang-fr">Studio Visuel &amp; IA</span><span class="lang-fr-eu">Studio Visuel &amp; IA</span><span class="lang-nl">Visuele &amp; AI Studio</span><span class="lang-sv">Visuell &amp; AI-studio</span><span class="lang-bg">Визуално &amp; AI студио</span></a>
+      <a href="#newsletter/campaigns" class="sidebar-link"><span class="sidebar-link__icon">📅</span> <span class="lang-en">Campaigns &amp; Cadence</span><span class="lang-es">Campañas y Frecuencias</span><span class="lang-fr">Campagnes &amp; Fréquences</span><span class="lang-fr-eu">Campagnes &amp; Fréquences</span><span class="lang-nl">Campagnes &amp; Frequentie</span><span class="lang-sv">Kampanjer &amp; Kadens</span><span class="lang-bg">Кампании и график</span></a>
     </nav>
 
     <!-- Sidebar User Info -->
@@ -808,6 +820,13 @@
         <a href="#partner/dashboard" class="mobile-section-pill"><span class="mobile-section-pill__icon">📊</span><span><span class="lang-en">Dashboard</span><span class="lang-es">Mi Panel</span><span class="lang-fr">Tableau de bord</span><span class="lang-fr-eu">Tableau de bord</span><span class="lang-nl">Overzicht</span><span class="lang-sv">Översikt</span><span class="lang-bg">Табло</span></span></a>
         <a href="#partner/marketing" class="mobile-section-pill"><span class="mobile-section-pill__icon">🎨</span><span>Marketing</span></a>
         <a href="#profile" class="mobile-section-pill"><span class="mobile-section-pill__icon">👤</span><span><span class="lang-en">My Profile</span><span class="lang-es">Mi Perfil</span><span class="lang-fr">Mon Profil</span><span class="lang-fr-eu">Mon Profil</span><span class="lang-nl">Mijn Profiel</span><span class="lang-sv">Min Profil</span><span class="lang-bg">Моят профил</span></span></a>
+      </div>
+
+      <!-- Newsletter Admin Section Grid (3 items: 1 row of 3) -->
+      <div class="mobile-section-group mobile-section-group--3cols" id="msec-group-newsletter">
+        <a href="#newsletter/dashboard" class="mobile-section-pill"><span class="mobile-section-pill__icon">🗂️</span><span><span class="lang-en">Database</span><span class="lang-es">Base de Datos</span></span></a>
+        <a href="#newsletter/studio" class="mobile-section-pill"><span class="mobile-section-pill__icon">✨</span><span><span class="lang-en">AI Studio</span><span class="lang-es">Estudio IA</span></span></a>
+        <a href="#newsletter/campaigns" class="mobile-section-pill"><span class="mobile-section-pill__icon">📅</span><span><span class="lang-en">Campaigns</span><span class="lang-es">Campañas</span></span></a>
       </div>
     </div>
 
@@ -3631,6 +3650,21 @@
       <div class="dashboard-content" id="marketing-lab-root"></div>
     </div>
 
+    <!-- ==================== VIEW: NEWSLETTER ADMIN — AUDIENCE DATABASE ==================== -->
+    <div id="view-newsletter-database" class="app-view">
+      <div class="dashboard-content" id="newsletter-database-root"></div>
+    </div>
+
+    <!-- ==================== VIEW: NEWSLETTER ADMIN — VISUAL & AI STUDIO ==================== -->
+    <div id="view-newsletter-studio" class="app-view">
+      <div class="dashboard-content" id="newsletter-studio-root"></div>
+    </div>
+
+    <!-- ==================== VIEW: NEWSLETTER ADMIN — CAMPAIGNS & CADENCES ==================== -->
+    <div id="view-newsletter-campaigns" class="app-view">
+      <div class="dashboard-content" id="newsletter-campaigns-root"></div>
+    </div>
+
   </main>
 
   <!-- ===================== MOBILE DASHBOARD BOTTOM NAV ===================== -->
@@ -3832,6 +3866,26 @@
       </button>
     </div>
 
+    <!-- Newsletter Admin Bottom Nav -->
+    <div class="dashboard-bnav-group" id="bnav-group-newsletter">
+      <a href="#newsletter/dashboard" class="dashboard-bnav-item">
+        <span class="dashboard-bnav-icon">🗂️</span>
+        <span class="lang-en">Database</span><span class="lang-es">Base Datos</span>
+      </a>
+      <a href="#newsletter/studio" class="dashboard-bnav-item">
+        <span class="dashboard-bnav-icon">✨</span>
+        <span class="lang-en">AI Studio</span><span class="lang-es">Estudio IA</span>
+      </a>
+      <a href="#newsletter/campaigns" class="dashboard-bnav-item">
+        <span class="dashboard-bnav-icon">📅</span>
+        <span class="lang-en">Campaigns</span><span class="lang-es">Campañas</span>
+      </a>
+      <a href="#profile" class="dashboard-bnav-item">
+        <span class="dashboard-bnav-icon">👤</span>
+        <span class="lang-en">Profile</span><span class="lang-es">Perfil</span>
+      </a>
+    </div>
+
   </nav>
 
   <!-- ===================== TOAST CONTAINER ===================== -->
@@ -3853,14 +3907,14 @@
 
   <!-- ===================== SCRIPTS ===================== -->
   <script src="js/notifications.js?v=20261203_v3"></script>
-  <script src="js/firebase-config.js?v=20261119_v4"></script>
+  <script src="js/firebase-config.js?v=20261210_v1"></script>
   <script src="js/utils.js?v=20261203_v3"></script>
-  <script src="js/auth-service.js?v=20261209_v1"></script>
+  <script src="js/auth-service.js?v=20261210_v1"></script>
   <script src="js/buyer-guide.js?v=20261209_v12"></script>
   <script src="js/marketing-lab.js?v=20261209_v3"></script>
   <script src="js/marketing-videos.js?v=20261209_v4"></script>
   <script src="js/referral-branding.js?v=20261119_v2"></script>
-  <script src="js/router.js?v=20261209_v3"></script>
+  <script src="js/router.js?v=20261210_v1"></script>
   <script src="js/views/auth-views.js?v=20261124_v2"></script>
   <script src="js/views/admin-views.js?v=20261209_v2"></script>
   <script src="js/views/embajador-views.js?v=20261203_v2"></script>
@@ -3869,6 +3923,7 @@
   <script src="js/views/agent-views.js?v=20261203_v3"></script>
   <script src="js/views/partner-views.js?v=20261124_v2"></script>
   <script src="js/views/tracking-views.js?v=20261203_v1"></script>
+  <script src="js/views/newsletter-views.js?v=20261210_v4"></script>
   <script src="js/referral-agreement.js?v=20261203_v3"></script>
   <script src="js/portal-i18n.js?v=20261209_v2"></script>
   <script src="js/main.js?v=20261124_v2"></script>
