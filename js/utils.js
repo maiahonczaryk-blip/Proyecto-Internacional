@@ -3145,6 +3145,81 @@ App.utils.resolveAssignedInmomasAgent = function(user, allUsers = [], maps = nul
   return { agent: null, name: '', id: null, inherited: false, inheritedFrom: null };
 };
 
+/* ---- Resolve partner attribution (referredBy / brokerId / embajadorId) when an agent or admin assigns a client to a partner ---- */
+App.utils.resolveClientPartnerAttribution = function(partnerId, allUsers = [], maps = null) {
+  if (!partnerId) {
+    return { referredBy: null, brokerId: null, embajadorId: null, partner: null };
+  }
+  const users = Array.isArray(allUsers) ? allUsers : [];
+  const partner = users.find(u => u && u.id === partnerId) || null;
+  if (!partner) {
+    return { referredBy: null, brokerId: null, embajadorId: null, partner: null };
+  }
+
+  const parents = App.utils.resolveUserUmbrellaParents
+    ? App.utils.resolveUserUmbrellaParents(partner, users, maps)
+    : { embajador: null, broker: null, directParent: null };
+
+  const parentBrokerId = partner.brokerId || (parents.broker ? parents.broker.id : null);
+  const parentEmbajadorId = partner.embajadorId || (parents.embajador ? parents.embajador.id : null);
+
+  if (partner.role === 'broker') {
+    return {
+      referredBy: null,
+      brokerId: partner.id,
+      embajadorId: parentEmbajadorId,
+      partner
+    };
+  }
+  if (partner.role === 'embajador') {
+    return {
+      referredBy: partner.id,
+      brokerId: null,
+      embajadorId: partner.id,
+      partner
+    };
+  }
+  // realtor, colaborador, partner
+  return {
+    referredBy: partner.id,
+    brokerId: parentBrokerId,
+    embajadorId: parentEmbajadorId,
+    partner
+  };
+};
+
+/* ---- Build grouped <optgroup> options HTML for Umbrella Partners (Broker, Realtor, Colaborador, Embajador) ---- */
+App.utils.buildUmbrellaPartnerOptionsHtml = function(partners = [], selectedId = '') {
+  const esc = App.utils.escapeHtml;
+  const groups = [
+    { role: 'broker',      label: '🏢 Brokers' },
+    { role: 'realtor',     label: '🏠 Agentes Internacionales (Realtors)' },
+    { role: 'colaborador', label: '🤝 Colaboradores Internacionales' },
+    { role: 'embajador',   label: '👑 Embajadores' }
+  ];
+
+  const byName = (a, b) => {
+    const na = `${a.firstName || ''} ${a.lastName || ''}`.trim() || a.email || '';
+    const nb = `${b.firstName || ''} ${b.lastName || ''}`.trim() || b.email || '';
+    return na.localeCompare(nb);
+  };
+
+  let html = '';
+  groups.forEach(g => {
+    const items = (partners || []).filter(u => u && u.role === g.role).sort(byName);
+    if (items.length === 0) return;
+    html += `<optgroup label="${esc(g.label)}">`;
+    items.forEach(u => {
+      const fullName = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email || u.id;
+      const agency = u.agencyName ? ` — ${u.agencyName}` : '';
+      const sel = (selectedId && u.id === selectedId) ? ' selected' : '';
+      html += `<option value="${esc(u.id)}"${sel}>${esc(fullName + agency)}</option>`;
+    });
+    html += `</optgroup>`;
+  });
+  return html;
+};
+
 App.utils.renderInmomasAgentBadge = function(user, allUsers = [], opts = {}) {
   const { showUnassigned = true, compact = false, maps = null } = opts;
   const res = App.utils.resolveAssignedInmomasAgent(user, allUsers, maps);
