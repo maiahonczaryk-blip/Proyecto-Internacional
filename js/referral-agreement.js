@@ -340,6 +340,82 @@
     return configs[role] || configs.broker;
   }
 
+  function resolveAgreementLang(explicitLang) {
+    const supported = ['nl', 'ru', 'bg', 'it', 'sv'];
+    const pick = (v) => {
+      const s = String(v || '').trim().toLowerCase();
+      return supported.includes(s) ? s : null;
+    };
+    if (pick(explicitLang)) return pick(explicitLang);
+    if (typeof document !== 'undefined' && document.body) {
+      const cl = document.body.classList;
+      for (const lg of supported) {
+        if (cl.contains('lang-' + lg) || cl.contains('lang-mode-' + lg)) return lg;
+      }
+    }
+    if (window.App && typeof window.App.getLanguage === 'function') {
+      const al = pick(window.App.getLanguage());
+      if (al) return al;
+    }
+    try {
+      const stored = pick(localStorage.getItem('remax_lang'));
+      if (stored) return stored;
+    } catch (_) {}
+    return 'en';
+  }
+
+  function localizeAgreementConfig(baseCfg, lang) {
+    const i18n = window.App && window.App.agreementI18n && window.App.agreementI18n[lang];
+    if (!i18n || !i18n.roles || !i18n.roles[baseCfg.role]) {
+      return { cfg: baseCfg, shared: SHARED_CLAUSES, lang: 'en' };
+    }
+    const r = i18n.roles[baseCfg.role];
+    const esPart = (s) => {
+      const parts = String(s || '').split(' / ');
+      return parts.length > 1 ? parts[parts.length - 1] : '';
+    };
+    const joinBilingual = (loc, orig) => {
+      if (!loc) return orig;
+      const es = esPart(orig);
+      return es && !loc.includes(es) ? `${loc} / ${es}` : loc;
+    };
+    const localizedClauses = baseCfg.clauses.map((cl, idx) => {
+      const tr = (r.clauses && r.clauses[idx]) || {};
+      return {
+        title: joinBilingual(tr.title, cl.title),
+        en: tr.text || cl.en,
+        es: cl.es,
+        exampleHtml: tr.exampleHtml || cl.exampleHtml,
+        examplePlain: tr.examplePlain || cl.examplePlain
+      };
+    });
+    const localizedShared = SHARED_CLAUSES.map((cl, idx) => {
+      const tr = (i18n.shared && i18n.shared[idx]) || {};
+      return {
+        title: joinBilingual(tr.title, cl.title),
+        en: tr.text || cl.en,
+        es: cl.es
+      };
+    });
+    const cfg = {
+      ...baseCfg,
+      docTitleEn: r.docTitle || baseCfg.docTitleEn,
+      toastLabel: r.toastLabel || baseCfg.toastLabel,
+      filePrefix: `${baseCfg.filePrefix}_${lang.toUpperCase()}`,
+      partyATitle: joinBilingual(r.partyATitle, baseCfg.partyATitle),
+      bankBoxTitle: joinBilingual(r.bankBoxTitle, baseCfg.bankBoxTitle),
+      legalNameLabel: joinBilingual(r.legalNameLabel, baseCfg.legalNameLabel),
+      taxIdLabel: joinBilingual(r.taxIdLabel, baseCfg.taxIdLabel),
+      signerLabel: joinBilingual(r.signerLabel, baseCfg.signerLabel),
+      licenseLabel: joinBilingual(r.licenseLabel, baseCfg.licenseLabel),
+      extraRowLabel: joinBilingual(r.extraRowLabel, baseCfg.extraRowLabel),
+      sigHeaderA: joinBilingual(r.sigHeaderA, baseCfg.sigHeaderA),
+      sigDefaultTitle: joinBilingual(r.sigDefaultTitle, baseCfg.sigDefaultTitle),
+      clauses: localizedClauses
+    };
+    return { cfg, shared: localizedShared, lang };
+  }
+
   function decodeHtmlAndStrip(raw) {
     return String(raw || '')
       .replace(/<br\s*\/?>/gi, '\n')
@@ -446,7 +522,10 @@
     const sessionUser = (App.auth && typeof App.auth.getCurrentUser === 'function') ? App.auth.getCurrentUser() : null;
     const user = isTemplate ? {} : (userData || sessionUser || {});
     const targetRole = resolveTargetRole(userData, agentData, user);
-    const cfg = getDocRoleConfig(targetRole);
+    const activeLang = resolveAgreementLang((userData && userData.agreementLang) || (signatureOverride && signatureOverride.agreementLang));
+    const localized = localizeAgreementConfig(getDocRoleConfig(targetRole), activeLang);
+    const cfg = localized.cfg;
+    const sharedClauses = localized.shared;
     const cd = user.contractCompanyData || {};
     const agent = agentData || {};
     const sigRec = signatureOverride || (!isTemplate ? (user.agreementSignature || null) : null);
@@ -513,7 +592,7 @@
       ? new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
       : docDateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-    const allClauses = [...cfg.clauses, ...SHARED_CLAUSES];
+    const allClauses = [...cfg.clauses, ...sharedClauses];
     const isActivated = Boolean(
       !isTemplate && (
         user.agreementStatus === 'signed' ||
@@ -794,6 +873,7 @@
 
     return {
       targetRole,
+      activeLang: localized.lang,
       cfg,
       fields,
       clauses: allClauses,
@@ -998,6 +1078,188 @@
     pdfDoc.setTitle(sanitizeWinAnsi(`${cfg.docTitleEn} — RE/MAX Inmomas (${docRefCode})`));
     pdfDoc.setAuthor('Megagestion Servicios Inmobiliarios S.L. (RE/MAX Inmomas)');
     pdfDoc.setSubject('Electronic Collaboration & Referral Agreement');
+
+    // Cyrillic / non-WinAnsi Unicode PDF path (RU, BG, or Cyrillic partner names)
+    const hasNonWinAnsi = /[^\u0000-\u00FF\u2010-\u2027\u20AC\u2190-\u21FF\u2600-\u27BF]/.test(
+      `${cfg.docTitleEn} ${fields.legalEntity} ${fields.signerName} ${(clauses[0] && clauses[0].en) || ''}`
+    );
+    if (hasNonWinAnsi && typeof document !== 'undefined') {
+      const PAGE_W = 595.28, PAGE_H = 841.89, SCALE = 2;
+      const CW = Math.round(PAGE_W * SCALE), CH = Math.round(PAGE_H * SCALE);
+      const MX = 42 * SCALE, MT = 46 * SCALE, MB = 52 * SCALE, W = CW - MX * 2;
+      const canvases = [];
+      let c, ctx, cy;
+      const startPage = () => {
+        c = document.createElement('canvas');
+        c.width = CW; c.height = CH;
+        ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, CW, CH);
+        canvases.push(c);
+        cy = MT;
+      };
+      const ensure = (h) => { if (cy + h > CH - MB) startPage(); };
+      const wrapLines = (txt, maxW, fontStr) => {
+        ctx.font = fontStr;
+        const words = decodeHtmlAndStrip(txt).replace(/\s+/g, ' ').trim().split(' ');
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      };
+      const drawPara = (txt, sizePt, style, color, indent = 0, lhMul = 1.38) => {
+        const px = sizePt * SCALE;
+        const fontStr = `${style} ${px}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+        const lines = wrapLines(txt, W - indent, fontStr);
+        const lh = px * lhMul;
+        ctx.font = fontStr;
+        ctx.fillStyle = color;
+        for (const ln of lines) {
+          ensure(lh + 4);
+          ctx.fillText(ln, MX + indent, cy + px);
+          cy += lh;
+        }
+      };
+
+      startPage();
+      // Header bar
+      ctx.fillStyle = '#e11b22'; ctx.fillRect(MX, cy, W, 4 * SCALE); cy += 16 * SCALE;
+      ctx.font = `700 ${12 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+      ctx.fillStyle = '#003da5'; ctx.textAlign = 'center';
+      ctx.fillText('RE/MAX INMOMÁS  |  THE SPAIN CONNECTION', CW / 2, cy); cy += 14 * SCALE;
+      ctx.font = `400 ${8 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('INTERNATIONAL REFERRAL DIVISION  /  DIVISIÓN INTERNACIONAL DE REFERIDOS', CW / 2, cy); cy += 8 * SCALE;
+      ctx.fillStyle = cfg.headerColor; ctx.fillRect(MX, cy, W, 1.5 * SCALE); cy += 18 * SCALE;
+
+      // Titles
+      ctx.font = `700 ${12.5 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+      ctx.fillStyle = cfg.headerColor;
+      ctx.fillText(decodeHtmlAndStrip(cfg.docTitleEn), CW / 2, cy); cy += 16 * SCALE;
+      ctx.font = `600 ${10 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+      ctx.fillStyle = '#e11b22';
+      ctx.fillText(decodeHtmlAndStrip(cfg.docTitleEs), CW / 2, cy); cy += 16 * SCALE;
+      ctx.textAlign = 'left';
+
+      // Ref & date
+      drawPara(`Ref: ${docRefCode}   |   Date: ${fields.today}`, 8.5, '400', '#64748b');
+      cy += 6 * SCALE;
+
+      // Party A & Bank summary box
+      const drawKvTable = (heading, rows) => {
+        ensure(36 * SCALE);
+        ctx.fillStyle = cfg.headerColor;
+        ctx.fillRect(MX, cy, W, 18 * SCALE);
+        ctx.font = `700 ${8.8 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(decodeHtmlAndStrip(heading), MX + 8 * SCALE, cy + 12.5 * SCALE);
+        cy += 18 * SCALE;
+        rows.forEach(([k, v]) => {
+          ensure(16 * SCALE);
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+          ctx.strokeRect(MX, cy, W, 16 * SCALE);
+          ctx.fillStyle = '#f8fafc'; ctx.fillRect(MX + 1, cy + 1, W * 0.36, 14 * SCALE);
+          ctx.font = `700 ${8 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+          ctx.fillStyle = '#334155';
+          ctx.fillText(decodeHtmlAndStrip(k).slice(0, 42), MX + 6 * SCALE, cy + 11 * SCALE);
+          ctx.font = `400 ${8.2 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(decodeHtmlAndStrip(v).slice(0, 68), MX + W * 0.38, cy + 11 * SCALE);
+          cy += 16 * SCALE;
+        });
+        cy += 10 * SCALE;
+      };
+
+      drawKvTable(cfg.partyATitle, [
+        [cfg.legalNameLabel, fields.legalEntity],
+        [cfg.taxIdLabel, fields.taxId],
+        [cfg.signerLabel, fields.signerName],
+        [cfg.licenseLabel, fields.licenseNum],
+        ['Address / Dirección', `${fields.fiscalAddr} (${fields.country})`],
+        ['Email / Phone', `${fields.email} · ${fields.phone}`],
+        [cfg.extraRowLabel, fields.extraRowValue]
+      ]);
+      drawKvTable(cfg.bankBoxTitle, [
+        ['Account Holder / Titular', fields.bankHolder],
+        ['Bank / Banco', fields.bankName],
+        ['IBAN / Account', fields.bankAccount],
+        ['SWIFT / BIC', fields.bankSwift]
+      ]);
+      drawKvTable('Party B — RE/MAX Inmomás (Spain)', [
+        ['Legal Entity', 'Megagestión Servicios Inmobiliarios S.L. (CIF B-54829767)'],
+        ['Representative', 'José Martínez Sánchez · Managing Broker'],
+        ['Address', 'Carrer Conrado del Campo 16, 03204 Elche (Alicante), Spain']
+      ]);
+
+      // Clauses
+      clauses.forEach(cl => {
+        ensure(42 * SCALE);
+        drawPara(cl.title, 9.5, '700', cfg.headerColor, 0, 1.3);
+        ctx.fillStyle = cfg.headerColor; ctx.fillRect(MX, cy - 2, W, 1 * SCALE); cy += 4 * SCALE;
+        drawPara(cl.en, 8.6, '400', '#1e293b', 0, 1.38);
+        if (cl.examplePlain) {
+          cy += 2 * SCALE;
+          drawPara(cl.examplePlain, 8.2, '600', '#334155', 10 * SCALE, 1.35);
+        }
+        cy += 2 * SCALE;
+        drawPara(cl.es, 8.1, 'italic 400', '#64748b', 0, 1.35);
+        cy += 8 * SCALE;
+      });
+
+      // Signature & Audit Footer Block
+      ensure(130 * SCALE);
+      cy += 8 * SCALE;
+      ctx.fillStyle = '#f4f8ff'; ctx.fillRect(MX, cy, W, 96 * SCALE);
+      ctx.strokeStyle = '#003da5'; ctx.lineWidth = 1.5; ctx.strokeRect(MX, cy, W, 96 * SCALE);
+      const boxY = cy;
+      ctx.font = `700 ${9 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+      ctx.fillStyle = '#003da5';
+      ctx.fillText('ELECTRONIC EXECUTION & AUDIT CERTIFICATE / FIRMA ELECTRÓNICA', MX + 10 * SCALE, boxY + 16 * SCALE);
+      ctx.font = `400 ${8 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText(`Party A: ${fields.signerName} (${fields.legalEntity})`, MX + 10 * SCALE, boxY + 32 * SCALE);
+      ctx.fillText(`Signed UTC: ${fields.partyASignedDateText}   |   Status: ${fields.isActivated ? 'VALIDATED & ACTIVE' : 'BINDING OFFER'}`, MX + 10 * SCALE, boxY + 46 * SCALE);
+      ctx.fillText(`Party B: Megagestión Servicios Inmobiliarios S.L. (CIF B-54829767) — Official Corporate Electronic Seal`, MX + 10 * SCALE, boxY + 60 * SCALE);
+      ctx.font = `600 ${7.5 * SCALE}px monospace`;
+      ctx.fillStyle = '#475569';
+      ctx.fillText(`SHA-256: ${sha256}`, MX + 10 * SCALE, boxY + 76 * SCALE);
+      ctx.fillText(`Ref: ${docRefCode}`, MX + 10 * SCALE, boxY + 88 * SCALE);
+
+      if (sigRec && sigRec.signatureDataUrl) {
+        try {
+          const img = await new Promise((res, rej) => {
+            const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = sigRec.signatureDataUrl;
+          });
+          ctx.drawImage(img, MX + W - 150 * SCALE, boxY + 18 * SCALE, 138 * SCALE, 48 * SCALE);
+        } catch (_) {}
+      }
+
+      // Page footers & embed PNGs
+      for (let i = 0; i < canvases.length; i++) {
+        const pc = canvases[i];
+        const pctx = pc.getContext('2d');
+        pctx.font = `400 ${7.5 * SCALE}px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif`;
+        pctx.fillStyle = '#94a3b8';
+        pctx.fillText(`RE/MAX Inmomás · The Spain Connection · ${docRefCode}`, MX, CH - 22 * SCALE);
+        pctx.textAlign = 'right';
+        pctx.fillText(`Page ${i + 1} / ${canvases.length}`, CW - MX, CH - 22 * SCALE);
+        const pngData = pc.toDataURL('image/png');
+        const pngBytes = dataUrlToUint8Array(pngData);
+        const embedded = await pdfDoc.embedPng(pngBytes);
+        const p = pdfDoc.addPage([PAGE_W, PAGE_H]);
+        p.drawImage(embedded, { x: 0, y: 0, width: PAGE_W, height: PAGE_H });
+      }
+      const pdfBytes = await pdfDoc.save();
+      const blob = typeof Blob !== 'undefined' ? new Blob([pdfBytes], { type: 'application/pdf' }) : null;
+      const slugSource = sanitizeWinAnsi(fields.legalEntity !== '___________________' ? fields.legalEntity : (fields.signerName || 'Partner')).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36) || 'Partner';
+      const fileName = `${cfg.filePrefix}_${slugSource}_${docRefCode}.pdf`;
+      return { pdfBytes, blob, fileName, docRefCode, sha256, model };
+    }
 
     const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);

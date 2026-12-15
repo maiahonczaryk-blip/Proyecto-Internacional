@@ -94,6 +94,101 @@ App.buyerGuide = (function() {
       cardLabelPartner: 'VOTRE CONSEILLER DE CONFIANCE',
       phoneLabel: 'Tél.',
       sigOffset: 7.5
+    },
+    nl: {
+      label: '🇳🇱 Nederlands',
+      file: 'pdfs/Koopgids_Spanje_The_Spain_Connection_NL.pdf',
+      fileName: 'Koopgids_Spanje',
+      defaultTitle: 'Makelaar',
+      roleTitles: {
+        embajador: 'Internationaal Ambassadeur',
+        broker: 'Makelaarskantoor / Broker',
+        realtor: 'Makelaar',
+        colaborador: 'Officieel Partner',
+        partner: 'Officieel Partner',
+        agent_inmomas: 'Vastgoedadviseur',
+        admin: 'Internationale Directie'
+      },
+      cardLabelSpain: 'UW CONTACT IN SPANJE',
+      cardLabelPartner: 'UW VERTROUWDE ADVISEUR',
+      phoneLabel: 'Tel.',
+      sigOffset: 0
+    },
+    ru: {
+      label: '🇷🇺 Русский',
+      file: 'pdfs/Rukovodstvo_Pokupatelya_Ispaniya_The_Spain_Connection_RU.pdf',
+      fileName: 'Rukovodstvo_Pokupatelya_Ispaniya',
+      defaultTitle: 'Агент по недвижимости',
+      roleTitles: {
+        embajador: 'Международный Посол',
+        broker: 'Брокер / Агентство недвижимости',
+        realtor: 'Риелтор / Агент',
+        colaborador: 'Официальный партнёр',
+        partner: 'Официальный партнёр',
+        agent_inmomas: 'Консультант по недвижимости',
+        admin: 'Международный департамент'
+      },
+      cardLabelSpain: 'ВАШ КОНТАКТ В ИСПАНИИ',
+      cardLabelPartner: 'ВАШ НАДЁЖНЫЙ КОНСУЛЬТАНТ',
+      phoneLabel: 'Тел.',
+      sigOffset: 0
+    },
+    bg: {
+      label: '🇧🇬 Български',
+      file: 'pdfs/Rakovodstvo_Kupuvach_Ispaniya_The_Spain_Connection_BG.pdf',
+      fileName: 'Rakovodstvo_Kupuvach_Ispaniya',
+      defaultTitle: 'Брокер недвижими имоти',
+      roleTitles: {
+        embajador: 'Международен Посланик',
+        broker: 'Агенция за недвижими имоти',
+        realtor: 'Брокер недвижими имоти',
+        colaborador: 'Официален партньор',
+        partner: 'Официален партньор',
+        agent_inmomas: 'Консултант недвижими имоти',
+        admin: 'Международен отдел'
+      },
+      cardLabelSpain: 'ВАШИЯТ КОНТАКТ В ИСПАНИЯ',
+      cardLabelPartner: 'ВАШИЯТ ДОВЕРЕН КОНСУЛТАНТ',
+      phoneLabel: 'Тел.',
+      sigOffset: 0
+    },
+    it: {
+      label: '🇮🇹 Italiano',
+      file: 'pdfs/Guida_Acquisto_Spagna_The_Spain_Connection_IT.pdf',
+      fileName: 'Guida_Acquisto_Spagna',
+      defaultTitle: 'Agente Immobiliare',
+      roleTitles: {
+        embajador: 'Ambasciatore Internazionale',
+        broker: 'Agenzia Immobiliare / Broker',
+        realtor: 'Agente Immobiliare',
+        colaborador: 'Partner Ufficiale',
+        partner: 'Partner Ufficiale',
+        agent_inmomas: 'Consulente Immobiliare',
+        admin: 'Direzione Internazionale'
+      },
+      cardLabelSpain: 'IL TUO CONTATTO IN SPAGNA',
+      cardLabelPartner: 'IL TUO CONSULENTE DI FIDUCIA',
+      phoneLabel: 'Tel.',
+      sigOffset: 0
+    },
+    sv: {
+      label: '🇸🇪 Svenska',
+      file: 'pdfs/Kopguide_Spanien_The_Spain_Connection_SV.pdf',
+      fileName: 'Kopguide_Spanien',
+      defaultTitle: 'Fastighetsmäklare',
+      roleTitles: {
+        embajador: 'Internationell Ambassadör',
+        broker: 'Mäklarbyrå / Broker',
+        realtor: 'Fastighetsmäklare',
+        colaborador: 'Officiell Partner',
+        partner: 'Officiell Partner',
+        agent_inmomas: 'Fastighetsrådgivare',
+        admin: 'Internationell Avdelning'
+      },
+      cardLabelSpain: 'DIN KONTAKT I SPANIEN',
+      cardLabelPartner: 'DIN RÅDGIVARE',
+      phoneLabel: 'Tel.',
+      sigOffset: 0
     }
   };
 
@@ -307,9 +402,11 @@ App.buyerGuide = (function() {
     const photoImg = await pdfDoc.embedPng(await circlePngBytes(data.photo));
 
     const defaultRoleTitle = (L.roleTitles && L.roleTitles[data.role]) || L.defaultTitle;
-    const baseTitle = pdfSafe(data.title) || defaultRoleTitle;
-    const title = !pdfSafe(data.title) && data.agencyName && !['agent_inmomas', 'admin'].includes(data.role)
-      ? `${baseTitle} · ${pdfSafe(data.agencyName)}`
+    const rawTitle = String(data.title || '').trim();
+    const rawAgency = String(data.agencyName || '').trim();
+    const baseTitle = rawTitle || defaultRoleTitle;
+    const title = !rawTitle && rawAgency && !['agent_inmomas', 'admin'].includes(data.role)
+      ? `${baseTitle} · ${rawAgency}`
       : baseTitle;
     const cardKicker = ['agent_inmomas', 'admin'].includes(data.role) ? L.cardLabelSpain : L.cardLabelPartner;
 
@@ -359,12 +456,47 @@ App.buyerGuide = (function() {
       annots.push(ref);
     };
 
-    // Escribe texto a la izquierda; devuelve el ancho dibujado
-    const drawText = (page, text, x, baselineTop, font, maxSize, maxWidth, color, opts = {}) => {
-      const t = pdfSafe(text);
+    // Escribe texto a la izquierda (soporta Unicode/Cirílico vía Canvas 3x cuando es necesario); devuelve el ancho dibujado
+    const drawText = async (page, text, x, baselineTop, font, maxSize, maxWidth, color, opts = {}) => {
+      const raw = String(text || '').trim();
+      if (!raw) return 0;
+      const H = page.getHeight();
+      const needsUnicode = /[^\u0020-\u00FF]/.test(raw);
+      if (needsUnicode && typeof document !== 'undefined') {
+        const isBold = font === fontBold;
+        const scale = 3;
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        let size = maxSize;
+        const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        while (size > 6) {
+          ctx.font = `${isBold ? '700' : '400'} ${size * scale}px ${fontFamily}`;
+          if (ctx.measureText(raw).width / scale <= maxWidth) break;
+          size -= 0.25;
+        }
+        ctx.font = `${isBold ? '700' : '400'} ${size * scale}px ${fontFamily}`;
+        const m = ctx.measureText(raw);
+        const wPt = Math.min(maxWidth, Math.ceil(m.width / scale) + 2);
+        const hPt = Math.ceil(size * 1.35);
+        canvas.width = Math.max(2, Math.ceil(wPt * scale));
+        canvas.height = Math.max(2, Math.ceil(hPt * scale));
+        ctx.font = `${isBold ? '700' : '400'} ${size * scale}px ${fontFamily}`;
+        const r = Math.round((color.red || 0) * 255);
+        const g = Math.round((color.green || 0) * 255);
+        const b = Math.round((color.blue || 0) * 255);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.textBaseline = 'alphabetic';
+        const baselinePx = Math.round(size * 1.05 * scale);
+        ctx.fillText(raw, 0, baselinePx);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const pngImg = await pdfDoc.embedPng(await blob.arrayBuffer());
+        const descPt = hPt - size * 1.05;
+        page.drawImage(pngImg, { x, y: H - baselineTop - descPt, width: wPt, height: hPt });
+        return wPt;
+      }
+      const t = pdfSafe(raw);
       if (!t) return 0;
       const size = fit(t, font, maxSize, maxWidth);
-      const H = page.getHeight();
       page.drawText(t, { x, y: H - baselineTop, size, font, color, ...opts });
       return font.widthOfTextAtSize(t, size);
     };
@@ -388,12 +520,13 @@ App.buyerGuide = (function() {
       page.drawImage(photoImg, { x: ph.x, y: H - (ph.top + off) - ph.size, width: ph.size, height: ph.size });
       page.drawCircle({ x: ph.x + ph.size / 2, y: H - (ph.top + off) - ph.size / 2, size: ph.size / 2, borderColor: C(COLORS.orange), borderWidth: 1.5 });
 
-      drawText(page, data.name, S.textX, S.name + off, fontBold, 15, S.textMaxWidth, C(COLORS.navy));
-      drawText(page, title, S.textX, S.title + off, fontBold, 8.5, S.textMaxWidth, C(COLORS.blue));
-      contactLines.forEach((ln, i) => {
-        const w = drawText(page, ln.text, S.textX, S.lines[i] + off, fontBold, 9, S.textMaxWidth, C(COLORS.blue));
+      await drawText(page, data.name, S.textX, S.name + off, fontBold, 15, S.textMaxWidth, C(COLORS.navy));
+      await drawText(page, title, S.textX, S.title + off, fontBold, 8.5, S.textMaxWidth, C(COLORS.blue));
+      for (let i = 0; i < contactLines.length; i++) {
+        const ln = contactLines[i];
+        const w = await drawText(page, ln.text, S.textX, S.lines[i] + off, fontBold, 9, S.textMaxWidth, C(COLORS.blue));
         if (w) addLink(page, S.textX, S.lines[i] + off - 9, w, 12, ln.href);
-      });
+      }
     }
 
     /* ---- Contraportada: tarjeta de contacto ---- */
@@ -415,13 +548,14 @@ App.buyerGuide = (function() {
       page.drawImage(photoImg, { x: ph.x, y: H - ph.top - ph.size, width: ph.size, height: ph.size });
       page.drawCircle({ x: ph.x + ph.size / 2, y: H - ph.top - ph.size / 2, size: ph.size / 2, borderColor: C(COLORS.orange), borderWidth: 2.5 });
 
-      drawText(page, cardKicker, K.textX + 34, K.label, fontBold, 8, K.textMaxWidth - 34, C(COLORS.orange));
-      drawText(page, data.name, K.textX, K.name, fontBold, 18, K.textMaxWidth, C(COLORS.navy));
-      drawText(page, title, K.textX, K.title, fontBold, 9.5, K.textMaxWidth, C(COLORS.blue));
-      contactLines.forEach((ln, i) => {
-        const w2 = drawText(page, ln.text, K.textX, K.lines[i], i === 0 ? fontBold : fontRegular, 11, K.textMaxWidth, C(COLORS.navy));
+      await drawText(page, cardKicker, K.textX + 34, K.label, fontBold, 8, K.textMaxWidth - 34, C(COLORS.orange));
+      await drawText(page, data.name, K.textX, K.name, fontBold, 18, K.textMaxWidth, C(COLORS.navy));
+      await drawText(page, title, K.textX, K.title, fontBold, 9.5, K.textMaxWidth, C(COLORS.blue));
+      for (let i = 0; i < contactLines.length; i++) {
+        const ln = contactLines[i];
+        const w2 = await drawText(page, ln.text, K.textX, K.lines[i], i === 0 ? fontBold : fontRegular, 11, K.textMaxWidth, C(COLORS.navy));
         if (w2) addLink(page, K.textX, K.lines[i] - 10, w2, 14, ln.href);
-      });
+      }
       // Toda la foto lleva al email
       addLink(page, ph.x, ph.top, ph.size, ph.size, mailHref);
     }
@@ -600,15 +734,18 @@ App.buyerGuide = (function() {
     const preview = $('photo-preview');
     const statusEl = $('status');
 
-    // Default guide language to EN/FR/ES matching the active dashboard language
+    // Default guide language matching the active dashboard language
     const langSel = $('lang');
     if (langSel) {
       const cl = document.body.classList;
-      if (cl.contains('lang-fr') || cl.contains('lang-fr-eu')) {
-        langSel.value = 'fr';
-      } else if (cl.contains('lang-en') || cl.contains('lang-en-ca')) {
-        langSel.value = 'en';
-      }
+      if (cl.contains('lang-nl')) langSel.value = 'nl';
+      else if (cl.contains('lang-ru')) langSel.value = 'ru';
+      else if (cl.contains('lang-bg')) langSel.value = 'bg';
+      else if (cl.contains('lang-it')) langSel.value = 'it';
+      else if (cl.contains('lang-sv')) langSel.value = 'sv';
+      else if (cl.contains('lang-fr') || cl.contains('lang-fr-eu')) langSel.value = 'fr';
+      else if (cl.contains('lang-en-ca')) langSel.value = 'ca';
+      else if (cl.contains('lang-en')) langSel.value = 'en';
     }
 
     const syncLangVisibility = () => {

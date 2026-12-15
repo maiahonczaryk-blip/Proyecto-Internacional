@@ -165,7 +165,7 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
 
-/* --- Language Toggle (8 idiomas: EN, ES, FR-CA, EN-CA, FR-EU, NL, SV, BG) ---
+/* --- Language Toggle (10 idiomas: EN, ES, FR-CA, EN-CA, FR-EU, NL, SV, BG, IT, RU) ---
    Shared components that only output .lang-en/.lang-es (e.g. referral-agreement.js)
    automatically fall back to .lang-en when no sibling in the active language exists. */
 body.lang-en .lang-es,
@@ -174,7 +174,9 @@ body.lang-en .lang-en-ca,
 body.lang-en .lang-fr-eu,
 body.lang-en .lang-nl,
 body.lang-en .lang-sv,
-body.lang-en .lang-bg { display: none !important; }
+body.lang-en .lang-bg,
+body.lang-en .lang-it,
+body.lang-en .lang-ru { display: none !important; }
 
 body.lang-es .lang-en:has(~ .lang-es),
 body.lang-es .lang-es ~ .lang-en,
@@ -183,7 +185,9 @@ body.lang-es .lang-en-ca,
 body.lang-es .lang-fr-eu,
 body.lang-es .lang-nl,
 body.lang-es .lang-sv,
-body.lang-es .lang-bg { display: none !important; }
+body.lang-es .lang-bg,
+body.lang-es .lang-it,
+body.lang-es .lang-ru { display: none !important; }
 
 body.lang-fr .lang-en:has(~ .lang-fr),
 body.lang-fr .lang-fr ~ .lang-en,
@@ -192,7 +196,9 @@ body.lang-fr .lang-en-ca,
 body.lang-fr .lang-fr-eu,
 body.lang-fr .lang-nl,
 body.lang-fr .lang-sv,
-body.lang-fr .lang-bg { display: none !important; }
+body.lang-fr .lang-bg,
+body.lang-fr .lang-it,
+body.lang-fr .lang-ru { display: none !important; }
 
 body.lang-en-ca .lang-en:has(~ .lang-en-ca),
 body.lang-en-ca .lang-en-ca ~ .lang-en,
@@ -201,7 +207,9 @@ body.lang-en-ca .lang-fr,
 body.lang-en-ca .lang-fr-eu,
 body.lang-en-ca .lang-nl,
 body.lang-en-ca .lang-sv,
-body.lang-en-ca .lang-bg { display: none !important; }
+body.lang-en-ca .lang-bg,
+body.lang-en-ca .lang-it,
+body.lang-en-ca .lang-ru { display: none !important; }
 
 body.lang-fr-eu .lang-en:has(~ .lang-fr-eu),
 body.lang-fr-eu .lang-fr-eu ~ .lang-en,
@@ -210,7 +218,9 @@ body.lang-fr-eu .lang-fr,
 body.lang-fr-eu .lang-en-ca,
 body.lang-fr-eu .lang-nl,
 body.lang-fr-eu .lang-sv,
-body.lang-fr-eu .lang-bg { display: none !important; }
+body.lang-fr-eu .lang-bg,
+body.lang-fr-eu .lang-it,
+body.lang-fr-eu .lang-ru { display: none !important; }
 
 body.lang-nl .lang-en:has(~ .lang-nl),
 body.lang-nl .lang-nl ~ .lang-en,
@@ -219,7 +229,9 @@ body.lang-nl .lang-fr,
 body.lang-nl .lang-en-ca,
 body.lang-nl .lang-fr-eu,
 body.lang-nl .lang-sv,
-body.lang-nl .lang-bg { display: none !important; }
+body.lang-nl .lang-bg,
+body.lang-nl .lang-it,
+body.lang-nl .lang-ru { display: none !important; }
 
 body.lang-sv .lang-en:has(~ .lang-sv),
 body.lang-sv .lang-sv ~ .lang-en,
@@ -228,7 +240,9 @@ body.lang-sv .lang-fr,
 body.lang-sv .lang-en-ca,
 body.lang-sv .lang-fr-eu,
 body.lang-sv .lang-nl,
-body.lang-sv .lang-bg { display: none !important; }
+body.lang-sv .lang-bg,
+body.lang-sv .lang-it,
+body.lang-sv .lang-ru { display: none !important; }
 
 body.lang-bg .lang-en:has(~ .lang-bg),
 body.lang-bg .lang-bg ~ .lang-en,
@@ -237,7 +251,31 @@ body.lang-bg .lang-fr,
 body.lang-bg .lang-en-ca,
 body.lang-bg .lang-fr-eu,
 body.lang-bg .lang-nl,
-body.lang-bg .lang-sv { display: none !important; }
+body.lang-bg .lang-sv,
+body.lang-bg .lang-it,
+body.lang-bg .lang-ru { display: none !important; }
+
+body.lang-it .lang-en:has(~ .lang-it),
+body.lang-it .lang-it ~ .lang-en,
+body.lang-it .lang-es,
+body.lang-it .lang-fr,
+body.lang-it .lang-en-ca,
+body.lang-it .lang-fr-eu,
+body.lang-it .lang-nl,
+body.lang-it .lang-sv,
+body.lang-it .lang-bg,
+body.lang-it .lang-ru { display: none !important; }
+
+body.lang-ru .lang-en:has(~ .lang-ru),
+body.lang-ru .lang-ru ~ .lang-en,
+body.lang-ru .lang-es,
+body.lang-ru .lang-fr,
+body.lang-ru .lang-en-ca,
+body.lang-ru .lang-fr-eu,
+body.lang-ru .lang-nl,
+body.lang-ru .lang-sv,
+body.lang-ru .lang-bg,
+body.lang-ru .lang-it { display: none !important; }
 
 /* Segmented / Compact Language Switcher for Dashboards (Sidebar & Topbar) */
 .dashboard-lang-switch {
@@ -316,7 +354,7 @@ body.lang-bg .lang-sv { display: none !important; }
 }
 
 body.lang-en .dashboard-lang-switch__opt[data-set-lang="en"],
-body:not(.lang-es):not(.lang-fr):not(.lang-en-ca):not(.lang-fr-eu):not(.lang-nl):not(.lang-sv):not(.lang-bg) .dashboard-lang-switch__opt[data-set-lang="en"],
+body:not(.lang-es):not(.lang-fr):not(.lang-en-ca):not(.lang-fr-eu):not(.lang-nl):not(.lang-sv):not(.lang-bg):not(.lang-it):not(.lang-ru) .dashboard-lang-switch__opt[data-set-lang="en"],
 body.lang-es .dashboard-lang-switch__opt[data-set-lang="es"] {
   background: #0A89F6;
   color: #ffffff;
@@ -769,8 +807,10 @@ body.lang-fr-eu .lang-flag-svg .flag-fr-eu { display: inline-block; }
 body.lang-nl    .lang-flag-svg .flag-nl    { display: inline-block; }
 body.lang-sv    .lang-flag-svg .flag-sv    { display: inline-block; }
 body.lang-bg    .lang-flag-svg .flag-bg    { display: inline-block; }
+body.lang-it    .lang-flag-svg .flag-it    { display: inline-block; }
+body.lang-ru    .lang-flag-svg .flag-ru    { display: inline-block; }
 /* Default before JS loads: show US flag only if no language class is on body */
-body:not(.lang-es):not(.lang-fr):not(.lang-en-ca):not(.lang-fr-eu):not(.lang-nl):not(.lang-sv):not(.lang-bg) .lang-flag-svg .flag-en { display: inline-block; }
+body:not(.lang-es):not(.lang-fr):not(.lang-en-ca):not(.lang-fr-eu):not(.lang-nl):not(.lang-sv):not(.lang-bg):not(.lang-it):not(.lang-ru) .lang-flag-svg .flag-en { display: inline-block; }
 
 .lang-selector-btn .lang-code {
   font-size: 0.72rem;
