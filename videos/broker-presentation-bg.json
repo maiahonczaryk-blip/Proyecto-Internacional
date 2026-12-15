@@ -1,0 +1,23 @@
+{
+ "id": "broker-presentation-bg",
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "duration": 128.176,
+ "card": {
+  "x": 120,
+  "y": 740,
+  "w": 1080,
+  "h": 210,
+  "r": 26,
+  "t0": 120.616,
+  "animDur": 0.75,
+  "dist": 46
+ },
+ "sceneEnd": 123.826,
+ "wipe": {
+  "trans": 0.8,
+  "skew": 300,
+  "ext": 460
+ }
+}

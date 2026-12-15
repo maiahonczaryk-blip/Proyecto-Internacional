@@ -63,6 +63,36 @@ LAB_IDS = {
     "brokers_fr": "broker-presentation-fr",
     "realtor_fr": "realtor-presentation-fr",
     "ambassador_fr": "ambassador-presentation-fr",
+    # Versiones en holandés ("-nl")
+    "overview_nl": "what-is-the-spain-connection-nl",
+    "guide_nl": "buyers-guide-nl",
+    "brokers_nl": "broker-presentation-nl",
+    "realtor_nl": "realtor-presentation-nl",
+    "ambassador_nl": "ambassador-presentation-nl",
+    # Versiones en ruso ("-ru")
+    "overview_ru": "what-is-the-spain-connection-ru",
+    "guide_ru": "buyers-guide-ru",
+    "brokers_ru": "broker-presentation-ru",
+    "realtor_ru": "realtor-presentation-ru",
+    "ambassador_ru": "ambassador-presentation-ru",
+    # Versiones en búlgaro ("-bg")
+    "overview_bg": "what-is-the-spain-connection-bg",
+    "guide_bg": "buyers-guide-bg",
+    "brokers_bg": "broker-presentation-bg",
+    "realtor_bg": "realtor-presentation-bg",
+    "ambassador_bg": "ambassador-presentation-bg",
+    # Versiones en italiano ("-it")
+    "overview_it": "what-is-the-spain-connection-it",
+    "guide_it": "buyers-guide-it",
+    "brokers_it": "broker-presentation-it",
+    "realtor_it": "realtor-presentation-it",
+    "ambassador_it": "ambassador-presentation-it",
+    # Versiones en sueco ("-sv")
+    "overview_sv": "what-is-the-spain-connection-sv",
+    "guide_sv": "buyers-guide-sv",
+    "brokers_sv": "broker-presentation-sv",
+    "realtor_sv": "realtor-presentation-sv",
+    "ambassador_sv": "ambassador-presentation-sv",
 }
 LAB_DIR = os.path.join(motor.ROOT, "videos")
 

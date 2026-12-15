@@ -5,7 +5,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  // ── Language Selector (8 idiomas: EN, ES, FR-CA, EN-CA, FR-EU, NL, SV, BG) ──
+  // ── Language Selector (10 idiomas: EN, ES, FR-CA, EN-CA, FR-EU, NL, SV, BG, IT, RU) ──
   const body = document.body;
   let currentLang = 'en';
   const LANG_STORAGE_KEY = 'remax_lang';
@@ -18,7 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'fr-eu': { code: 'FR',    htmlLang: 'fr' },
     nl:      { code: 'NL',    htmlLang: 'nl' },
     sv:      { code: 'SV',    htmlLang: 'sv' },
-    bg:      { code: 'BG',    htmlLang: 'bg' }
+    bg:      { code: 'BG',    htmlLang: 'bg' },
+    it:      { code: 'IT',    htmlLang: 'it' },
+    ru:      { code: 'RU',    htmlLang: 'ru' }
   };
   const ALL_BODY_LANG_CLASSES = Object.keys(langConfig).map(k => 'lang-' + k);
 
@@ -179,6 +181,8 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (bl.startsWith('nl')) lang = 'nl';
         else if (bl.startsWith('sv')) lang = 'sv';
         else if (bl.startsWith('bg')) lang = 'bg';
+        else if (bl.startsWith('it')) lang = 'it';
+        else if (bl.startsWith('ru')) lang = 'ru';
       }
     } catch(e) { lang = 'en'; }
 
@@ -306,6 +310,36 @@ document.addEventListener('DOMContentLoaded', () => {
         'webinar-lastName': 'Димитров',
         'webinar-email': 'georgi@primer.bg',
         'webinar-phone': '+359 88 812 3456'
+      },
+      it: {
+        'first-name': 'Marco',
+        'last-name': 'Rossi',
+        'email': 'marco.rossi@esempio.it',
+        'phone': '+39 333 123 4567',
+        'referral-firstName': 'Marco',
+        'referral-lastName': 'Rossi',
+        'referral-email': 'marco.rossi@esempio.it',
+        'referral-phone': '+39 333 123 4567',
+        'referral-country': 'Italia',
+        'webinar-firstName': 'Marco',
+        'webinar-lastName': 'Rossi',
+        'webinar-email': 'marco.rossi@esempio.it',
+        'webinar-phone': '+39 333 123 4567'
+      },
+      ru: {
+        'first-name': 'Александр',
+        'last-name': 'Иванов',
+        'email': 'alex@example.com',
+        'phone': '+34 600 123 456',
+        'referral-firstName': 'Александр',
+        'referral-lastName': 'Иванов',
+        'referral-email': 'alex@example.com',
+        'referral-phone': '+34 600 123 456',
+        'referral-country': 'Международный',
+        'webinar-firstName': 'Александр',
+        'webinar-lastName': 'Иванов',
+        'webinar-email': 'alex@example.com',
+        'webinar-phone': '+34 600 123 456'
       }
     };
     Object.entries(placeholders[lang] || {}).forEach(([id, placeholder]) => {

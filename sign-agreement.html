@@ -160,8 +160,13 @@
     .muted { color: var(--muted); font-size: 0.84rem; }
 
     /* Language visibility */
-    body.lang-mode-es .lang-en { display: none !important; }
-    body.lang-mode-en .lang-es { display: none !important; }
+    body.lang-mode-es .lang-en, body.lang-mode-es .lang-nl, body.lang-mode-es .lang-ru, body.lang-mode-es .lang-bg, body.lang-mode-es .lang-it, body.lang-mode-es .lang-sv, body.lang-mode-es .lang-fr, body.lang-mode-es .lang-fr-eu { display: none !important; }
+    body.lang-mode-en .lang-es, body.lang-mode-en .lang-nl, body.lang-mode-en .lang-ru, body.lang-mode-en .lang-bg, body.lang-mode-en .lang-it, body.lang-mode-en .lang-sv, body.lang-mode-en .lang-fr, body.lang-mode-en .lang-fr-eu { display: none !important; }
+    body.lang-mode-nl .lang-en:has(~ .lang-nl), body.lang-mode-nl .lang-nl ~ .lang-en, body.lang-mode-nl .lang-es, body.lang-mode-nl .lang-ru, body.lang-mode-nl .lang-bg, body.lang-mode-nl .lang-it, body.lang-mode-nl .lang-sv, body.lang-mode-nl .lang-fr, body.lang-mode-nl .lang-fr-eu { display: none !important; }
+    body.lang-mode-ru .lang-en:has(~ .lang-ru), body.lang-mode-ru .lang-ru ~ .lang-en, body.lang-mode-ru .lang-es, body.lang-mode-ru .lang-nl, body.lang-mode-ru .lang-bg, body.lang-mode-ru .lang-it, body.lang-mode-ru .lang-sv, body.lang-mode-ru .lang-fr, body.lang-mode-ru .lang-fr-eu { display: none !important; }
+    body.lang-mode-bg .lang-en:has(~ .lang-bg), body.lang-mode-bg .lang-bg ~ .lang-en, body.lang-mode-bg .lang-es, body.lang-mode-bg .lang-nl, body.lang-mode-bg .lang-ru, body.lang-mode-bg .lang-it, body.lang-mode-bg .lang-sv, body.lang-mode-bg .lang-fr, body.lang-mode-bg .lang-fr-eu { display: none !important; }
+    body.lang-mode-it .lang-en:has(~ .lang-it), body.lang-mode-it .lang-it ~ .lang-en, body.lang-mode-it .lang-es, body.lang-mode-it .lang-nl, body.lang-mode-it .lang-ru, body.lang-mode-it .lang-bg, body.lang-mode-it .lang-sv, body.lang-mode-it .lang-fr, body.lang-mode-it .lang-fr-eu { display: none !important; }
+    body.lang-mode-sv .lang-en:has(~ .lang-sv), body.lang-mode-sv .lang-sv ~ .lang-en, body.lang-mode-sv .lang-es, body.lang-mode-sv .lang-nl, body.lang-mode-sv .lang-ru, body.lang-mode-sv .lang-bg, body.lang-mode-sv .lang-it, body.lang-mode-sv .lang-fr, body.lang-mode-sv .lang-fr-eu { display: none !important; }
 
     /* Toast & Modal for App.utils */
     .toast-container {
@@ -262,9 +267,14 @@
         <img src="LOGO_NUEVO_REMAX_Inmomás_RGB_AZUL-01.png" alt="RE/MAX Inmomás" onerror="this.style.display='none'">
         <span>The Spain Connection · E-Signature</span>
       </div>
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" id="btn-lang-es" class="lang-btn active" onclick="setPageLang('es')">🇪🇸 Español</button>
-        <button type="button" id="btn-lang-en" class="lang-btn" onclick="setPageLang('en')">🇺🇸 English</button>
+      <div class="lang-switch" role="group" aria-label="Language" style="flex-wrap:wrap;">
+        <button type="button" id="btn-lang-es" class="lang-btn active" onclick="setPageLang('es')">🇪🇸 ES</button>
+        <button type="button" id="btn-lang-en" class="lang-btn" onclick="setPageLang('en')">🇺🇸 EN</button>
+        <button type="button" id="btn-lang-nl" class="lang-btn" onclick="setPageLang('nl')">🇳🇱 NL</button>
+        <button type="button" id="btn-lang-ru" class="lang-btn" onclick="setPageLang('ru')">🇷🇺 RU</button>
+        <button type="button" id="btn-lang-bg" class="lang-btn" onclick="setPageLang('bg')">🇧🇬 BG</button>
+        <button type="button" id="btn-lang-it" class="lang-btn" onclick="setPageLang('it')">🇮🇹 IT</button>
+        <button type="button" id="btn-lang-sv" class="lang-btn" onclick="setPageLang('sv')">🇸🇪 SV</button>
       </div>
     </header>
 
@@ -289,7 +299,9 @@
   <script src="js/notifications.js?v=20261203_v3"></script>
   <script src="js/firebase-config.js?v=20261119_v4"></script>
   <script src="js/utils.js?v=20261203_v3"></script>
-  <script src="js/referral-agreement.js?v=20261203_v3"></script>
+  <script src="js/referral-agreement-i18n.js?v=20261215_v1"></script>
+  <script src="js/referral-agreement.js?v=20261215_v1"></script>
+  <script src="js/portal-i18n.js?v=20261215_v1"></script>
 
   <script>
     (function () {
@@ -306,13 +318,16 @@
       let isDrawing = false;
 
       window.setPageLang = function (lang) {
-        const clean = lang === 'en' ? 'en' : 'es';
-        document.body.classList.remove('lang-mode-es', 'lang-mode-en');
-        document.body.classList.add('lang-mode-' + clean);
-        const btnEs = document.getElementById('btn-lang-es');
-        const btnEn = document.getElementById('btn-lang-en');
-        if (btnEs) btnEs.classList.toggle('active', clean === 'es');
-        if (btnEn) btnEn.classList.toggle('active', clean === 'en');
+        const VALID = ['es', 'en', 'nl', 'ru', 'bg', 'it', 'sv'];
+        const clean = VALID.includes(lang) ? lang : 'es';
+        VALID.forEach(l => {
+          document.body.classList.remove('lang-mode-' + l, 'lang-' + l);
+          const btn = document.getElementById('btn-lang-' + l);
+          if (btn) btn.classList.toggle('active', clean === l);
+        });
+        document.body.classList.add('lang-mode-' + clean, 'lang-' + clean);
+        try { localStorage.setItem('remax_lang', clean); } catch (_) {}
+        if (typeof refreshContractIframe === 'function') refreshContractIframe();
       };
 
       function esc(val) {

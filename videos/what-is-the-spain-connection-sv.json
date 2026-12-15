@@ -1,0 +1,23 @@
+{
+ "id": "what-is-the-spain-connection-sv",
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "duration": 139.24,
+ "card": {
+  "x": 120,
+  "y": 660,
+  "w": 1000,
+  "h": 240,
+  "r": 26,
+  "t0": 127.762,
+  "animDur": 0.75,
+  "dist": 46
+ },
+ "sceneEnd": 134.89,
+ "wipe": {
+  "trans": 0.8,
+  "skew": 300,
+  "ext": 460
+ }
+}

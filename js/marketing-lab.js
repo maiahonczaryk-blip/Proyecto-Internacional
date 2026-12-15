@@ -17,7 +17,7 @@ window.App = window.App || {};
 
 App.marketingLab = (function() {
 
-  const TEMPLATE_VERSION = '20261209_ml2';
+  const TEMPLATE_VERSION = '20261215_ml4';
   const DEFAULT_WEBSITE = 'remaxinmomas.com';
 
   const COLORS = {
@@ -57,6 +57,51 @@ App.marketingLab = (function() {
       partner: 'Partenaire Officiel',
       agent_inmomas: 'Conseiller Immobilier · Division Internationale',
       admin: 'Direction Internationale'
+    },
+    nl: {
+      embajador: 'Internationaal Ambassadeur',
+      broker: 'Makelaarskantoor / Broker',
+      realtor: 'Makelaar / Vastgoedadviseur',
+      colaborador: 'Officieel Partner',
+      partner: 'Officieel Partner',
+      agent_inmomas: 'Vastgoedadviseur · Internationale Divisie',
+      admin: 'Internationale Directie'
+    },
+    ru: {
+      embajador: 'Международный Посол',
+      broker: 'Брокер / Агентство недвижимости',
+      realtor: 'Риелтор / Агент по недвижимости',
+      colaborador: 'Официальный партнёр',
+      partner: 'Официальный партнёр',
+      agent_inmomas: 'Консультант · Международный отдел',
+      admin: 'Международный департамент'
+    },
+    bg: {
+      embajador: 'Международен Посланик',
+      broker: 'Агенция за недвижими имоти / Брокер',
+      realtor: 'Брокер недвижими имоти',
+      colaborador: 'Официален партньор',
+      partner: 'Официален партньор',
+      agent_inmomas: 'Консултант · Международен отдел',
+      admin: 'Международна дирекция'
+    },
+    it: {
+      embajador: 'Ambasciatore Internazionale',
+      broker: 'Agenzia Immobiliare / Broker',
+      realtor: 'Agente Immobiliare / Consulente',
+      colaborador: 'Partner Ufficiale',
+      partner: 'Partner Ufficiale',
+      agent_inmomas: 'Consulente · Divisione Internazionale',
+      admin: 'Direzione Internazionale'
+    },
+    sv: {
+      embajador: 'Internationell Ambassadör',
+      broker: 'Mäklarbyrå / Broker',
+      realtor: 'Fastighetsmäklare',
+      colaborador: 'Officiell Partner',
+      partner: 'Officiell Partner',
+      agent_inmomas: 'Fastighetsrådgivare · Internationell Avdelning',
+      admin: 'Internationell Ledning'
     }
   };
 
@@ -84,6 +129,46 @@ App.marketingLab = (function() {
       cardLabelSpain: 'VOTRE CONTACT EN ESPAGNE',
       cardLabelPartner: 'VOTRE CONSEILLER DÉDIÉ',
       phoneLabel: 'Tél.'
+    },
+    nl: {
+      label: '🇳🇱 Nederlands',
+      file: 'pdfs/Nieuwbouw_Dossier_Kansen_NL.pdf',
+      fileName: 'Nieuwbouw_Dossier_Kansen_NL',
+      cardLabelSpain: 'UW CONTACT IN SPANJE',
+      cardLabelPartner: 'UW VERTROUWDE ADVISEUR',
+      phoneLabel: 'Tel.'
+    },
+    ru: {
+      label: '🇷🇺 Русский',
+      file: 'pdfs/Katalog_Novostroek_Ispaniya_RU.pdf',
+      fileName: 'Katalog_Novostroek_Ispaniya_RU',
+      cardLabelSpain: 'ВАШ КОНТАКТ В ИСПАНИИ',
+      cardLabelPartner: 'ВАШ ПЕРСОНАЛЬНЫЙ КОНСУЛЬТАНТ',
+      phoneLabel: 'Тел.'
+    },
+    bg: {
+      label: '🇧🇬 Български',
+      file: 'pdfs/Katalog_Novo_Stroitelstvo_BG.pdf',
+      fileName: 'Katalog_Novo_Stroitelstvo_BG',
+      cardLabelSpain: 'ВАШИЯТ КОНТАКТ В ИСПАНИЯ',
+      cardLabelPartner: 'ВАШИЯТ ДОВЕРЕН КОНСУЛТАНТ',
+      phoneLabel: 'Тел.'
+    },
+    it: {
+      label: '🇮🇹 Italiano',
+      file: 'pdfs/Dossier_Nuove_Costruzioni_IT.pdf',
+      fileName: 'Dossier_Nuove_Costruzioni_IT',
+      cardLabelSpain: 'IL TUO CONTATTO IN SPAGNA',
+      cardLabelPartner: 'IL TUO CONSULENTE DEDICATO',
+      phoneLabel: 'Tel.'
+    },
+    sv: {
+      label: '🇸🇪 Svenska',
+      file: 'pdfs/Nyproduktion_Dossier_Spanien_SV.pdf',
+      fileName: 'Nyproduktion_Dossier_Spanien_SV',
+      cardLabelSpain: 'DIN KONTAKT I SPANIEN',
+      cardLabelPartner: 'DIN RÅDGIVARE',
+      phoneLabel: 'Tel.'
     }
   };
 
@@ -116,6 +201,31 @@ App.marketingLab = (function() {
           label: '🇫🇷 Français',
           file: 'pdfs/Presentacion_Spain_Connection_Embajadores_FR.pdf',
           fileName: 'Presentation_Commerciale_Ambassadeurs_FR'
+        },
+        nl: {
+          label: '🇳🇱 Nederlands',
+          file: 'pdfs/Presentacion_Spain_Connection_Embajadores_NL.pdf',
+          fileName: 'Commerciele_Presentatie_Ambassadeurs_NL'
+        },
+        ru: {
+          label: '🇷🇺 Русский',
+          file: 'pdfs/Presentacion_Spain_Connection_Embajadores_RU.pdf',
+          fileName: 'Prezentatsiya_Posly_RU'
+        },
+        bg: {
+          label: '🇧🇬 Български',
+          file: 'pdfs/Presentacion_Spain_Connection_Embajadores_BG.pdf',
+          fileName: 'Prezentatsiya_Poslanitsi_BG'
+        },
+        it: {
+          label: '🇮🇹 Italiano',
+          file: 'pdfs/Presentacion_Spain_Connection_Embajadores_IT.pdf',
+          fileName: 'Presentazione_Commerciale_Ambasciatori_IT'
+        },
+        sv: {
+          label: '🇸🇪 Svenska',
+          file: 'pdfs/Presentacion_Spain_Connection_Embajadores_SV.pdf',
+          fileName: 'Kommersiell_Presentation_Ambassadorer_SV'
         }
       }
     },
@@ -147,6 +257,31 @@ App.marketingLab = (function() {
           label: '🇫🇷 Français',
           file: 'pdfs/Presentacion_Spain_Connection_Brokers_FR.pdf',
           fileName: 'Presentation_Commerciale_Agences_Brokers_FR'
+        },
+        nl: {
+          label: '🇳🇱 Nederlands',
+          file: 'pdfs/Presentacion_Spain_Connection_Brokers_NL.pdf',
+          fileName: 'Commerciele_Presentatie_Makelaarskantoren_NL'
+        },
+        ru: {
+          label: '🇷🇺 Русский',
+          file: 'pdfs/Presentacion_Spain_Connection_Brokers_RU.pdf',
+          fileName: 'Prezentatsiya_Brokery_Agentstva_RU'
+        },
+        bg: {
+          label: '🇧🇬 Български',
+          file: 'pdfs/Presentacion_Spain_Connection_Brokers_BG.pdf',
+          fileName: 'Prezentatsiya_Agencii_Brokery_BG'
+        },
+        it: {
+          label: '🇮🇹 Italiano',
+          file: 'pdfs/Presentacion_Spain_Connection_Brokers_IT.pdf',
+          fileName: 'Presentazione_Commerciale_Agenzie_Broker_IT'
+        },
+        sv: {
+          label: '🇸🇪 Svenska',
+          file: 'pdfs/Presentacion_Spain_Connection_Brokers_SV.pdf',
+          fileName: 'Kommersiell_Presentation_Maklarbyraer_SV'
         }
       }
     },
@@ -178,6 +313,31 @@ App.marketingLab = (function() {
           label: '🇫🇷 Français',
           file: 'pdfs/Presentacion_Spain_Connection_Agentes_FR.pdf',
           fileName: 'Presentation_Commerciale_Conseillers_Mandataires_FR'
+        },
+        nl: {
+          label: '🇳🇱 Nederlands',
+          file: 'pdfs/Presentacion_Spain_Connection_Agentes_NL.pdf',
+          fileName: 'Commerciele_Presentatie_Makelaars_NL'
+        },
+        ru: {
+          label: '🇷🇺 Русский',
+          file: 'pdfs/Presentacion_Spain_Connection_Agentes_RU.pdf',
+          fileName: 'Prezentatsiya_Agenty_Rieltory_RU'
+        },
+        bg: {
+          label: '🇧🇬 Български',
+          file: 'pdfs/Presentacion_Spain_Connection_Agentes_BG.pdf',
+          fileName: 'Prezentatsiya_Brokery_BG'
+        },
+        it: {
+          label: '🇮🇹 Italiano',
+          file: 'pdfs/Presentacion_Spain_Connection_Agentes_IT.pdf',
+          fileName: 'Presentazione_Commerciale_Agenti_IT'
+        },
+        sv: {
+          label: '🇸🇪 Svenska',
+          file: 'pdfs/Presentacion_Spain_Connection_Agentes_SV.pdf',
+          fileName: 'Kommersiell_Presentation_Maklare_SV'
         }
       }
     }
@@ -214,8 +374,13 @@ App.marketingLab = (function() {
 
   function getDefaultContentLang() {
     const cl = document.body.classList;
+    if (cl.contains('lang-nl')) return 'nl';
+    if (cl.contains('lang-ru')) return 'ru';
+    if (cl.contains('lang-bg')) return 'bg';
+    if (cl.contains('lang-it')) return 'it';
+    if (cl.contains('lang-sv')) return 'sv';
     if (cl.contains('lang-fr') || cl.contains('lang-fr-eu')) return 'fr';
-    if (cl.contains('lang-en') || cl.contains('lang-en-ca') || cl.contains('lang-nl') || cl.contains('lang-sv') || cl.contains('lang-bg')) return 'en';
+    if (cl.contains('lang-en') || cl.contains('lang-en-ca')) return 'en';
     return 'es';
   }
 
@@ -321,16 +486,16 @@ App.marketingLab = (function() {
   }
 
   function getEffectiveTitle(data, langKey) {
-    const pdfSafe = App.buyerGuide.pdfSafe;
     const map = ROLE_TITLES[langKey] || ROLE_TITLES.es;
     const fallback = langKey === 'fr'
       ? 'Conseiller Immobilier'
       : (langKey === 'en' ? 'Real Estate Advisor' : 'Asesor Inmobiliario');
     const defaultRole = map[data.role] || fallback;
-    const customTitle = pdfSafe(data.title);
+    const customTitle = String(data.title || '').trim();
     if (customTitle) return customTitle;
-    if (data.agencyName && !['agent_inmomas', 'admin'].includes(data.role)) {
-      return `${defaultRole} · ${pdfSafe(data.agencyName)}`;
+    const ag = String(data.agencyName || '').trim();
+    if (ag && !['agent_inmomas', 'admin'].includes(data.role)) {
+      return `${defaultRole} · ${ag}`;
     }
     return defaultRole;
   }
@@ -404,11 +569,46 @@ App.marketingLab = (function() {
       annots.push(ref);
     };
 
-    const drawText = (page, text, x, baselineTop, font, maxSize, maxWidth, color, opts = {}) => {
-      const t = App.buyerGuide.pdfSafe(text);
+    const drawText = async (page, text, x, baselineTop, font, maxSize, maxWidth, color, opts = {}) => {
+      const raw = String(text || '').trim();
+      if (!raw) return 0;
+      const H = page.getHeight();
+      const needsUnicode = /[^\u0020-\u00FF]/.test(raw);
+      if (needsUnicode && typeof document !== 'undefined') {
+        const isBold = font && font.name && /Bold/i.test(font.name);
+        const scale = 3;
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        let size = maxSize;
+        const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+        while (size > 6) {
+          ctx.font = `${isBold ? '700' : '400'} ${size * scale}px ${fontFamily}`;
+          if (ctx.measureText(raw).width / scale <= maxWidth) break;
+          size -= 0.25;
+        }
+        ctx.font = `${isBold ? '700' : '400'} ${size * scale}px ${fontFamily}`;
+        const m = ctx.measureText(raw);
+        const wPt = Math.min(maxWidth, Math.ceil(m.width / scale) + 2);
+        const hPt = Math.ceil(size * 1.35);
+        canvas.width = Math.max(2, Math.ceil(wPt * scale));
+        canvas.height = Math.max(2, Math.ceil(hPt * scale));
+        ctx.font = `${isBold ? '700' : '400'} ${size * scale}px ${fontFamily}`;
+        const r = Math.round((color.red || 0) * 255);
+        const g = Math.round((color.green || 0) * 255);
+        const b = Math.round((color.blue || 0) * 255);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.textBaseline = 'alphabetic';
+        const baselinePx = Math.round(size * 1.05 * scale);
+        ctx.fillText(raw, 0, baselinePx);
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        const pngImg = await pdfDoc.embedPng(await blob.arrayBuffer());
+        const descPt = hPt - size * 1.05;
+        page.drawImage(pngImg, { x, y: H - baselineTop - descPt, width: wPt, height: hPt });
+        return wPt;
+      }
+      const t = App.buyerGuide.pdfSafe(raw);
       if (!t) return 0;
       const size = fit(t, font, maxSize, maxWidth);
-      const H = page.getHeight();
       page.drawText(t, { x, y: H - baselineTop, size, font, color, ...opts });
       return font.widthOfTextAtSize(t, size);
     };
@@ -488,21 +688,21 @@ App.marketingLab = (function() {
     const webLabel = displayWebsiteLabel(data.website);
 
     backPage.drawRectangle({ x: tx, y: H - (K.top + 19), width: 22, height: 2.3, color: C(COLORS.orange) });
-    drawText(backPage, kicker, tx + 28, K.top + 20, fontBold, 7.5, upperMaxW - 28, C(COLORS.orange));
-    drawText(backPage, data.name, tx, K.top + 39, fontBold, 15.2, upperMaxW, C(COLORS.navy));
-    drawText(backPage, title, tx, K.top + 53, fontBold, 8.8, lowerMaxW, C(COLORS.blue));
+    await drawText(backPage, kicker, tx + 28, K.top + 20, fontBold, 7.5, upperMaxW - 28, C(COLORS.orange));
+    await drawText(backPage, data.name, tx, K.top + 39, fontBold, 15.2, upperMaxW, C(COLORS.navy));
+    await drawText(backPage, title, tx, K.top + 53, fontBold, 8.8, lowerMaxW, C(COLORS.blue));
 
     const phoneTxt = `${cfg.phoneLabel} ${data.mobile}`;
     const sepTxt = '   ·   ';
-    const wPhone = drawText(backPage, phoneTxt, tx, K.top + 70, fontBold, 9.4, lowerMaxW * 0.48, C(COLORS.navy));
+    const wPhone = await drawText(backPage, phoneTxt, tx, K.top + 70, fontBold, 9.4, lowerMaxW * 0.48, C(COLORS.navy));
     if (wPhone) addLink(backPage, tx, K.top + 60, wPhone, 12, phoneHref);
 
-    const wSep = drawText(backPage, sepTxt, tx + wPhone, K.top + 70, fontRegular, 9.4, 30, C(COLORS.slate));
+    const wSep = await drawText(backPage, sepTxt, tx + wPhone, K.top + 70, fontRegular, 9.4, 30, C(COLORS.slate));
     const mailX = tx + wPhone + wSep;
-    const wMail = drawText(backPage, data.email, mailX, K.top + 70, fontBold, 9.4, Math.max(80, lowerMaxW - wPhone - wSep), C(COLORS.navy));
+    const wMail = await drawText(backPage, data.email, mailX, K.top + 70, fontBold, 9.4, Math.max(80, lowerMaxW - wPhone - wSep), C(COLORS.navy));
     if (wMail) addLink(backPage, mailX, K.top + 60, wMail, 12, mailHref);
 
-    const wWeb = drawText(backPage, webLabel, tx, K.top + 84, fontRegular, 8.8, lowerMaxW, C(COLORS.slate));
+    const wWeb = await drawText(backPage, webLabel, tx, K.top + 84, fontRegular, 8.8, lowerMaxW, C(COLORS.slate));
     if (wWeb) addLink(backPage, tx, K.top + 75, wWeb, 11, webHref);
     addLink(backPage, ph.x, ph.top, ph.size, ph.size, mailHref);
 
@@ -628,23 +828,26 @@ App.marketingLab = (function() {
     const upperMaxW = Math.max(180, rightBadgesLeftX - tx - 12);
     const fullTextMaxW = B.x + B.width - tx - 20;
 
-    const kicker = lang === 'fr'
-      ? 'VOTRE LIEN DIRECT · THE SPAIN CONNECTION'
-      : (lang === 'en'
-        ? 'YOUR DIRECT CONNECTION · THE SPAIN CONNECTION'
-        : 'TU ENLACE DIRECTO CON THE SPAIN CONNECTION');
-    const subLine = lang === 'fr'
-      ? 'The Spain Connection · Division Internationale de RE/MAX Inmomás'
-      : (lang === 'en'
-        ? 'The Spain Connection · International Division of RE/MAX Inmomás'
-        : 'The Spain Connection · División Internacional de RE/MAX Inmomás');
+    const DECK_CARD_I18N = {
+      es: { kicker: 'TU ENLACE DIRECTO CON THE SPAIN CONNECTION', sub: 'The Spain Connection · División Internacional de RE/MAX Inmomás', phone: 'Tel.' },
+      en: { kicker: 'YOUR DIRECT CONNECTION · THE SPAIN CONNECTION', sub: 'The Spain Connection · International Division of RE/MAX Inmomás', phone: 'Phone' },
+      fr: { kicker: 'VOTRE LIEN DIRECT · THE SPAIN CONNECTION', sub: 'The Spain Connection · Division Internationale de RE/MAX Inmomás', phone: 'Tél.' },
+      nl: { kicker: 'UW DIRECTE VERBINDING · THE SPAIN CONNECTION', sub: 'The Spain Connection · Internationale Divisie van RE/MAX Inmomás', phone: 'Tel.' },
+      ru: { kicker: 'ВАШ ПРЯМОЙ КОНТАКТ · THE SPAIN CONNECTION', sub: 'The Spain Connection · Международный отдел RE/MAX Inmomás', phone: 'Тел.' },
+      bg: { kicker: 'ВАШАТА ДИРЕКТНА ВРЪЗКА · THE SPAIN CONNECTION', sub: 'The Spain Connection · Международен отдел на RE/MAX Inmomás', phone: 'Тел.' },
+      it: { kicker: 'IL TUO CONTATTO DIRETTO · THE SPAIN CONNECTION', sub: 'The Spain Connection · Divisione Internazionale di RE/MAX Inmomás', phone: 'Tel.' },
+      sv: { kicker: 'DIN DIREKTA KONTAKT · THE SPAIN CONNECTION', sub: 'The Spain Connection · Internationella Avdelningen på RE/MAX Inmomás', phone: 'Tel.' }
+    };
+    const dc = DECK_CARD_I18N[lang] || DECK_CARD_I18N.es;
+    const kicker = dc.kicker;
+    const subLine = dc.sub;
     const title = getEffectiveTitle(data, ROLE_TITLES[lang] ? lang : 'es');
-    const phoneLabel = lang === 'fr' ? 'Tél.' : (lang === 'en' ? 'Phone' : 'Tel.');
+    const phoneLabel = dc.phone;
 
-    drawText(lastPage, kicker, tx, B.top + 31, fontBold, 7.6, upperMaxW, C(COLORS.peach));
-    drawText(lastPage, data.name, tx, B.top + 54, fontBold, 16.8, upperMaxW, rgb(1, 1, 1));
-    drawText(lastPage, title, tx, B.top + 72, fontBold, 9.8, fullTextMaxW, C(COLORS.peach));
-    drawText(lastPage, subLine, tx, B.top + 88, fontRegular, 8.4, fullTextMaxW, C(COLORS.lightBlue));
+    await drawText(lastPage, kicker, tx, B.top + 31, fontBold, 7.6, upperMaxW, C(COLORS.peach));
+    await drawText(lastPage, data.name, tx, B.top + 54, fontBold, 16.8, upperMaxW, rgb(1, 1, 1));
+    await drawText(lastPage, title, tx, B.top + 72, fontBold, 9.8, fullTextMaxW, C(COLORS.peach));
+    await drawText(lastPage, subLine, tx, B.top + 88, fontRegular, 8.4, fullTextMaxW, C(COLORS.lightBlue));
 
     // Línea divisoria inferior
     const divTop = B.top + 124;
@@ -690,15 +893,15 @@ App.marketingLab = (function() {
 
     const phoneTxt = `${phoneLabel} ${data.mobile}`;
     const sepTxt = '   ·   ';
-    const wPhone = drawText(lastPage, phoneTxt, B.x + 20, B.top + 148, fontBold, 9.8, bottomMaxW * 0.46, rgb(1, 1, 1));
+    const wPhone = await drawText(lastPage, phoneTxt, B.x + 20, B.top + 148, fontBold, 9.8, bottomMaxW * 0.46, rgb(1, 1, 1));
     if (wPhone) addLink(lastPage, B.x + 20, B.top + 138, wPhone, 13, phoneHref);
 
-    const wSep = drawText(lastPage, sepTxt, B.x + 20 + wPhone, B.top + 148, fontRegular, 9.8, 28, C(COLORS.lightBlue));
+    const wSep = await drawText(lastPage, sepTxt, B.x + 20 + wPhone, B.top + 148, fontRegular, 9.8, 28, C(COLORS.lightBlue));
     const mailX = B.x + 20 + wPhone + wSep;
-    const wMail = drawText(lastPage, data.email, mailX, B.top + 148, fontBold, 9.8, Math.max(80, bottomMaxW - wPhone - wSep), rgb(1, 1, 1));
+    const wMail = await drawText(lastPage, data.email, mailX, B.top + 148, fontBold, 9.8, Math.max(80, bottomMaxW - wPhone - wSep), rgb(1, 1, 1));
     if (wMail) addLink(lastPage, mailX, B.top + 138, wMail, 13, mailHref);
 
-    const wWeb = drawText(lastPage, webLabel, B.x + 20, B.top + 165, fontRegular, 9.1, bottomMaxW, C(COLORS.peach));
+    const wWeb = await drawText(lastPage, webLabel, B.x + 20, B.top + 165, fontRegular, 9.1, bottomMaxW, C(COLORS.peach));
     if (wWeb) addLink(lastPage, B.x + 20, B.top + 155, wWeb, 12, webHref);
     addLink(lastPage, ph.x, ph.top, ph.size, ph.size, mailHref);
 
@@ -803,8 +1006,8 @@ App.marketingLab = (function() {
             </p>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span style="${pillStyle}">📘 <span class="lang-en">Buyer's Guide (4 langs)</span><span class="lang-es">Guía Comprador (4 idiomas)</span></span>
-              <span style="${pillStyle}">🏗️ <span class="lang-en">New-Build Dossier (ES/EN/FR)</span><span class="lang-es">Dossier Obra Nueva (ES/EN/FR)</span></span>
-              ${decks.length ? `<span style="${pillStyle}">📊 <span class="lang-en">${decks.length} Commercial ${decks.length === 1 ? 'Deck' : 'Decks'} (ES/EN/FR)</span><span class="lang-es">${decks.length} ${decks.length === 1 ? 'Presentación Comercial' : 'Presentaciones Comerciales'} (ES/EN/FR)</span></span>` : ''}
+              <span style="${pillStyle}">🏗️ <span class="lang-en">New-Build Dossier (8 Languages)</span><span class="lang-es">Dossier Obra Nueva (8 Idiomas)</span></span>
+              ${decks.length ? `<span style="${pillStyle}">📊 <span class="lang-en">${decks.length} Commercial ${decks.length === 1 ? 'Deck' : 'Decks'} (8 Languages)</span><span class="lang-es">${decks.length} ${decks.length === 1 ? 'Presentación Comercial' : 'Presentaciones Comerciales'} (8 Idiomas)</span></span>` : ''}
             </div>
           </div>
         </div>

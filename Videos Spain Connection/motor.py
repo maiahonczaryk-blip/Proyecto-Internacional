@@ -923,7 +923,7 @@ class Background:
 def norm(s):
     s = unicodedata.normalize("NFD", s.lower())
     s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    return re.sub(r"[^a-z0-9]", "", s)
+    return "".join(c for c in s if c.isalnum())
 
 
 def find_word(words, key):
