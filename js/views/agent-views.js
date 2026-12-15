@@ -680,9 +680,12 @@
         return;
       }
 
-      // Find referring realtor
-      const realtor = allUsers.find(u => u.id === client.referredBy);
-      const realtorName = realtor ? `${realtor.firstName} ${realtor.lastName}` : '—';
+      // Find referring partner (realtor, broker, colaborador, embajador)
+      const originInfo = (App.utils && App.utils.resolveClientOriginInfo)
+        ? App.utils.resolveClientOriginInfo(client, allUsers)
+        : null;
+      const realtor = allUsers.find(u => u.id === (client.referredBy || (originInfo && originInfo.referrerId) || client.brokerId || client.embajadorId));
+      const realtorName = realtor ? `${realtor.firstName || ''} ${realtor.lastName || ''}`.trim() : ((originInfo && originInfo.referrerName) || '—');
       const realtorAgency = realtor ? (realtor.agencyName || '—') : '—';
 
       const statusBadge = `<span class="badge ${App.utils.getStatusBadgeClass(client.status)}">${App.utils.getStatusLabel(client.status)}</span>`;
@@ -947,7 +950,46 @@
   }
 
   /* ── Add Client Manually Modal ── */
-  function showAddClientModal() {
+  async function showAddClientModal() {
+    currentUser = App.auth.getCurrentUser();
+    const isAgentInmomas = Boolean(currentUser && currentUser.role === 'agent_inmomas');
+
+    let partnerSelectHtml = '';
+    if (isAgentInmomas) {
+      if (!allUsers || allUsers.length === 0) {
+        try {
+          allUsers = await App.auth.getAllUsers();
+        } catch (err) {
+          console.warn('[Agent] Could not load users for partner dropdown:', err);
+          allUsers = [];
+        }
+      }
+      const freshMe = allUsers.find(u => u.id === currentUser.id) || currentUser;
+      const lookupMaps = App.utils && App.utils._buildUserLookupMaps ? App.utils._buildUserLookupMaps(allUsers) : null;
+      const umbrellaPartners = getLinkedPartners(allUsers, freshMe, lookupMaps)
+        .filter(u => u.status !== 'rejected');
+      const partnerOptsHtml = (App.utils && App.utils.buildUmbrellaPartnerOptionsHtml)
+        ? App.utils.buildUmbrellaPartnerOptionsHtml(umbrellaPartners)
+        : '';
+
+      partnerSelectHtml = `
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px;">
+          <label for="mc-partner-referrer" style="font-size: 0.8rem; font-weight: 700; color: #1e293b; display: block; margin-bottom: 4px;">
+            ☂️ Asignar a Broker / Agente / Colaborador / Embajador de tu paraguas (opcional)
+          </label>
+          <select id="mc-partner-referrer" class="form-input" style="margin-bottom: 4px;">
+            <option value="">— Cliente directo (sin referidor externo) —</option>
+            ${partnerOptsHtml}
+          </select>
+          <div style="font-size: 0.75rem; color: #64748b; line-height: 1.35;">
+            ${umbrellaPartners.length > 0
+              ? 'Si este cliente llegó a través de un broker, agente internacional, colaborador/a o embajador bajo tu paraguas que no lo registró, selecciónalo aquí para vincularlo a su red.'
+              : 'Aún no tienes brokers, agentes internacionales, colaboradores ni embajadores registrados bajo tu paraguas.'}
+          </div>
+        </div>
+      `;
+    }
+
     App.utils.showModal({
       title: '➕ Registrar Cliente Manualmente / Register Client Manually',
       body: `
@@ -972,6 +1014,7 @@
               <input type="tel" id="mc-phone" class="form-input" placeholder="+1 555 123 4567" style="margin-bottom: 0;">
             </div>
           </div>
+          ${partnerSelectHtml}
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
             <div>
               <label style="font-size: 0.8rem; font-weight: 600; color: #374151; display: block; margin-bottom: 4px;">Country</label>
@@ -1065,6 +1108,11 @@
     const saveBtn = document.getElementById('mc-save-btn');
     if (saveBtn) { saveBtn.disabled = true; saveBtn.style.opacity = '0.6'; }
 
+    const selectedPartnerId = document.getElementById('mc-partner-referrer')?.value || '';
+    const attribution = (selectedPartnerId && App.utils && App.utils.resolveClientPartnerAttribution)
+      ? App.utils.resolveClientPartnerAttribution(selectedPartnerId, allUsers)
+      : { referredBy: null, brokerId: null, embajadorId: null };
+
     try {
       await App.auth.addClientManually({
         firstName,
@@ -1079,7 +1127,10 @@
         notes: document.getElementById('mc-notes')?.value.trim() || '',
         needsUCI: document.getElementById('mc-partner-uci')?.checked || false,
         needsFuster: document.getElementById('mc-partner-fuster')?.checked || false,
-        needsHolidays: document.getElementById('mc-partner-holidays')?.checked || false
+        needsHolidays: document.getElementById('mc-partner-holidays')?.checked || false,
+        referredBy: attribution.referredBy,
+        brokerId: attribution.brokerId,
+        embajadorId: attribution.embajadorId
       });
 
       App.utils.closeModal();

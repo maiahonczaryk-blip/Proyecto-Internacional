@@ -963,6 +963,12 @@ App.views.tracking = (function() {
         : statusBadge;
       const assignedAgent = c.localAgentName || (allUsers.find(u => u.id === c.localAgentId)?.firstName ? `${allUsers.find(u => u.id === c.localAgentId).firstName} ${allUsers.find(u => u.id === c.localAgentId).lastName || ''}`.trim() : '');
       const agentLine = isAdmin && assignedAgent ? `<div class="trk-submeta">🇪🇸 Agente: <strong>${esc(assignedAgent)}</strong></div>` : '';
+      const originInfo = (App.utils && App.utils.resolveClientOriginInfo)
+        ? App.utils.resolveClientOriginInfo(c, allUsers, lookupMaps)
+        : null;
+      const partnerBadgeHtml = (originInfo && originInfo.referrerId && App.utils && App.utils.renderClientOriginTagBadge)
+        ? `<div style="margin-top:4px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">${App.utils.renderClientOriginTagBadge(c, allUsers, { maps: lookupMaps, compact: true, showUmbrellaSubBadge: true })}${originInfo.referrerName ? `<span class="trk-submeta" style="margin:0;"><strong>${esc(originInfo.referrerName)}</strong></span>` : ''}</div>`
+        : '';
 
       // Type badge / inline selector
       const typeCls = c.clientType === 'A'
@@ -1054,6 +1060,7 @@ App.views.tracking = (function() {
           <td>
             <button type="button" class="trk-person-name trk-person-link" onclick="App.views.tracking.openClientModal('${esc(c.id)}')" title="Clic para ver/editar Tipo, Temperatura y notas de seguimiento">${esc(fullName)}</button>
             <div class="trk-submeta">${esc(c.email || '—')}${c.phone ? ` · ${esc(c.phone)}` : ''}</div>
+            ${partnerBadgeHtml}
             ${agentLine}
           </td>
           <td>${phaseCellHtml}</td>
@@ -1408,6 +1415,7 @@ App.views.tracking = (function() {
   function openAddClientModal() {
     if (!canEditClients()) return;
     const isAdmin = currentUser && currentUser.role === 'admin';
+    const isAgentInmomas = currentUser && currentUser.role === 'agent_inmomas';
     const agents = isAdmin
       ? allUsers
           .filter(u => u.role === 'agent_inmomas' && (u.status === 'active' || u.status === 'approved'))
@@ -1423,6 +1431,37 @@ App.views.tracking = (function() {
            </select>
          </div>`
       : '';
+
+    let partnerSelectHtml = '';
+    if (isAgentInmomas || isAdmin) {
+      const freshMe = allUsers.find(u => u.id === currentUser.id) || currentUser;
+      const availablePartners = allUsers.filter(u => {
+        if (!B2B_ROLES.includes(u.role) || u.status === 'rejected') return false;
+        if (isAdmin) return true;
+        return isPartnerLinkedToAgent(u, freshMe, allUsers, lookupMaps);
+      });
+      const partnerOptsHtml = (App.utils && App.utils.buildUmbrellaPartnerOptionsHtml)
+        ? App.utils.buildUmbrellaPartnerOptionsHtml(availablePartners)
+        : '';
+      const partnerLabel = isAdmin
+        ? '☂️ Asignar a Broker / Agente / Colaborador / Embajador (opcional)'
+        : '☂️ Asignar a Broker / Agente / Colaborador / Embajador de tu paraguas (opcional)';
+      const partnerHint = availablePartners.length > 0
+        ? (isAdmin
+            ? 'Si este cliente llegó a través de un broker, agente internacional, colaborador/a o embajador, selecciónalo aquí para vincularlo a su red.'
+            : 'Si este cliente llegó a través de un broker, agente internacional, colaborador/a o embajador bajo tu paraguas que no lo registró, selecciónalo aquí para vincularlo a su red.')
+        : 'Aún no tienes brokers, agentes internacionales, colaboradores ni embajadores registrados bajo tu paraguas.';
+
+      partnerSelectHtml = `
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;">
+          <label class="trk-label" for="trk-new-partner">${partnerLabel}</label>
+          <select id="trk-new-partner" class="form-input" style="margin-bottom:4px;">
+            <option value="">— Cliente directo (sin referidor externo) —</option>
+            ${partnerOptsHtml}
+          </select>
+          <div style="font-size:0.74rem;color:#64748b;line-height:1.35;">${partnerHint}</div>
+        </div>`;
+    }
 
     App.utils.showModal({
       title: '➕ Cargar Nuevo Cliente — Seguimiento',
@@ -1454,6 +1493,7 @@ App.views.tracking = (function() {
               </div>
               ${agentSelectHtml}
             </div>
+            ${partnerSelectHtml}
           </div>
 
           <!-- 2. Clasificación, Fase en Pipeline y Temperatura -->
@@ -1582,6 +1622,11 @@ App.views.tracking = (function() {
       if (ag) localAgentName = `${ag.firstName || ''} ${ag.lastName || ''}`.trim() || ag.email || null;
     }
 
+    const selectedPartnerId = document.getElementById('trk-new-partner')?.value || '';
+    const attribution = (selectedPartnerId && App.utils && App.utils.resolveClientPartnerAttribution)
+      ? App.utils.resolveClientPartnerAttribution(selectedPartnerId, allUsers, lookupMaps)
+      : { referredBy: null, brokerId: null, embajadorId: null };
+
     const searchCriteria = {
       zones: (document.getElementById('trk-new-zones')?.value || '').trim(),
       propertyType: document.getElementById('trk-new-proptype')?.value || '',
@@ -1612,6 +1657,9 @@ App.views.tracking = (function() {
         temperatureSetAt,
         localAgentId: localAgentId || null,
         localAgentName,
+        referredBy: attribution.referredBy,
+        brokerId: attribution.brokerId,
+        embajadorId: attribution.embajadorId,
         interestArea: searchCriteria.zones,
         propertyType: searchCriteria.propertyType,
         budget: searchCriteria.budget,
