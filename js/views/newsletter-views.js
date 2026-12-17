@@ -1,7 +1,7 @@
 /* ============================================================
    The Spain Connection — Newsletter Admin Portal
    ============================================================
-   Dedicated portal for Dailet Espósito (dailet.esposito@remax.es)
+   Dedicated portal for Dailet Expósito (dailet.exposito@remax.es)
    and newsletter management:
      1) Unified Audience Database (Clients + Realtors, Brokers,
         Collaborators, Ambassadors) with subscription toggle,
@@ -1417,7 +1417,7 @@ App.views.newsletter = (function () {
               <strong style="color:#ffffff;font-size:13px;">The Spain Connection · RE/MAX Inmomás</strong><br>
               Alicante · Costa Blanca · España<br>
               <a href="https://thespainconnection.com" style="color:#0A89F6;text-decoration:none;">thespainconnection.com</a> ·
-              <a href="mailto:dailet.esposito@remax.es" style="color:#FE8933;text-decoration:none;">dailet.esposito@remax.es</a><br>
+              <a href="mailto:dailet.exposito@remax.es" style="color:#FE8933;text-decoration:none;">dailet.exposito@remax.es</a><br>
               <span style="font-size:11px;color:#64748B;display:block;margin-top:8px;">Recibes este correo porque estás suscripto a las comunicaciones de The Spain Connection.</span>
             </td>
           </tr>
@@ -1859,7 +1859,7 @@ App.views.newsletter = (function () {
         { type: 'illustration', illustrationKey: 'sun_waves', title: '¿Por qué miles de compradores internacionales eligen Alicante?', text: 'Más de 320 días de sol al año, ahorro del 40% al 60% en coste de vida frente a grandes metrópolis, Top 7 mundial en sanidad, Top 10 en seguridad y aeropuerto internacional a solo 15 minutos.' },
         { type: 'stats', items: [{ value: '320+', label: 'Días de Sol' }, { value: '40–60%', label: 'Ahorro de Vida' }, { value: '70%', label: 'Hipoteca UCI' }] },
         { type: 'card', imageKey: 'alicante_lifestyle', badge: 'ECOSISTEMA 360°', title: 'Te Acompañamos en Cada Paso Hasta la Entrega de Llaves', text: 'Búsqueda personalizada en Alicante, Playa de San Juan, Elche, Jávea y Moraira + Fuster & Associates (NIE y visados) + UCI (hipoteca no residentes) + Inmomás Holidays (5–8% rentabilidad).', meta: '📘 Disponible en Español, Inglés y Francés', ctaText: 'Descargar Guía del Comprador', ctaUrl: 'https://thespainconnection.com' },
-        { type: 'quote', quote: 'Comprar en España con el ecosistema adecuado convierte un sueño mediterráneo en una decisión segura, rentable y sin estrés.', author: 'Dailet Espósito · The Spain Connection (RE/MAX Inmomás)' }
+        { type: 'quote', quote: 'Comprar en España con el ecosistema adecuado convierte un sueño mediterráneo en una decisión segura, rentable y sin estrés.', author: 'Dailet Expósito · The Spain Connection (RE/MAX Inmomás)' }
       ],
       ctaText: 'Agendar Videollamada Informativa Gratuita',
       ctaUrl: 'https://thespainconnection.com',
@@ -2031,7 +2031,7 @@ App.views.newsletter = (function () {
     try {
       const html = compileNewsletterHtml(docState, true);
       const user = App.auth.getCurrentUser();
-      const senderName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Dailet Espósito';
+      const senderName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Dailet Expósito';
 
       await App.auth.saveNewsletter({
         subject: docState.subject,
@@ -2043,7 +2043,7 @@ App.views.newsletter = (function () {
         cadenceKey: activeSegment.cadenceKey || '',
         recipientCount: (activeSegment.emails || []).length,
         recipientEmails: activeSegment.emails || [],
-        sentBy: senderName || 'Dailet Espósito',
+        sentBy: senderName || 'Dailet Expósito',
         skipServerSend: true,
         skipEmailJS: true,
         manualBcc: true
@@ -2099,7 +2099,7 @@ App.views.newsletter = (function () {
     try {
       const html = compileNewsletterHtml(docState, true);
       const user = App.auth.getCurrentUser();
-      const senderName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Dailet Espósito';
+      const senderName = user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : 'Dailet Expósito';
 
       const result = await App.auth.saveNewsletter({
         subject: docState.subject,
@@ -2111,7 +2111,7 @@ App.views.newsletter = (function () {
         cadenceKey: activeSegment.cadenceKey || '',
         recipientCount: activeSegment.emails.length,
         recipientEmails: activeSegment.emails,
-        sentBy: senderName || 'Dailet Espósito'
+        sentBy: senderName || 'Dailet Expósito'
       });
 
       allHistory = await App.auth.getNewsletterHistory();

@@ -26,7 +26,7 @@ export default async function handler(req, res) {
       text = '',
       recipients = [],
       senderName = 'The Spain Connection · RE/MAX Inmomás',
-      replyTo = 'dailet.esposito@remax.es'
+      replyTo = 'dailet.exposito@remax.es'
     } = body;
 
     const cleanRecipients = Array.from(new Set(

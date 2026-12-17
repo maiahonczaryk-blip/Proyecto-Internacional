@@ -218,7 +218,8 @@ App.views.auth = {
         realtor:       { html: '🏠 Realtor', cls: 'badge badge--realtor' },
         agent_inmomas: { html: '🇪🇸 <span class="lang-en">RE/MAX Inmomás Agent</span><span class="lang-es">Agente RE/MAX Inmomás</span>', cls: 'badge badge--agent' },
         colaborador:   { html: '🤝 <span class="lang-en">Collaborator</span><span class="lang-es">Colaborador</span>', cls: 'badge badge--agent' },
-        partner:       { html: '🤝 Partner', cls: 'badge badge--blue' }
+        partner:       { html: '🤝 Partner', cls: 'badge badge--blue' },
+        newsletter:    { html: '📧 <span class="lang-en">Newsletter Admin</span><span class="lang-es">Admin Newsletters</span>', cls: 'badge badge--admin' }
       };
       const rCfg = roleMap[user.role] || { html: App.utils.escapeHtml((user.role || '').replace('_', ' ')), cls: 'badge badge--blue' };
       roleBadgeEl.className = rCfg.cls;
@@ -242,7 +243,7 @@ App.views.auth = {
     // Populate Broker Name only for roles that can report to a Broker (Realtors / Colaboradores)
     let resolvedParentBroker = null;
     const brokerGroupEl = document.getElementById('profile-broker-group') || (brokerEl ? brokerEl.parentElement : null);
-    if (brokerGroupEl && ['embajador', 'broker', 'admin', 'agent_inmomas', 'partner'].includes(user.role)) {
+    if (brokerGroupEl && ['embajador', 'broker', 'admin', 'agent_inmomas', 'partner', 'newsletter'].includes(user.role)) {
       brokerGroupEl.style.display = 'none';
     } else if (brokerEl) {
       if (brokerGroupEl) brokerGroupEl.style.display = '';

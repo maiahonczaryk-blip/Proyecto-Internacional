@@ -126,7 +126,7 @@ export default async function handler(req, res) {
       region ? `Origin Region/Market: ${region}` : '',
       `Language: ${langNames[language] || 'Spanish'}`,
       `Editorial Tone: ${tone}`,
-      `Topic / Instructions from Dailet Espósito: ${prompt || 'Monthly update from The Spain Connection about Mediterranean lifestyle, new-build opportunities on the Costa Blanca, and personalized advisory.'}`
+      `Topic / Instructions from Dailet Expósito: ${prompt || 'Monthly update from The Spain Connection about Mediterranean lifestyle, new-build opportunities on the Costa Blanca, and personalized advisory.'}`
     ].filter(Boolean).join('\n');
 
     let parsed = null;
