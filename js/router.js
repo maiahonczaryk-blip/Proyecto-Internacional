@@ -88,7 +88,7 @@ App.router = (function() {
     'partner/dashboard': { view: 'view-partner-dashboard', role: 'partner', sidebar: 'partner', title: 'Partner Dashboard' },
     'partner/marketing': { view: 'view-marketing-lab',     role: 'partner', sidebar: 'partner', title: 'Marketing Lab' },
 
-    // Newsletter Manager routes (Dailet Espósito — dedicated newsletter-only admin)
+    // Newsletter Manager routes (Dailet Expósito — dedicated newsletter-only admin)
     'newsletter/dashboard': { view: 'view-newsletter-database',  role: 'newsletter', sidebar: 'newsletter', title: 'Newsletter · Base de Datos' },
     'newsletter/studio':    { view: 'view-newsletter-studio',    role: 'newsletter', sidebar: 'newsletter', title: 'Newsletter · Estudio Visual & IA' },
     'newsletter/campaigns': { view: 'view-newsletter-campaigns', role: 'newsletter', sidebar: 'newsletter', title: 'Newsletter · Campañas y Frecuencias' }

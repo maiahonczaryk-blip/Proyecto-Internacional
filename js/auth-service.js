@@ -107,20 +107,20 @@ App.auth = (function() {
 
   function isNewsletterAdminProfile(email) {
     const emailLower = String(email || '').trim().toLowerCase();
-    return emailLower === 'dailet.esposito@remax.es';
+    return emailLower === 'dailet.exposito@remax.es' || emailLower === 'dailet.esposito@remax.es';
   }
 
   function buildNewsletterAdminProfile(uid, email, existing = {}) {
     const nowIso = new Date().toISOString();
     return {
       firstName: existing.firstName || 'Dailet',
-      lastName: existing.lastName || 'Espósito',
-      email: email || existing.email || 'dailet.esposito@remax.es',
+      lastName: existing.lastName || 'Expósito',
+      email: email || existing.email || 'dailet.exposito@remax.es',
       role: 'newsletter',
       status: 'active',
       agencyName: existing.agencyName || 'The Spain Connection / RE/MAX Inmomás',
       country: existing.country || 'Spain',
-      referralCode: existing.referralCode || `NWL-ESPOSITO-${String(uid || '0001').substring(0, 4)}`,
+      referralCode: existing.referralCode || `NWL-EXPOSITO-${String(uid || '0001').substring(0, 4)}`,
       createdAt: existing.createdAt || nowIso,
       updatedAt: nowIso
     };
@@ -440,7 +440,7 @@ App.auth = (function() {
       const finalReferralCode = isMaiaAccount
         ? getSuperAdminReferralCode(emailLower)
         : (isNewsletterAccount
-          ? `NWL-ESPOSITO-${uid.substring(0, 4)}`
+          ? `NWL-EXPOSITO-${uid.substring(0, 4)}`
           : `${getPrefixForRole(role)}-${lastName.toUpperCase()}-${uid.substring(0, 4)}`);
 
       // Resolve umbrella embajadorId from referrer (ID or referralCode) or selected broker
@@ -725,7 +725,7 @@ App.auth = (function() {
           const nameParts = (firebaseUser.displayName || '').split(' ');
           userData = buildNewsletterAdminProfile(firebaseUser.uid, firebaseUser.email, {
             firstName: nameParts[0] || 'Dailet',
-            lastName: nameParts.slice(1).join(' ') || 'Espósito'
+            lastName: nameParts.slice(1).join(' ') || 'Expósito'
           });
           await App.db.collection('users').doc(firebaseUser.uid).set(userData, { merge: true });
         } else {
@@ -918,7 +918,9 @@ App.auth = (function() {
         languages: languages,
         brokerId: brokerId || null,
         embajadorId: role === 'embajador' ? null : (data.embajadorId || null),
-        referralCode: `${role === 'admin' ? 'ADM' : (role === 'embajador' ? 'EMB' : (role === 'broker' ? 'BRK' : (role === 'agent_inmomas' ? 'LOC' : (role === 'colaborador' ? 'COL' : 'REA'))))}-${(finalLastName || 'USER').toUpperCase()}-${uid.substring(0, 4)}`,
+        referralCode: isNewsletterGoogle
+          ? `NWL-EXPOSITO-${uid.substring(0, 4)}`
+          : `${role === 'admin' ? 'ADM' : (role === 'embajador' ? 'EMB' : (role === 'broker' ? 'BRK' : (role === 'agent_inmomas' ? 'LOC' : (role === 'colaborador' ? 'COL' : 'REA'))))}-${(finalLastName || 'USER').toUpperCase()}-${uid.substring(0, 4)}`,
         profileImage: firebaseUser.photoURL || null,
         agreementSigned: false,
         agreementSignedAt: null,
