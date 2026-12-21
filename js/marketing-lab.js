@@ -17,7 +17,7 @@ window.App = window.App || {};
 
 App.marketingLab = (function() {
 
-  const TEMPLATE_VERSION = '20261215_ml4';
+  const TEMPLATE_VERSION = '20261221_dalia2';
   const DEFAULT_WEBSITE = 'remaxinmomas.com';
 
   const COLORS = {
@@ -166,6 +166,73 @@ App.marketingLab = (function() {
       label: '🇸🇪 Svenska',
       file: 'pdfs/Nyproduktion_Dossier_Spanien_SV.pdf',
       fileName: 'Nyproduktion_Dossier_Spanien_SV',
+      cardLabelSpain: 'DIN KONTAKT I SPANIEN',
+      cardLabelPartner: 'DIN RÅDGIVARE',
+      phoneLabel: 'Tel.'
+    }
+  };
+
+  const DALIA_DOSSIER_FILES = {
+    es: {
+      label: '🇪🇸 Español',
+      file: 'pdfs/Dossier_Dalia_Properties_ES.pdf',
+      fileName: 'Dossier_Dalia_Properties_ES',
+      cardLabelSpain: 'TU CONTACTO EN ESPAÑA',
+      cardLabelPartner: 'TU ASESOR DE CONFIANZA',
+      phoneLabel: 'Tel.'
+    },
+    en: {
+      label: '🇺🇸 English',
+      file: 'pdfs/Dossier_Dalia_Properties_EN.pdf',
+      fileName: 'Dossier_Dalia_Properties_EN',
+      cardLabelSpain: 'YOUR CONTACT IN SPAIN',
+      cardLabelPartner: 'YOUR TRUSTED ADVISOR',
+      phoneLabel: 'Phone'
+    },
+    fr: {
+      label: '🇫🇷 Français',
+      file: 'pdfs/Dossier_Dalia_Properties_FR.pdf',
+      fileName: 'Dossier_Dalia_Properties_FR',
+      cardLabelSpain: 'VOTRE CONTACT EN ESPAGNE',
+      cardLabelPartner: 'VOTRE CONSEILLER DÉDIÉ',
+      phoneLabel: 'Tél.'
+    },
+    nl: {
+      label: '🇳🇱 Nederlands',
+      file: 'pdfs/Dossier_Dalia_Properties_NL.pdf',
+      fileName: 'Dossier_Dalia_Properties_NL',
+      cardLabelSpain: 'UW CONTACT IN SPANJE',
+      cardLabelPartner: 'UW VERTROUWDE ADVISEUR',
+      phoneLabel: 'Tel.'
+    },
+    ru: {
+      label: '🇷🇺 Русский',
+      file: 'pdfs/Dossier_Dalia_Properties_RU.pdf',
+      fileName: 'Dossier_Dalia_Properties_RU',
+      cardLabelSpain: 'ВАШ КОНТАКТ В ИСПАНИИ',
+      cardLabelPartner: 'ВАШ ПЕРСОНАЛЬНЫЙ КОНСУЛЬТАНТ',
+      phoneLabel: 'Тел.'
+    },
+    bg: {
+      label: '🇧🇬 Български',
+      file: 'pdfs/Dossier_Dalia_Properties_BG.pdf',
+      fileName: 'Dossier_Dalia_Properties_BG',
+      cardLabelSpain: 'ВАШИЯТ КОНТАКТ В ИСПАНИЯ',
+      cardLabelPartner: 'ВАШИЯТ ДОВЕРЕН СЪВЕТНИК',
+      phoneLabel: 'Тел.'
+    },
+    it: {
+      label: '🇮🇹 Italiano',
+      file: 'pdfs/Dossier_Dalia_Properties_IT.pdf',
+      fileName: 'Dossier_Dalia_Properties_IT',
+      cardLabelSpain: 'IL TUO CONTATTO IN SPAGNA',
+      cardLabelPartner: 'IL TUO CONSULENTE DEDICATO',
+      phoneLabel: 'Tel.'
+    },
+    sv: {
+      label: '🇸🇪 Svenska',
+      file: 'pdfs/Dossier_Dalia_Properties_SV.pdf',
+      fileName: 'Dossier_Dalia_Properties_SV',
       cardLabelSpain: 'DIN KONTAKT I SPANIEN',
       cardLabelPartner: 'DIN RÅDGIVARE',
       phoneLabel: 'Tel.'
@@ -618,12 +685,12 @@ App.marketingLab = (function() {
 
   /* ---------- 1. Dossier de Obra Nueva PDF Generator (14 págs. 16:9) ---------- */
 
-  async function generateNewBuildDossierPdf(data, lang = 'es') {
+  async function generateNewBuildDossierPdf(data, lang = 'es', filesMap = DOSSIER_FILES, docPrefixMap = null) {
     const missing = App.buyerGuide.getMissing(data);
     if (missing.length) {
       throw new Error('Completa primero tu identidad profesional: ' + missing.map(m => m.es).join(', ') + '.');
     }
-    const cfg = DOSSIER_FILES[lang] || DOSSIER_FILES.es;
+    const cfg = filesMap[lang] || filesMap.es;
     const [PDFLib, templateBytes, circleBytes, agencyLogoObj] = await Promise.all([
       App.buyerGuide.loadPdfLib(),
       fetchBytes(cfg.file),
@@ -707,7 +774,9 @@ App.marketingLab = (function() {
     addLink(backPage, ph.x, ph.top, ph.size, ph.size, mailHref);
 
     const authorOrg = App.buyerGuide.pdfSafe(data.agencyName) || 'The Spain Connection · RE/MAX Inmomás';
-    const docPrefix = lang === 'fr' ? 'Neuf & Opportunites' : (lang === 'en' ? 'New Build' : 'Obra Nueva');
+    const docPrefix = docPrefixMap
+      ? (docPrefixMap[lang] || docPrefixMap.es || 'Dossier')
+      : (lang === 'fr' ? 'Neuf & Opportunites' : (lang === 'en' ? 'New Build' : 'Obra Nueva'));
     pdfDoc.setTitle(`The Spain Connection · ${docPrefix} — ${App.buyerGuide.pdfSafe(data.name)}`);
     pdfDoc.setAuthor(`${App.buyerGuide.pdfSafe(data.name)} · ${authorOrg}`);
     pdfDoc.setCreator('The Spain Connection · Laboratorio de Marketing');
@@ -948,6 +1017,10 @@ App.marketingLab = (function() {
 
     if (docKind === 'new_build_dossier') {
       return generateNewBuildDossierPdf(data, lang);
+    }
+
+    if (docKind === 'dalia_dossier') {
+      return generateNewBuildDossierPdf(data, lang, DALIA_DOSSIER_FILES, { es: 'Dalia Properties', en: 'Dalia Properties' });
     }
 
     if (docKind.startsWith('pres_')) {
@@ -1268,6 +1341,37 @@ App.marketingLab = (function() {
               </button>
             </div>
           </div>
+
+          <!-- Card B2C 3: Dossier Dalia Properties -->
+          <div style="background:#fff; border:1px solid #e2e8f0; border-top:4px solid #16304e; border-radius:14px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 4px 14px rgba(15,23,42,0.04);">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <span style="background:rgba(22,48,78,0.10); color:#16304e; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:999px;">
+                  🏛️ <span class="lang-en">10 slides · 16:9 Panoramic · 8 Languages</span><span class="lang-es">10 láminas · Panorámico 16:9 · 8 Idiomas</span>
+                </span>
+                <button type="button" data-base-preview="dalia_dossier" style="border:none; background:transparent; cursor:pointer; font-size:0.76rem; font-weight:600; color:#64748b; padding:0;">
+                  👁️ <span class="lang-en">Base PDF ↗</span><span class="lang-es">Ver Base ↗</span>
+                </button>
+              </div>
+              <h3 style="margin:0 0 6px; font-size:1.05rem; font-weight:800; color:#0f172a;">
+                <span class="lang-en">Dalia Properties — Curated Homes Dossier</span>
+                <span class="lang-es">Dossier Dalia Properties — Viviendas Singulares</span>
+              </h3>
+              <p style="margin:0; font-size:0.82rem; color:#475569; line-height:1.45;">
+                <span class="lang-en">Portfolio of 7 renovated homes and sea-view villas for sale in Alicante, El Campello &amp; Altea (€449k–€2.7M) with photos, specs &amp; prices. Personalized with your card on Slide 10.</span>
+                <span class="lang-es">Selección de 7 viviendas reformadas y villas frente al mar en venta en Alicante, El Campello y Altea (449.000 €–2.700.000 €) con fotos, características y precios. Personalizado con tu tarjeta en la lámina 10.</span>
+              </p>
+              ${renderLangPills('dalia_dossier', DALIA_DOSSIER_FILES)}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid #f1f5f9;">
+              <button type="button" class="btn btn-primary btn-sm" data-doc-action="download" data-doc-kind="dalia_dossier" style="flex:1; justify-content:center; font-weight:700; padding:9px 14px; border-radius:9px;">
+                📥 <span class="lang-en">Download Personalized PDF</span><span class="lang-es">Descargar PDF Personalizado</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-doc-action="open" data-doc-kind="dalia_dossier" style="background:#fff; font-weight:600; padding:9px 13px; border-radius:9px;">
+                📄 <span class="lang-en">Open PDF</span><span class="lang-es">Abrir PDF</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1490,6 +1594,8 @@ App.marketingLab = (function() {
         let baseUrl = '';
         if (docKind === 'new_build_dossier') {
           baseUrl = (DOSSIER_FILES[lang] || DOSSIER_FILES.es).file;
+        } else if (docKind === 'dalia_dossier') {
+          baseUrl = (DALIA_DOSSIER_FILES[lang] || DALIA_DOSSIER_FILES.es).file;
         } else if (docKind.startsWith('pres_')) {
           const deck = PRESENTATION_DECKS[docKind.replace(/^pres_/, '')];
           baseUrl = deck ? (deck.files[lang] || deck.files.es).file : '';
@@ -1720,6 +1826,7 @@ App.marketingLab = (function() {
 
   return {
     DOSSIER_FILES,
+    DALIA_DOSSIER_FILES,
     PRESENTATION_DECKS,
     getPresentationsForRole,
     generateNewBuildDossierPdf,
