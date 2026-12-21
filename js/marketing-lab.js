@@ -17,7 +17,7 @@ window.App = window.App || {};
 
 App.marketingLab = (function() {
 
-  const TEMPLATE_VERSION = '20261221_atlantis2';
+  const TEMPLATE_VERSION = '20261221_atlantis3';
   const DEFAULT_WEBSITE = 'remaxinmomas.com';
 
   const COLORS = {
@@ -827,13 +827,13 @@ App.marketingLab = (function() {
     await drawText(backPage, title, tx, K.top + 53, fontBold, 8.8, lowerMaxW, C(COLORS.blue));
 
     const phoneTxt = `${cfg.phoneLabel} ${data.mobile}`;
-    const sepTxt = '   ·   ';
-    const wPhone = await drawText(backPage, phoneTxt, tx, K.top + 70, fontBold, 9.4, lowerMaxW * 0.48, C(COLORS.navy));
+    const sepGap = 10;
+    const wPhone = await drawText(backPage, phoneTxt, tx, K.top + 70, fontBold, 9.4, lowerMaxW * 0.46, C(COLORS.navy));
     if (wPhone) addLink(backPage, tx, K.top + 60, wPhone, 12, phoneHref);
 
-    const wSep = await drawText(backPage, sepTxt, tx + wPhone, K.top + 70, fontRegular, 9.4, 30, C(COLORS.slate));
-    const mailX = tx + wPhone + wSep;
-    const wMail = await drawText(backPage, data.email, mailX, K.top + 70, fontBold, 9.4, Math.max(80, lowerMaxW - wPhone - wSep), C(COLORS.navy));
+    const wSep = await drawText(backPage, '·', tx + wPhone + sepGap, K.top + 70, fontRegular, 9.4, 16, C(COLORS.slate));
+    const mailX = tx + wPhone + sepGap + wSep + sepGap;
+    const wMail = await drawText(backPage, data.email, mailX, K.top + 70, fontBold, 9.4, Math.max(80, lowerMaxW - (mailX - tx)), C(COLORS.navy));
     if (wMail) addLink(backPage, mailX, K.top + 60, wMail, 12, mailHref);
 
     const wWeb = await drawText(backPage, webLabel, tx, K.top + 84, fontRegular, 8.8, lowerMaxW, C(COLORS.slate));
@@ -1028,13 +1028,13 @@ App.marketingLab = (function() {
     const webLabel = displayWebsiteLabel(data.website);
 
     const phoneTxt = `${phoneLabel} ${data.mobile}`;
-    const sepTxt = '   ·   ';
-    const wPhone = await drawText(lastPage, phoneTxt, B.x + 20, B.top + 148, fontBold, 9.8, bottomMaxW * 0.46, rgb(1, 1, 1));
+    const sepGap = 10;
+    const wPhone = await drawText(lastPage, phoneTxt, B.x + 20, B.top + 148, fontBold, 9.8, bottomMaxW * 0.45, rgb(1, 1, 1));
     if (wPhone) addLink(lastPage, B.x + 20, B.top + 138, wPhone, 13, phoneHref);
 
-    const wSep = await drawText(lastPage, sepTxt, B.x + 20 + wPhone, B.top + 148, fontRegular, 9.8, 28, C(COLORS.lightBlue));
-    const mailX = B.x + 20 + wPhone + wSep;
-    const wMail = await drawText(lastPage, data.email, mailX, B.top + 148, fontBold, 9.8, Math.max(80, bottomMaxW - wPhone - wSep), rgb(1, 1, 1));
+    const wSep = await drawText(lastPage, '·', B.x + 20 + wPhone + sepGap, B.top + 148, fontRegular, 9.8, 16, C(COLORS.lightBlue));
+    const mailX = B.x + 20 + wPhone + sepGap + wSep + sepGap;
+    const wMail = await drawText(lastPage, data.email, mailX, B.top + 148, fontBold, 9.8, Math.max(80, bottomMaxW - (mailX - (B.x + 20))), rgb(1, 1, 1));
     if (wMail) addLink(lastPage, mailX, B.top + 138, wMail, 13, mailHref);
 
     const wWeb = await drawText(lastPage, webLabel, B.x + 20, B.top + 165, fontRegular, 9.1, bottomMaxW, C(COLORS.peach));
