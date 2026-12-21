@@ -35,10 +35,11 @@ def fnt(size, w=400):
 
 _serif_cache = {}
 def serif(size, lang="es"):
-    use_geo = lang in ("ru", "bg")
-    key = (size, use_geo)
+    # Georgia has crisp, high-contrast strokes that stay 100% legible at all sizes (and supports Cyrillic)
+    use_bold = size >= 44
+    key = (size, use_bold)
     if key not in _serif_cache:
-        path = GEORGIA if use_geo else DIDOT
+        path = "/System/Library/Fonts/Supplemental/Georgia Bold.ttf" if use_bold else GEORGIA
         _serif_cache[key] = ImageFont.truetype(path, size)
     return _serif_cache[key]
 
