@@ -340,7 +340,7 @@ PROPS = [
     },
     {
         "name": "Casa Luceros", "loc": "Alicante · Plaza de los Luceros", "price": "849.000 €",
-        "photos": ["casa-luceros_1.jpg", "casa-luceros_2.jpg", "casa-luceros_4.jpg", "casa-luceros_3.png"],
+        "photos": ["casa-luceros_1.jpg", "casa-luceros_2.jpg", "casa-luceros_4.jpg", "casa-luceros_5.jpg"],
         "es": {"desc": "Vivienda en una sola planta en Plaza de los Luceros, articulada en torno a la luz y la chimenea.",
                "specs": [("Superficie", "149 m² (129,5 útiles)"), ("Distribución", "Una sola planta"), ("Estado", "Reformado"), ("Exterior", "Balcón")],
                "bullets": ["Salón-comedor amplio con chimenea integrada.", "Suite principal con vestidor y baño privado.", "Cocina panelada con desayunador integrado.", "Vinoteca, lavandería independiente y carpintería a medida."]},
