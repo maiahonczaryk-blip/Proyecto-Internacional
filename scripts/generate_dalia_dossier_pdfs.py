@@ -94,13 +94,20 @@ def pill(draw, x, y, text, bg=BLUE, fg=WHITE, size=18):
     return pw
 
 
-def footer(draw, page_num, total_pages, lang):
+def footer(draw, im, page_num, total_pages, lang):
     draw.line([(90, H - 64), (W - 90, H - 64)], fill=LINE, width=2)
     txt = UI[lang]["footer"]
     draw.text((90, H - 46), txt, font=fnt(18, 500), fill=SLATE)
     pstr = f"{page_num:02d} / {total_pages:02d}"
     pw = draw.textlength(pstr, font=fnt(18, 700))
     draw.text((W - 90 - pw, H - 46), pstr, font=fnt(18, 700), fill=NAVY)
+    if page_num < total_pages:
+        remax = Image.open(os.path.join(REC, "remax-inmomas.png")).convert("RGBA")
+        remax.thumbnail((155, 52), Image.LANCZOS)
+        sc = Image.open(os.path.join(REC, "sc-logo.png")).convert("RGBA")
+        sc.thumbnail((145, 52), Image.LANCZOS)
+        im.paste(remax, (W - 90 - remax.width - sc.width - 26, 56), remax)
+        im.paste(sc, (W - 90 - sc.width, 56), sc)
 
 
 UI = {
@@ -517,13 +524,13 @@ def slide_cover(lang):
     im.paste(p2, (1235, 498), p2)
     im.paste(p3, (1522, 498), p3)
 
-    # Partner strip bottom-right (solid white pill)
-    dr.rounded_rectangle([1205, 745, 1820, 895], radius=12, fill=WHITE)
+    # Partner strip bottom-right (solid white pill, larger logos)
+    dr.rounded_rectangle([1205, 738, 1820, 902], radius=12, fill=WHITE)
     remax = Image.open(os.path.join(REC, "remax-inmomas.png")).convert("RGBA")
-    remax.thumbnail((220, 102), Image.LANCZOS)
+    remax.thumbnail((255, 118), Image.LANCZOS)
     sc = Image.open(os.path.join(REC, "sc-logo.png")).convert("RGBA")
-    sc.thumbnail((200, 102), Image.LANCZOS)
-    im.paste(remax, (1255, 820 - remax.height // 2), remax)
+    sc.thumbnail((235, 118), Image.LANCZOS)
+    im.paste(remax, (1245, 820 - remax.height // 2), remax)
     im.paste(sc, (1545, 820 - sc.height // 2), sc)
     return im.convert("RGB")
 
@@ -565,7 +572,7 @@ def slide_index(lang, total_pages):
     dr.text((x + 28, y + 84), "× The Spain Connection", font=fnt(20, 700), fill=ORANGE)
     dr.line([(x + 28, y + 122), (x + 110, y + 122)], fill=ORANGE, width=2)
     draw_wrapped(dr, x + 28, y + 144, u["idx_cta"], fnt(19, 450), SOFT, cw - 56, lh=1.45)
-    footer(dr, 2, total_pages, lang)
+    footer(dr, im, 2, total_pages, lang)
     return im
 
 
@@ -611,7 +618,7 @@ def slide_property(p, idx, lang, total_pages):
         dr.ellipse([px, hy + 9, px + 9, hy + 18], fill=ORANGE)
         hy = draw_wrapped(dr, px + 22, hy, b, fnt(20, 480), NAVY, rw - 106, lh=1.35) + 10
 
-    footer(dr, idx + 3, total_pages, lang)
+    footer(dr, im, idx + 3, total_pages, lang)
     return im
 
 
@@ -635,8 +642,17 @@ def slide_back(lang, total_pages):
     dr.text(((W - sw) / 2, 272), u["back_sub"], font=fnt(22, 420), fill=SOFT)
 
     dr.rounded_rectangle([430, 574, 1490, 766], radius=14, fill=WHITE)
-    dr.text((480, 628), "RE/MAX Inmomás · The Spain Connection", font=fnt(30, 800), fill=NAVY)
-    dr.text((480, 680), "www.remaxinmomas.com  ·  Dalia Properties Portfolio", font=fnt(22, 500), fill=BLUE)
+    dr.text((480, 620), "RE/MAX Inmomás · The Spain Connection", font=fnt(30, 800), fill=NAVY)
+    dr.text((480, 672), "https://thespainconnection.com/referral?ref=LOC-ALCOCEL-3UJ0", font=fnt(20, 600), fill=BLUE)
+
+    # Prominent partner logos below contact card on Slide 10
+    dr.rounded_rectangle([680, 820, 1240, 932], radius=14, fill=WHITE)
+    remax = Image.open(os.path.join(REC, "remax-inmomas.png")).convert("RGBA")
+    remax.thumbnail((220, 84), Image.LANCZOS)
+    sc = Image.open(os.path.join(REC, "sc-logo.png")).convert("RGBA")
+    sc.thumbnail((200, 84), Image.LANCZOS)
+    im.paste(remax, (725, 876 - remax.height // 2), remax)
+    im.paste(sc, (985, 876 - sc.height // 2), sc)
 
     dr.text((90, H - 52), u["footer"], font=fnt(18, 500), fill=SOFT)
     pstr = f"{total_pages:02d} / {total_pages:02d}"
