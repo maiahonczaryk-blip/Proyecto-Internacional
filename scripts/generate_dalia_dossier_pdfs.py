@@ -256,7 +256,7 @@ UI = {
 PROPS = [
     {
         "name": "Casa Italia", "loc": "Alicante · Ensanche Diputación", "price": "449.000 €",
-        "photos": ["casa-italia_2.jpg", "casa-italia_1.jpg"],
+        "photos": ["casa-italia_2.jpg", "casa-italia_1.jpg", "casa-italia_3.png", "casa-italia_2.jpg"],
         "es": {"desc": "Tres dormitorios dobles, terraza y parking en el centro de Alicante. Reforma serena y atemporal.",
                "specs": [("Superficie", "121 m² (99,8 útiles)"), ("Distribución", "3 dorm. · 2 baños"), ("Estado", "Reformado"), ("Parking", "Plaza incluida")],
                "bullets": ["Zona de día abierta (>33 m²) con cocina, salón y comedor.", "Salón prolongado hacia terraza exterior.", "Suite principal con vestidor y baño propio.", "Plaza de garaje incluida en pleno centro."]},
@@ -284,7 +284,7 @@ PROPS = [
     },
     {
         "name": "Casa Atalaya", "loc": "Alicante · Planta 17ª", "price": "650.000 €",
-        "photos": ["casa-atalaya_1.jpg", "casa-atalaya_3.jpg"],
+        "photos": ["casa-atalaya_1.jpg", "casa-atalaya_2.jpg", "casa-atalaya_3.jpg", "casa-atalaya_1.jpg"],
         "es": {"desc": "Piso reformado en la planta 17 con vistas panorámicas al Mediterráneo y al Castillo de Santa Bárbara.",
                "specs": [("Superficie", "120 m²"), ("Planta", "17ª con ascensor"), ("Distribución", "2 dorm. + vestidor"), ("Reforma", "Año 2024 · Sureste")],
                "bullets": ["Balcón mirador con vistas abiertas al mar y al Castillo.", "Cocina abierta equipada con electrodomésticos Whirlpool.", "Suelo de madera natural, persianas eléctricas y clima LG.", "Se vende amueblado y decorado, con trastero."]},
@@ -312,7 +312,7 @@ PROPS = [
     },
     {
         "name": "Casa Luceros", "loc": "Alicante · Plaza de los Luceros", "price": "849.000 €",
-        "photos": ["casa-luceros_1.jpg", "casa-luceros_2.jpg"],
+        "photos": ["casa-luceros_1.jpg", "casa-luceros_2.jpg", "casa-luceros_4.jpg", "casa-luceros_3.png"],
         "es": {"desc": "Vivienda en una sola planta en Plaza de los Luceros, articulada en torno a la luz y la chimenea.",
                "specs": [("Superficie", "149 m² (129,5 útiles)"), ("Distribución", "Una sola planta"), ("Estado", "Reformado"), ("Exterior", "Balcón")],
                "bullets": ["Salón-comedor amplio con chimenea integrada.", "Suite principal con vestidor y baño privado.", "Cocina panelada con desayunador integrado.", "Vinoteca, lavandería independiente y carpintería a medida."]},
@@ -340,7 +340,7 @@ PROPS = [
     },
     {
         "name": "Casa Lienzo", "loc": "El Campello · Coveta Fumà", "price": "990.000 €",
-        "photos": ["casa-lienzo_1.jpg", "casa-lienzo_2.jpg"],
+        "photos": ["casa-lienzo_1.jpg", "casa-lienzo_2.jpg", "casa-lienzo_4.jpg", "casa-lienzo_1.jpg"],
         "es": {"desc": "Villa en segunda línea de Coveta Fumà (~100 m del mar) con gran ventanal al Mediterráneo.",
                "specs": [("Construcción", "338 m²"), ("Parcela", "803 m²"), ("Distribución", "3 dorm. · 3 baños"), ("Ubicación", "2ª línea (~100 m)")],
                "bullets": ["Gran ventanal panorámico con vistas abiertas al mar.", "Solárium en la azotea con vistas a Coveta Fumà y la sierra.", "Dos dormitorios en suite con salida a terraza.", "Sala polivalente para estudio, gimnasio o invitados."]},
@@ -368,7 +368,7 @@ PROPS = [
     },
     {
         "name": "Casa Mirador", "loc": "Alicante · Cabo de las Huertas", "price": "1.290.000 €",
-        "photos": ["casa-mirador_1.jpg", "casa-mirador_3.jpg"],
+        "photos": ["casa-mirador_1.jpg", "casa-mirador_2.jpg", "casa-mirador_3.jpg", "casa-mirador_1.jpg"],
         "es": {"desc": "Villa reformada en Cabo de las Huertas con acceso privado al mar (~100 m) y vistas panorámicas.",
                "specs": [("Construcción", "250 m²"), ("Parcela", "288 m²"), ("Distribución", "2 suites (posible 3º)"), ("Exterior", "120 m² jardín/terraza")],
                "bullets": ["Urbanización privada con puerta de acceso hacia la playa.", "Jardín y terraza (~120 m²) con opción de piscina infinita.", "Dos suites con bañera exenta y vistas al mar.", "Carpintería STAC Climalit y muros de piedra natural."]},
@@ -396,7 +396,7 @@ PROPS = [
     },
     {
         "name": "Casa Pinada", "loc": "Altea · Galera de las Palmeras", "price": "2.345.000 €",
-        "photos": ["casa-pinada_1.jpg", "casa-pinada_3.jpg"],
+        "photos": ["casa-pinada_1.jpg", "casa-pinada_2.jpg", "casa-pinada_3.jpg", "casa-pinada_1.jpg"],
         "es": {"desc": "Villa contemporánea entre pinos en Altea, con piscina de 34 m² y azotea frente a la bahía.",
                "specs": [("Construcción", "591 m²"), ("Parcela", "1.396 m²"), ("Distribución", "4 suites · 5 baños"), ("Extras", "Piscina 34 m² · Garaje")],
                "bullets": ["Azotea panorámica frente a la bahía de Altea y Sierra Helada.", "Cocina Miele, suelo radiante en baños y paneles solares.", "Zona de día diáfana con correderas hacia piscina y jardín.", "Garaje doble, trastero y se vende amueblada."]},
@@ -424,7 +424,7 @@ PROPS = [
     },
     {
         "name": "Casa Coveta", "loc": "El Campello · Coveta Fumà (1ª línea)", "price": "2.700.000 €",
-        "photos": ["casa-coveta_2.jpg", "casa-coveta_1.jpg"],
+        "photos": ["casa-coveta_2.jpg", "casa-coveta_1.jpg", "casa-coveta_3.jpg", "casa-coveta_2.jpg"],
         "es": {"desc": "Villa reformada en primera línea con piscina infinity y acceso privado directo a una cala.",
                "specs": [("Construcción", "335 m²"), ("Parcela", "763 m²"), ("Distribución", "5 suites · 5 baños"), ("Reforma", "2026 · 3 plantas · Sur")],
                "bullets": ["Puerta privada directa a una cala del Mediterráneo.", "Piscina infinity y terrazas al sur con vistas frontales.", "Cinco dormitorios en suite; suite principal con vestidor.", "Garaje para 2-3 coches y sala para gimnasio o cine."]},
@@ -558,10 +558,11 @@ def slide_property(p, idx, lang, total_pages):
     dr = ImageDraw.Draw(im)
     info = p[lang]
 
-    ph1 = cover_img(os.path.join(IMGS, p["photos"][0]), 860, 560, radius=20)
-    ph2 = cover_img(os.path.join(IMGS, p["photos"][1]), 860, 320, radius=20)
+    ph1 = cover_img(os.path.join(IMGS, p["photos"][0]), 860, 530, radius=20)
     im.paste(ph1, (90, 72), ph1)
-    im.paste(ph2, (90, 654), ph2)
+    for k in range(3):
+        pk = cover_img(os.path.join(IMGS, p["photos"][k + 1]), 272, 348, radius=16)
+        im.paste(pk, (90 + k * 294, 626), pk)
 
     rx, rw = 990, 840
     dr.rounded_rectangle([rx, 72, rx + rw, 974], radius=22, fill=WHITE, outline=LINE, width=2)
