@@ -78,6 +78,15 @@ App.marketingVideos = (function () {
       descEs: 'Programa ejecutivo: construir una red paraguas de brokers, agentes y compradores — 15 % neto sobre la red y 25 % por comprador directo.',
       descFr: "Programme exécutif : bâtissez un réseau parapluie d'agences, d'agents et d'acquéreurs — 15 % net sur le réseau et 25 % en client direct.",
       roles: ['admin', 'agent_inmomas']
+    },
+    {
+      id: 'for-owners', icon: '🏡', accent: '#0672C5', duration: '1:55', durationEs: '1:57',
+      langs: ['es', 'en'],
+      fileName: 'Property_Owners_The_Spain_Connection', fileNameEs: 'Propietarios_The_Spain_Connection',
+      titleEn: 'For Property Owners — Global Reach', titleEs: 'Para Propietarios — Alcance Global',
+      descEn: 'For homeowners in Spain: RE/MAX Inmomás local power (35+ years, 5 offices, 130+ agents) plus international brokers in 50+ countries pitching your property with personalized dossiers.',
+      descEs: 'Para propietarios en España: la fuerza local de RE/MAX Inmomás (35+ años, 5 oficinas, 130+ agentes) más brokers internacionales en +50 países ofreciendo tu propiedad con dosieres personalizados.',
+      roles: ['admin', 'agent_inmomas']
     }
   ];
 
@@ -121,9 +130,20 @@ App.marketingVideos = (function () {
     if (isEs()) return 'es';
     return 'en';
   };
+  function allowedLangs(video) {
+    if (video && Array.isArray(video.langs) && video.langs.length) {
+      return VIDEO_LANGS.filter(l => video.langs.includes(l.code));
+    }
+    return VIDEO_LANGS;
+  }
   /** Devuelve el vídeo con el id de recurso del idioma elegido (<id> o <id>-<lang>). */
   function localized(video, lang) {
-    const l = VIDEO_LANG_CODES.includes(lang) ? lang : curLang();
+    const avail = allowedLangs(video);
+    const availCodes = avail.map(l => l.code);
+    let l = VIDEO_LANG_CODES.includes(lang) ? lang : curLang();
+    if (!availCodes.includes(l)) {
+      l = availCodes.includes('en') ? 'en' : availCodes[0];
+    }
     const id = l === 'en' ? video.id : `${video.id}-${l}`;
     const cap = l.charAt(0).toUpperCase() + l.slice(1);
     const baseName = video['fileName' + cap] || video.fileName;
@@ -637,7 +657,7 @@ App.marketingVideos = (function () {
                 <div style="display:flex; flex-direction:column; gap:8px; padding-top:8px; border-top:1px solid #f1f5f9;">
                   <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#64748b;">🌐 <span class="lang-en">Language</span><span class="lang-es">Idioma</span></div>
                   <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                    ${VIDEO_LANGS.map(opt => {
+                    ${allowedLangs(v0).map(opt => {
                       const active = opt.code === v.lang;
                       return `<button type="button" data-video-lang-pill="${esc(v.baseId)}" data-lang-choice="${opt.code}" style="border:1px solid ${active ? '#0672C5' : '#cbd5e1'}; background:${active ? '#0672C5' : '#fff'}; color:${active ? '#fff' : '#334155'}; font-size:0.72rem; font-weight:700; padding:4px 8px; border-radius:7px; cursor:pointer;">${opt.flag} ${opt.short}</button>`;
                     }).join('')}
