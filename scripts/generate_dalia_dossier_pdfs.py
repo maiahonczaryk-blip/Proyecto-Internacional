@@ -4,7 +4,7 @@ en formato 16:9 (960x540 pt) compatibles con el Laboratorio de Marketing (App.ma
 """
 import os
 import sys
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "Videos Spain Connection"))
@@ -14,20 +14,33 @@ W, H = 1920, 1080
 IMGS = "/tmp/dalia_imgs"
 REC = os.path.join(ROOT, "Presentación Spain Connection", "_recursos", "img")
 PDF_DIR = os.path.join(ROOT, "pdfs")
+DIDOT = "/System/Library/Fonts/Supplemental/Didot.ttc"
+GEORGIA = "/System/Library/Fonts/Supplemental/Georgia.ttf"
 
-NAVY = (22, 48, 78)
-NAVY_D = (14, 30, 50)
-BLUE = (6, 114, 197)
-ORANGE = (254, 137, 51)
-SLATE = (75, 90, 112)
-LIGHT_BG = (244, 247, 251)
-LINE = (222, 232, 244)
+# Editorial Luxury Palette
+NAVY = (24, 26, 30)          # Obsidian Charcoal
+NAVY_D = (16, 18, 21)        # Deep Obsidian
+BLUE = (146, 114, 62)        # Brushed Bronze / Gold Dark (for pills/labels)
+ORANGE = (188, 152, 92)      # Champagne Gold
+SLATE = (108, 102, 94)       # Warm Stone / Taupe
+LIGHT_BG = (248, 245, 240)   # Warm Ivory / Alabaster
+LINE = (224, 218, 208)       # Warm Hairline Border
 WHITE = (255, 255, 255)
-SOFT = (255, 255, 255, 228)
+SOFT = (245, 242, 236, 228)
 
 
 def fnt(size, w=400):
     return motor.font(size, w)
+
+
+_serif_cache = {}
+def serif(size, lang="es"):
+    use_geo = lang in ("ru", "bg")
+    key = (size, use_geo)
+    if key not in _serif_cache:
+        path = GEORGIA if use_geo else DIDOT
+        _serif_cache[key] = ImageFont.truetype(path, size)
+    return _serif_cache[key]
 
 
 def cover_img(path, tw, th, radius=0):
@@ -97,7 +110,7 @@ UI = {
         "cover_t2": "al Mediterráneo",
         "cover_sub": "Siete viviendas únicas en Alicante, El Campello y Altea: pisos reformados en el centro y villas con vistas al mar listas para entrar a vivir.",
         "stat1_v": "7 viviendas", "stat1_l": "disponibles ahora",
-        "stat2_v": "449k € – 2,7M €", "stat2_l": "precios verificados",
+        "stat2_v": "449k € - 2,7M €", "stat2_l": "precios verificados",
         "stat3_v": "Costa Blanca", "stat3_l": "Alicante · Campello · Altea",
         "featured_tag": "SELECCIÓN DESTACADA",
         "idx_pill": "01 · CARTERA ACTUAL",
@@ -137,7 +150,7 @@ UI = {
         "cover_t2": "à la Méditerranée",
         "cover_sub": "Sept biens uniques à Alicante, El Campello et Altea : appartements rénovés en centre-ville et villas vue mer prêtes à vivre.",
         "stat1_v": "7 biens", "stat1_l": "disponibles",
-        "stat2_v": "449k € – 2,7M €", "stat2_l": "prix vérifiés",
+        "stat2_v": "449k € - 2,7M €", "stat2_l": "prix vérifiés",
         "stat3_v": "Costa Blanca", "stat3_l": "Alicante · Campello · Altea",
         "featured_tag": "SÉLECTION EXCLUSIVE",
         "idx_pill": "01 · PORTEFEUILLE ACTUEL",
@@ -177,7 +190,7 @@ UI = {
         "cover_t2": "Средиземного моря",
         "cover_sub": "Семь уникальных объектов в Аликанте, Эль-Кампельо и Альтее: дизайнерские апартаменты в центре и виллы с видом на море.",
         "stat1_v": "7 объектов", "stat1_l": "в продаже сейчас",
-        "stat2_v": "449k € – 2,7M €", "stat2_l": "актуальные цены",
+        "stat2_v": "449k € - 2,7M €", "stat2_l": "актуальные цены",
         "stat3_v": "Коста-Бланка", "stat3_l": "Аликанте · Кампельо · Альтеа",
         "featured_tag": "ИЗБРАННОЕ",
         "idx_pill": "01 · АКТУАЛЬНЫЙ КАТАЛОГ",
@@ -197,7 +210,7 @@ UI = {
         "cover_t2": "Средиземно море",
         "cover_sub": "Седем уникални имота в Аликанте, Ел Кампельо и Алтеа: реновирани градски жилища и вили с морска панорама.",
         "stat1_v": "7 имота", "stat1_l": "налични сега",
-        "stat2_v": "449k € – 2,7M €", "stat2_l": "актуални цени",
+        "stat2_v": "449k € - 2,7M €", "stat2_l": "актуални цени",
         "stat3_v": "Коста Бланка", "stat3_l": "Аликанте · Кампельо · Алтеа",
         "featured_tag": "ИЗБРАНА СЕЛЕКЦИЯ",
         "idx_pill": "01 · АКТУАЛНО ПОРТФОЛИО",
@@ -217,7 +230,7 @@ UI = {
         "cover_t2": "Mar Mediterraneo",
         "cover_sub": "Sette proprietà uniche ad Alicante, El Campello e Altea: residenze ristrutturate in centro e ville fronte mare pronte da vivere.",
         "stat1_v": "7 proprietà", "stat1_l": "disponibili ora",
-        "stat2_v": "449k € – 2,7M €", "stat2_l": "prezzi verificati",
+        "stat2_v": "449k € - 2,7M €", "stat2_l": "prezzi verificati",
         "stat3_v": "Costa Blanca", "stat3_l": "Alicante · Campello · Altea",
         "featured_tag": "SELEZIONE ESCLUSIVA",
         "idx_pill": "01 · PORTAFOGLIO ATTUALE",
@@ -237,7 +250,7 @@ UI = {
         "cover_t2": "Medelhavet",
         "cover_sub": "Sju unika bostäder i Alicante, El Campello och Altea: renoverade stadslägenheter och inflyttningsklara villor med havsutsikt.",
         "stat1_v": "7 bostäder", "stat1_l": "tillgängliga nu",
-        "stat2_v": "449k € – 2,7M €", "stat2_l": "verifierade priser",
+        "stat2_v": "449k € - 2,7M €", "stat2_l": "verifierade priser",
         "stat3_v": "Costa Blanca", "stat3_l": "Alicante · Campello · Altea",
         "featured_tag": "UTVALT SORTIMENT",
         "idx_pill": "01 · AKTUELL PORTFÖLJ",
@@ -464,8 +477,8 @@ def slide_cover(lang):
     gd = ImageDraw.Draw(grad_ov)
     for x in range(W):
         p = max(0.0, min(1.0, 1.0 - (x / (W * 0.95))))
-        a = round(235 * (p ** 0.72) + 88)
-        gd.line([(x, 0), (x, H)], fill=(14, 30, 50, min(244, a)))
+        a = round(238 * (p ** 0.72) + 92)
+        gd.line([(x, 0), (x, H)], fill=(16, 18, 21, min(246, a)))
     im = Image.alpha_composite(im, grad_ov)
 
     # Glass cards on a SEPARATE overlay so they don't punch holes in the dark gradient
@@ -477,33 +490,34 @@ def slide_cover(lang):
         (785, 725, 1140, 895, u["stat3_v"], u["stat3_l"]),
     ]
     for x0, y0, x1, y1, _, _ in cards:
-        od.rounded_rectangle([x0, y0, x1, y1], radius=20, fill=(255, 255, 255, 28), outline=(255, 255, 255, 75), width=2)
+        od.rounded_rectangle([x0, y0, x1, y1], radius=10, fill=(24, 26, 30, 190), outline=(188, 152, 92, 130), width=2)
 
-    od.rounded_rectangle([1205, 115, 1820, 715], radius=26, fill=(255, 255, 255, 26), outline=(255, 255, 255, 85), width=2)
+    od.rounded_rectangle([1205, 115, 1820, 715], radius=12, fill=(24, 26, 30, 180), outline=(188, 152, 92, 140), width=2)
     im = Image.alpha_composite(im, ov)
     dr = ImageDraw.Draw(im)
 
-    # Left typography
-    pill(dr, 100, 125, u["cover_pill"], bg=BLUE, size=17)
-    dr.text((100, 210), u["cover_t1"], font=fnt(86, 800), fill=WHITE)
-    dr.text((100, 310), u["cover_t2"], font=fnt(86, 800), fill=ORANGE)
-    draw_wrapped(dr, 100, 448, u["cover_sub"], fnt(28, 450), SOFT, 1000, lh=1.42)
+    # Left typography (Didot Serif + Gold hairline)
+    dr.rectangle([100, 145, 148, 148], fill=ORANGE)
+    dr.text((166, 134), u["cover_pill"].upper(), font=fnt(16, 700), fill=ORANGE)
+    dr.text((100, 200), u["cover_t1"], font=serif(90, lang), fill=WHITE)
+    dr.text((100, 305), u["cover_t2"], font=serif(90, lang), fill=ORANGE)
+    draw_wrapped(dr, 100, 448, u["cover_sub"], fnt(27, 400), SOFT, 1000, lh=1.45)
 
     for x0, y0, _, _, val, lbl in cards:
-        dr.text((x0 + 26, y0 + 34), val, font=fnt(34, 800), fill=ORANGE)
-        dr.text((x0 + 26, y0 + 92), lbl, font=fnt(20, 500), fill=WHITE)
+        dr.text((x0 + 26, y0 + 34), val, font=serif(36, lang), fill=ORANGE)
+        dr.text((x0 + 26, y0 + 96), lbl, font=fnt(19, 450), fill=WHITE)
 
     # Right showcase collage (3 real properties)
-    pill(dr, 1235, 145, u["featured_tag"], bg=ORANGE, size=14)
-    p1 = cover_img(os.path.join(IMGS, "casa-coveta_1.jpg"), 555, 285, radius=18)
-    p2 = cover_img(os.path.join(IMGS, "casa-mirador_1.jpg"), 268, 200, radius=16)
-    p3 = cover_img(os.path.join(IMGS, "casa-pinada_1.jpg"), 268, 200, radius=16)
+    pill(dr, 1235, 145, u["featured_tag"], bg=ORANGE, fg=NAVY_D, size=14)
+    p1 = cover_img(os.path.join(IMGS, "casa-coveta_1.jpg"), 555, 285, radius=8)
+    p2 = cover_img(os.path.join(IMGS, "casa-mirador_1.jpg"), 268, 200, radius=8)
+    p3 = cover_img(os.path.join(IMGS, "casa-pinada_1.jpg"), 268, 200, radius=8)
     im.paste(p1, (1235, 198), p1)
     im.paste(p2, (1235, 498), p2)
     im.paste(p3, (1522, 498), p3)
 
     # Partner strip bottom-right (solid white pill)
-    dr.rounded_rectangle([1205, 745, 1820, 895], radius=22, fill=WHITE)
+    dr.rounded_rectangle([1205, 745, 1820, 895], radius=12, fill=WHITE)
     remax = Image.open(os.path.join(REC, "remax-inmomas.png")).convert("RGBA")
     remax.thumbnail((220, 102), Image.LANCZOS)
     sc = Image.open(os.path.join(REC, "sc-logo.png")).convert("RGBA")
@@ -514,19 +528,20 @@ def slide_cover(lang):
 
 
 def draw_badge(dr, x, y, txt):
-    fn = fnt(13, 800)
+    fn = fnt(12, 750)
     tw = dr.textlength(txt, font=fn)
     pw = round(tw + 20)
-    dr.rounded_rectangle([x - pw, y, x, y + 26], radius=13, fill=(225, 244, 234))
-    dr.text((x - pw + 10, y + 5), txt, font=fn, fill=(21, 128, 61))
+    dr.rounded_rectangle([x - pw, y, x, y + 26], radius=6, fill=(244, 238, 226), outline=ORANGE, width=1)
+    dr.text((x - pw + 10, y + 6), txt, font=fn, fill=BLUE)
 
 
 def slide_index(lang, total_pages):
     u = UI[lang]
     im = Image.new("RGB", (W, H), LIGHT_BG)
     dr = ImageDraw.Draw(im)
-    pill(dr, 90, 68, u["idx_pill"], bg=BLUE, size=16)
-    dr.text((90, 122), u["idx_title"], font=fnt(48, 800), fill=NAVY)
+    dr.rectangle([90, 78, 134, 81], fill=ORANGE)
+    dr.text((150, 68), u["idx_pill"].upper(), font=fnt(15, 700), fill=BLUE)
+    dr.text((90, 112), u["idx_title"], font=serif(50, lang), fill=NAVY)
 
     cols, cw, ch = 4, 415, 330
     gx, gy = 30, 28
@@ -534,20 +549,21 @@ def slide_index(lang, total_pages):
         c, r = i % cols, i // cols
         x = 90 + c * (cw + gx)
         y = 215 + r * (ch + gy)
-        dr.rounded_rectangle([x, y, x + cw, y + ch], radius=18, fill=WHITE, outline=LINE, width=2)
-        ph = cover_img(os.path.join(IMGS, p["photos"][0]), cw - 24, 175, radius=12)
+        dr.rounded_rectangle([x, y, x + cw, y + ch], radius=10, fill=WHITE, outline=LINE, width=2)
+        ph = cover_img(os.path.join(IMGS, p["photos"][0]), cw - 24, 175, radius=6)
         im.paste(ph, (x + 12, y + 12), ph)
-        dr.text((x + 18, y + 198), p["name"], font=fnt(25, 800), fill=NAVY)
-        dr.text((x + 18, y + 232), p["loc"], font=fnt(16, 500), fill=SLATE)
-        dr.text((x + 18, y + 272), p["price"], font=fnt(27, 800), fill=ORANGE)
+        dr.text((x + 18, y + 196), p["name"], font=serif(26, lang), fill=NAVY)
+        dr.text((x + 18, y + 234), p["loc"], font=fnt(16, 450), fill=SLATE)
+        dr.text((x + 18, y + 272), p["price"], font=fnt(25, 800), fill=BLUE)
         draw_badge(dr, x + cw - 16, y + 276, u["for_sale"])
 
     x = 90 + 3 * (cw + gx)
     y = 215 + 1 * (ch + gy)
-    dr.rounded_rectangle([x, y, x + cw, y + ch], radius=18, fill=NAVY)
-    dr.text((x + 28, y + 38), "Dalia Properties", font=fnt(30, 800), fill=WHITE)
-    dr.text((x + 28, y + 82), "× The Spain Connection", font=fnt(22, 700), fill=ORANGE)
-    draw_wrapped(dr, x + 28, y + 140, u["idx_cta"], fnt(20, 450), SOFT, cw - 56, lh=1.42)
+    dr.rounded_rectangle([x, y, x + cw, y + ch], radius=10, fill=NAVY, outline=ORANGE, width=2)
+    dr.text((x + 28, y + 38), "Dalia Properties", font=serif(32, lang), fill=WHITE)
+    dr.text((x + 28, y + 84), "× The Spain Connection", font=fnt(20, 700), fill=ORANGE)
+    dr.line([(x + 28, y + 122), (x + 110, y + 122)], fill=ORANGE, width=2)
+    draw_wrapped(dr, x + 28, y + 144, u["idx_cta"], fnt(19, 450), SOFT, cw - 56, lh=1.45)
     footer(dr, 2, total_pages, lang)
     return im
 
@@ -558,37 +574,37 @@ def slide_property(p, idx, lang, total_pages):
     dr = ImageDraw.Draw(im)
     info = p[lang]
 
-    ph1 = cover_img(os.path.join(IMGS, p["photos"][0]), 860, 530, radius=20)
+    ph1 = cover_img(os.path.join(IMGS, p["photos"][0]), 860, 530, radius=10)
     im.paste(ph1, (90, 72), ph1)
     for k in range(3):
-        pk = cover_img(os.path.join(IMGS, p["photos"][k + 1]), 272, 348, radius=16)
+        pk = cover_img(os.path.join(IMGS, p["photos"][k + 1]), 272, 348, radius=8)
         im.paste(pk, (90 + k * 294, 626), pk)
 
     rx, rw = 990, 840
-    dr.rounded_rectangle([rx, 72, rx + rw, 974], radius=22, fill=WHITE, outline=LINE, width=2)
+    dr.rounded_rectangle([rx, 72, rx + rw, 974], radius=12, fill=WHITE, outline=LINE, width=2)
 
-    px = rx + 42
+    px = rx + 44
     py = 110
-    pw = pill(dr, px, py, p["loc"], bg=BLUE, size=15)
-    pill(dr, px + pw + 12, py, u["for_sale"], bg=(22, 163, 74), size=15)
+    pw = pill(dr, px, py, p["loc"], bg=NAVY, fg=WHITE, size=14)
+    pill(dr, px + pw + 12, py, u["for_sale"], bg=(244, 238, 226), fg=BLUE, size=14)
 
-    dr.text((px, 162), p["name"], font=fnt(56, 800), fill=NAVY)
-    dr.text((px, 232), p["price"], font=fnt(44, 800), fill=ORANGE)
+    dr.text((px, 160), p["name"], font=serif(58, lang), fill=NAVY)
+    dr.text((px, 234), p["price"], font=fnt(40, 800), fill=BLUE)
 
-    y_after = draw_wrapped(dr, px, 304, info["desc"], fnt(23, 450), SLATE, rw - 84, lh=1.42)
+    y_after = draw_wrapped(dr, px, 304, info["desc"], fnt(22, 420), SLATE, rw - 88, lh=1.45)
 
     sy = max(y_after + 24, 398)
-    bw, bh = 368, 92
+    bw, bh = 366, 92
     for i, (k, v) in enumerate(info["specs"]):
         bx = px + (i % 2) * (bw + 20)
         by = sy + (i // 2) * (bh + 16)
-        dr.rounded_rectangle([bx, by, bx + bw, by + bh], radius=14, fill=(241, 246, 252))
-        dr.text((bx + 20, by + 14), k.upper(), font=fnt(14, 750), fill=BLUE)
-        dr.text((bx + 20, by + 40), v, font=fnt(21, 800), fill=NAVY)
+        dr.rounded_rectangle([bx, by, bx + bw, by + bh], radius=8, fill=LIGHT_BG, outline=LINE, width=1)
+        dr.text((bx + 20, by + 14), k.upper(), font=fnt(13, 750), fill=BLUE)
+        dr.text((bx + 20, by + 42), v, font=fnt(21, 700), fill=NAVY)
 
     hy = sy + 228
-    dr.line([(px, hy - 14), (rx + rw - 42, hy - 14)], fill=LINE, width=2)
-    dr.text((px, hy), u["highlights"], font=fnt(16, 800), fill=BLUE)
+    dr.line([(px, hy - 14), (rx + rw - 44, hy - 14)], fill=ORANGE, width=2)
+    dr.text((px, hy), u["highlights"], font=fnt(15, 750), fill=BLUE)
     hy += 36
     for b in info["bullets"]:
         dr.ellipse([px, hy + 9, px + 9, hy + 18], fill=ORANGE)
@@ -603,21 +619,21 @@ def slide_back(lang, total_pages):
     im = Image.new("RGBA", (W, H), NAVY)
     bg = cover_img(os.path.join(IMGS, "casa-mirador_3.jpg"), W, H)
     im.paste(bg, (0, 0))
-    ov = Image.new("RGBA", (W, H), (14, 30, 50, 210))
+    ov = Image.new("RGBA", (W, H), (16, 18, 21, 214))
     im = Image.alpha_composite(im, ov)
     dr = ImageDraw.Draw(im)
 
-    pw_fn = fnt(17, 750)
+    pw_fn = fnt(16, 750)
     pw_w = round(dr.textlength(u["back_pill"].upper(), font=pw_fn) + 34)
-    pill(dr, round((W - pw_w) / 2), 120, u["back_pill"], bg=ORANGE, size=17)
+    pill(dr, round((W - pw_w) / 2), 120, u["back_pill"], bg=ORANGE, fg=NAVY_D, size=16)
 
-    tw = dr.textlength(u["back_title"], font=fnt(48, 800))
-    dr.text(((W - tw) / 2, 192), u["back_title"], font=fnt(48, 800), fill=WHITE)
+    tw = dr.textlength(u["back_title"], font=serif(50, lang))
+    dr.text(((W - tw) / 2, 190), u["back_title"], font=serif(50, lang), fill=WHITE)
 
-    sw = dr.textlength(u["back_sub"], font=fnt(23, 450))
-    dr.text(((W - sw) / 2, 272), u["back_sub"], font=fnt(23, 450), fill=SOFT)
+    sw = dr.textlength(u["back_sub"], font=fnt(22, 420))
+    dr.text(((W - sw) / 2, 272), u["back_sub"], font=fnt(22, 420), fill=SOFT)
 
-    dr.rounded_rectangle([430, 574, 1490, 766], radius=26, fill=WHITE)
+    dr.rounded_rectangle([430, 574, 1490, 766], radius=14, fill=WHITE)
     dr.text((480, 628), "RE/MAX Inmomás · The Spain Connection", font=fnt(30, 800), fill=NAVY)
     dr.text((480, 680), "www.remaxinmomas.com  ·  Dalia Properties Portfolio", font=fnt(22, 500), fill=BLUE)
 
