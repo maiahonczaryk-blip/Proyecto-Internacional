@@ -161,7 +161,10 @@
 
     /* Language visibility */
     body.lang-mode-es .lang-en, body.lang-mode-es .lang-nl, body.lang-mode-es .lang-ru, body.lang-mode-es .lang-bg, body.lang-mode-es .lang-it, body.lang-mode-es .lang-sv, body.lang-mode-es .lang-fr, body.lang-mode-es .lang-fr-eu { display: none !important; }
-    body.lang-mode-en .lang-es, body.lang-mode-en .lang-nl, body.lang-mode-en .lang-ru, body.lang-mode-en .lang-bg, body.lang-mode-en .lang-it, body.lang-mode-en .lang-sv, body.lang-mode-en .lang-fr, body.lang-mode-en .lang-fr-eu { display: none !important; }
+    body.lang-mode-en .lang-es, body.lang-mode-en .lang-nl, body.lang-mode-en .lang-ru, body.lang-mode-en .lang-bg, body.lang-mode-en .lang-it, body.lang-mode-en .lang-sv, body.lang-mode-en .lang-fr, body.lang-mode-en .lang-fr-eu,
+    body.lang-mode-en-ca .lang-es, body.lang-mode-en-ca .lang-nl, body.lang-mode-en-ca .lang-ru, body.lang-mode-en-ca .lang-bg, body.lang-mode-en-ca .lang-it, body.lang-mode-en-ca .lang-sv, body.lang-mode-en-ca .lang-fr, body.lang-mode-en-ca .lang-fr-eu { display: none !important; }
+    body.lang-mode-fr .lang-en:has(~ .lang-fr), body.lang-mode-fr .lang-fr ~ .lang-en, body.lang-mode-fr .lang-es, body.lang-mode-fr .lang-nl, body.lang-mode-fr .lang-ru, body.lang-mode-fr .lang-bg, body.lang-mode-fr .lang-it, body.lang-mode-fr .lang-sv, body.lang-mode-fr .lang-fr-eu { display: none !important; }
+    body.lang-mode-fr-eu .lang-en:has(~ .lang-fr-eu), body.lang-mode-fr-eu .lang-fr-eu ~ .lang-en, body.lang-mode-fr-eu .lang-es, body.lang-mode-fr-eu .lang-nl, body.lang-mode-fr-eu .lang-ru, body.lang-mode-fr-eu .lang-bg, body.lang-mode-fr-eu .lang-it, body.lang-mode-fr-eu .lang-sv, body.lang-mode-fr-eu .lang-fr { display: none !important; }
     body.lang-mode-nl .lang-en:has(~ .lang-nl), body.lang-mode-nl .lang-nl ~ .lang-en, body.lang-mode-nl .lang-es, body.lang-mode-nl .lang-ru, body.lang-mode-nl .lang-bg, body.lang-mode-nl .lang-it, body.lang-mode-nl .lang-sv, body.lang-mode-nl .lang-fr, body.lang-mode-nl .lang-fr-eu { display: none !important; }
     body.lang-mode-ru .lang-en:has(~ .lang-ru), body.lang-mode-ru .lang-ru ~ .lang-en, body.lang-mode-ru .lang-es, body.lang-mode-ru .lang-nl, body.lang-mode-ru .lang-bg, body.lang-mode-ru .lang-it, body.lang-mode-ru .lang-sv, body.lang-mode-ru .lang-fr, body.lang-mode-ru .lang-fr-eu { display: none !important; }
     body.lang-mode-bg .lang-en:has(~ .lang-bg), body.lang-mode-bg .lang-bg ~ .lang-en, body.lang-mode-bg .lang-es, body.lang-mode-bg .lang-nl, body.lang-mode-bg .lang-ru, body.lang-mode-bg .lang-it, body.lang-mode-bg .lang-sv, body.lang-mode-bg .lang-fr, body.lang-mode-bg .lang-fr-eu { display: none !important; }
@@ -270,11 +273,14 @@
       <div class="lang-switch" role="group" aria-label="Language" style="flex-wrap:wrap;">
         <button type="button" id="btn-lang-es" class="lang-btn active" onclick="setPageLang('es')">🇪🇸 ES</button>
         <button type="button" id="btn-lang-en" class="lang-btn" onclick="setPageLang('en')">🇺🇸 EN</button>
+        <button type="button" id="btn-lang-fr" class="lang-btn" onclick="setPageLang('fr')">🇨🇦 FR</button>
+        <button type="button" id="btn-lang-en-ca" class="lang-btn" onclick="setPageLang('en-ca')">🇨🇦 EN-CA</button>
+        <button type="button" id="btn-lang-fr-eu" class="lang-btn" onclick="setPageLang('fr-eu')">🇫🇷 FR-EU</button>
         <button type="button" id="btn-lang-nl" class="lang-btn" onclick="setPageLang('nl')">🇳🇱 NL</button>
-        <button type="button" id="btn-lang-ru" class="lang-btn" onclick="setPageLang('ru')">🇷🇺 RU</button>
+        <button type="button" id="btn-lang-sv" class="lang-btn" onclick="setPageLang('sv')">🇸🇪 SV</button>
         <button type="button" id="btn-lang-bg" class="lang-btn" onclick="setPageLang('bg')">🇧🇬 BG</button>
         <button type="button" id="btn-lang-it" class="lang-btn" onclick="setPageLang('it')">🇮🇹 IT</button>
-        <button type="button" id="btn-lang-sv" class="lang-btn" onclick="setPageLang('sv')">🇸🇪 SV</button>
+        <button type="button" id="btn-lang-ru" class="lang-btn" onclick="setPageLang('ru')">🇷🇺 RU</button>
       </div>
     </header>
 
@@ -318,7 +324,7 @@
       let isDrawing = false;
 
       window.setPageLang = function (lang) {
-        const VALID = ['es', 'en', 'nl', 'ru', 'bg', 'it', 'sv'];
+        const VALID = ['es', 'en', 'fr', 'en-ca', 'fr-eu', 'nl', 'sv', 'bg', 'it', 'ru'];
         const clean = VALID.includes(lang) ? lang : 'es';
         VALID.forEach(l => {
           document.body.classList.remove('lang-mode-' + l, 'lang-' + l);
@@ -326,6 +332,7 @@
           if (btn) btn.classList.toggle('active', clean === l);
         });
         document.body.classList.add('lang-mode-' + clean, 'lang-' + clean);
+        if (clean === 'en-ca') document.body.classList.add('lang-mode-en', 'lang-en');
         try { localStorage.setItem('remax_lang', clean); } catch (_) {}
         if (typeof refreshContractIframe === 'function') refreshContractIframe();
       };
@@ -1072,8 +1079,8 @@
         }
 
         // Default page language based on user preference/country
-        if (userDoc.preferredLanguage === 'en' || userDoc.preferredLanguage === 'en-ca') {
-          window.setPageLang('en');
+        if (userDoc.preferredLanguage) {
+          window.setPageLang(String(userDoc.preferredLanguage).toLowerCase());
         }
 
         const variant = App.utils.getAgreementVariantMeta(userDoc.role, userDoc);

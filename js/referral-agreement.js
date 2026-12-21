@@ -341,7 +341,7 @@
   }
 
   function resolveAgreementLang(explicitLang) {
-    const supported = ['nl', 'ru', 'bg', 'it', 'sv'];
+    const supported = ['fr-eu', 'fr', 'nl', 'ru', 'bg', 'it', 'sv'];
     const pick = (v) => {
       const s = String(v || '').trim().toLowerCase();
       return supported.includes(s) ? s : null;
