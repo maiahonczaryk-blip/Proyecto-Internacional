@@ -17,7 +17,7 @@ window.App = window.App || {};
 
 App.marketingLab = (function() {
 
-  const TEMPLATE_VERSION = '20261221_dalia2';
+  const TEMPLATE_VERSION = '20261221_atlantis2';
   const DEFAULT_WEBSITE = 'remaxinmomas.com';
 
   const COLORS = {
@@ -233,6 +233,73 @@ App.marketingLab = (function() {
       label: '🇸🇪 Svenska',
       file: 'pdfs/Dossier_Dalia_Properties_SV.pdf',
       fileName: 'Dossier_Dalia_Properties_SV',
+      cardLabelSpain: 'DIN KONTAKT I SPANIEN',
+      cardLabelPartner: 'DIN RÅDGIVARE',
+      phoneLabel: 'Tel.'
+    }
+  };
+
+  const ATLANTIS_DOSSIER_FILES = {
+    es: {
+      label: '🇪🇸 Español',
+      file: 'pdfs/Dossier_Habitat_Atlantis_ES.pdf',
+      fileName: 'Dossier_Habitat_Atlantis_ES',
+      cardLabelSpain: 'TU CONTACTO EN ESPAÑA',
+      cardLabelPartner: 'TU ASESOR DE CONFIANZA',
+      phoneLabel: 'Tel.'
+    },
+    en: {
+      label: '🇺🇸 English',
+      file: 'pdfs/Dossier_Habitat_Atlantis_EN.pdf',
+      fileName: 'Dossier_Habitat_Atlantis_EN',
+      cardLabelSpain: 'YOUR CONTACT IN SPAIN',
+      cardLabelPartner: 'YOUR TRUSTED ADVISOR',
+      phoneLabel: 'Phone'
+    },
+    fr: {
+      label: '🇫🇷 Français',
+      file: 'pdfs/Dossier_Habitat_Atlantis_FR.pdf',
+      fileName: 'Dossier_Habitat_Atlantis_FR',
+      cardLabelSpain: 'VOTRE CONTACT EN ESPAGNE',
+      cardLabelPartner: 'VOTRE CONSEILLER DÉDIÉ',
+      phoneLabel: 'Tél.'
+    },
+    nl: {
+      label: '🇳🇱 Nederlands',
+      file: 'pdfs/Dossier_Habitat_Atlantis_NL.pdf',
+      fileName: 'Dossier_Habitat_Atlantis_NL',
+      cardLabelSpain: 'UW CONTACT IN SPANJE',
+      cardLabelPartner: 'UW VERTROUWDE ADVISEUR',
+      phoneLabel: 'Tel.'
+    },
+    ru: {
+      label: '🇷🇺 Русский',
+      file: 'pdfs/Dossier_Habitat_Atlantis_RU.pdf',
+      fileName: 'Dossier_Habitat_Atlantis_RU',
+      cardLabelSpain: 'ВАШ КОНТАКТ В ИСПАНИИ',
+      cardLabelPartner: 'ВАШ ПЕРСОНАЛЬНЫЙ КОНСУЛЬТАНТ',
+      phoneLabel: 'Тел.'
+    },
+    bg: {
+      label: '🇧🇬 Български',
+      file: 'pdfs/Dossier_Habitat_Atlantis_BG.pdf',
+      fileName: 'Dossier_Habitat_Atlantis_BG',
+      cardLabelSpain: 'ВАШИЯТ КОНТАКТ В ИСПАНИЯ',
+      cardLabelPartner: 'ВАШИЯТ ДОВЕРЕН СЪВЕТНИК',
+      phoneLabel: 'Тел.'
+    },
+    it: {
+      label: '🇮🇹 Italiano',
+      file: 'pdfs/Dossier_Habitat_Atlantis_IT.pdf',
+      fileName: 'Dossier_Habitat_Atlantis_IT',
+      cardLabelSpain: 'IL TUO CONTATTO IN SPAGNA',
+      cardLabelPartner: 'IL TUO CONSULENTE DEDICATO',
+      phoneLabel: 'Tel.'
+    },
+    sv: {
+      label: '🇸🇪 Svenska',
+      file: 'pdfs/Dossier_Habitat_Atlantis_SV.pdf',
+      fileName: 'Dossier_Habitat_Atlantis_SV',
       cardLabelSpain: 'DIN KONTAKT I SPANIEN',
       cardLabelPartner: 'DIN RÅDGIVARE',
       phoneLabel: 'Tel.'
@@ -1023,6 +1090,10 @@ App.marketingLab = (function() {
       return generateNewBuildDossierPdf(data, lang, DALIA_DOSSIER_FILES, { es: 'Dalia Properties', en: 'Dalia Properties' });
     }
 
+    if (docKind === 'atlantis_dossier') {
+      return generateNewBuildDossierPdf(data, lang, ATLANTIS_DOSSIER_FILES, { es: 'Habitat Atlantis', en: 'Habitat Atlantis' });
+    }
+
     if (docKind.startsWith('pres_')) {
       const deckId = docKind.replace(/^pres_/, '');
       return generatePresentationPdf(data, deckId, lang);
@@ -1372,6 +1443,37 @@ App.marketingLab = (function() {
               </button>
             </div>
           </div>
+
+          <!-- Card B2C 4: Dossier Habitat Atlantis -->
+          <div style="background:#fff; border:1px solid #e2e8f0; border-top:4px solid #0672C5; border-radius:14px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 4px 14px rgba(15,23,42,0.04);">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <span style="background:rgba(6,114,197,0.10); color:#0369a1; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:999px;">
+                  🌊 <span class="lang-en">7 slides · 16:9 Panoramic · 8 Languages</span><span class="lang-es">7 láminas · Panorámico 16:9 · 8 Idiomas</span>
+                </span>
+                <button type="button" data-base-preview="atlantis_dossier" style="border:none; background:transparent; cursor:pointer; font-size:0.76rem; font-weight:600; color:#64748b; padding:0;">
+                  👁️ <span class="lang-en">Base PDF ↗</span><span class="lang-es">Ver Base ↗</span>
+                </button>
+              </div>
+              <h3 style="margin:0 0 6px; font-size:1.05rem; font-weight:800; color:#0f172a;">
+                <span class="lang-en">Habitat Atlantis — 2-Bed Apartment (Benalúa, Alicante)</span>
+                <span class="lang-es">Dossier Habitat Atlantis — Piso 2 Dormitorios (Benalúa, Alicante)</span>
+              </h3>
+              <p style="margin:0; font-size:0.82rem; color:#475569; line-height:1.45;">
+                <span class="lang-en">2nd-floor apartment for sale (94 m² built, 2 beds, 2 baths, 9.2 m² terrace) with floor plan, rooftop pool, gym, Porcelanosa &amp; aerothermal specs. Personalized on Slide 7.</span>
+                <span class="lang-es">Piso en venta en 2ª planta (94 m² const., 2 dorm., 2 baños, terraza 9,2 m²) con plano, piscina en cubierta, gimnasio, Porcelanosa y aerotermia. Personalizado en la lámina 7.</span>
+              </p>
+              ${renderLangPills('atlantis_dossier', ATLANTIS_DOSSIER_FILES)}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid #f1f5f9;">
+              <button type="button" class="btn btn-primary btn-sm" data-doc-action="download" data-doc-kind="atlantis_dossier" style="flex:1; justify-content:center; font-weight:700; padding:9px 14px; border-radius:9px;">
+                📥 <span class="lang-en">Download Personalized PDF</span><span class="lang-es">Descargar PDF Personalizado</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-doc-action="open" data-doc-kind="atlantis_dossier" style="background:#fff; font-weight:600; padding:9px 13px; border-radius:9px;">
+                📄 <span class="lang-en">Open PDF</span><span class="lang-es">Abrir PDF</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1596,6 +1698,8 @@ App.marketingLab = (function() {
           baseUrl = (DOSSIER_FILES[lang] || DOSSIER_FILES.es).file;
         } else if (docKind === 'dalia_dossier') {
           baseUrl = (DALIA_DOSSIER_FILES[lang] || DALIA_DOSSIER_FILES.es).file;
+        } else if (docKind === 'atlantis_dossier') {
+          baseUrl = (ATLANTIS_DOSSIER_FILES[lang] || ATLANTIS_DOSSIER_FILES.es).file;
         } else if (docKind.startsWith('pres_')) {
           const deck = PRESENTATION_DECKS[docKind.replace(/^pres_/, '')];
           baseUrl = deck ? (deck.files[lang] || deck.files.es).file : '';
@@ -1827,6 +1931,7 @@ App.marketingLab = (function() {
   return {
     DOSSIER_FILES,
     DALIA_DOSSIER_FILES,
+    ATLANTIS_DOSSIER_FILES,
     PRESENTATION_DECKS,
     getPresentationsForRole,
     generateNewBuildDossierPdf,
