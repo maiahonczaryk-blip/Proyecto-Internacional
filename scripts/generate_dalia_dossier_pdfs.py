@@ -101,13 +101,20 @@ def footer(draw, im, page_num, total_pages, lang):
     pstr = f"{page_num:02d} / {total_pages:02d}"
     pw = draw.textlength(pstr, font=fnt(18, 700))
     draw.text((W - 90 - pw, H - 46), pstr, font=fnt(18, 700), fill=NAVY)
-    if page_num < total_pages:
+    if page_num == 2:
         remax = Image.open(os.path.join(REC, "remax-inmomas.png")).convert("RGBA")
         remax.thumbnail((155, 52), Image.LANCZOS)
         sc = Image.open(os.path.join(REC, "sc-logo.png")).convert("RGBA")
         sc.thumbnail((145, 52), Image.LANCZOS)
-        im.paste(remax, (W - 90 - remax.width - sc.width - 26, 56), remax)
-        im.paste(sc, (W - 90 - sc.width, 56), sc)
+        im.paste(remax, (W - 90 - remax.width - sc.width - 26, 62), remax)
+        im.paste(sc, (W - 90 - sc.width, 62), sc)
+    elif 3 <= page_num < total_pages:
+        remax = Image.open(os.path.join(REC, "remax-inmomas.png")).convert("RGBA")
+        remax.thumbnail((122, 42), Image.LANCZOS)
+        sc = Image.open(os.path.join(REC, "sc-logo.png")).convert("RGBA")
+        sc.thumbnail((114, 42), Image.LANCZOS)
+        im.paste(remax, (1786 - remax.width - sc.width - 20, 98), remax)
+        im.paste(sc, (1786 - sc.width, 98), sc)
 
 
 UI = {
