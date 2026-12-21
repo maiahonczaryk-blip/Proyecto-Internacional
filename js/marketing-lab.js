@@ -17,8 +17,9 @@ window.App = window.App || {};
 
 App.marketingLab = (function() {
 
-  const TEMPLATE_VERSION = '20261221_atlantis3';
+  const TEMPLATE_VERSION = '20261221_dalia3';
   const DEFAULT_WEBSITE = 'remaxinmomas.com';
+  const VICENTE_REF_URL = 'https://thespainconnection.com/referral?ref=LOC-ALCOCEL-3UJ0';
 
   const COLORS = {
     navy: [22, 48, 78],
@@ -1087,11 +1088,17 @@ App.marketingLab = (function() {
     }
 
     if (docKind === 'dalia_dossier') {
-      return generateNewBuildDossierPdf(data, lang, DALIA_DOSSIER_FILES, { es: 'Dalia Properties', en: 'Dalia Properties' });
+      const dData = (!formOverrides || !String(formOverrides.website || '').trim() || String(formOverrides.website || '').trim() === DEFAULT_WEBSITE)
+        ? Object.assign({}, data, { website: VICENTE_REF_URL })
+        : data;
+      return generateNewBuildDossierPdf(dData, lang, DALIA_DOSSIER_FILES, { es: 'Dalia Properties', en: 'Dalia Properties' });
     }
 
     if (docKind === 'atlantis_dossier') {
-      return generateNewBuildDossierPdf(data, lang, ATLANTIS_DOSSIER_FILES, { es: 'Habitat Atlantis', en: 'Habitat Atlantis' });
+      const aData = (!formOverrides || !String(formOverrides.website || '').trim() || String(formOverrides.website || '').trim() === DEFAULT_WEBSITE)
+        ? Object.assign({}, data, { website: VICENTE_REF_URL })
+        : data;
+      return generateNewBuildDossierPdf(aData, lang, ATLANTIS_DOSSIER_FILES, { es: 'Habitat Atlantis', en: 'Habitat Atlantis' });
     }
 
     if (docKind.startsWith('pres_')) {
