@@ -1167,10 +1167,34 @@
     if (!currentUser) return;
     const esc = App.utils.escapeHtml;
 
+    const activePortalLang = (window.App && typeof window.App.getLanguage === 'function') ? window.App.getLanguage() : 'en';
+    const langOpts = (window.App && Array.isArray(window.App.AGREEMENT_LANG_OPTIONS))
+      ? window.App.AGREEMENT_LANG_OPTIONS
+      : [
+          { code: 'en', label: '🇺🇸 English (Global / US)' },
+          { code: 'es', label: '🇪🇸 Español (España)' },
+          { code: 'fr', label: '🇨🇦 Français (Canada)' },
+          { code: 'en-ca', label: '🇨🇦 English (Canada)' },
+          { code: 'fr-eu', label: '🇫🇷 Français (Europe)' },
+          { code: 'nl', label: '🇳🇱 Nederlands (NL / BE)' },
+          { code: 'sv', label: '🇸🇪 Svenska (Sverige)' },
+          { code: 'bg', label: '🇧🇬 Български (BG)' },
+          { code: 'it', label: '🇮🇹 Italiano (Italia)' },
+          { code: 'ru', label: '🇷🇺 Русский (RU)' }
+        ];
+
     // 1. Agreement models
     const tplContainer = document.getElementById('agent-docs-templates');
     if (tplContainer) {
       tplContainer.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem; padding:0.75rem 1rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+          <label for="agent-docs-lang-select" style="font-size:0.84rem; font-weight:700; color:#1e3a8a; margin:0;">
+            🌐 <span class="lang-en">Agreement Language (for preview &amp; download):</span><span class="lang-es">Idioma del Acuerdo (para ver y descargar):</span>
+          </label>
+          <select id="agent-docs-lang-select" class="form-select" style="margin-bottom:0; width:auto; min-width:220px; font-size:0.85rem; font-weight:600; padding:6px 30px 6px 10px; border-radius:8px;">
+            ${langOpts.map(o => `<option value="${o.code}"${o.code === activePortalLang ? ' selected' : ''}>${o.label}</option>`).join('')}
+          </select>
+        </div>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:1rem;">
           ${AGREEMENT_TEMPLATES.map(t => `
             <div class="glass-card" style="padding:1.1rem; border-left:4px solid ${t.color};">
@@ -1359,28 +1383,34 @@
     return true;
   }
 
+  function getSelectedAgentDocLang() {
+    const sel = document.getElementById('agent-docs-lang-select');
+    if (sel && sel.value) return sel.value;
+    return (window.App && typeof window.App.getLanguage === 'function') ? window.App.getLanguage() : 'en';
+  }
+
   function previewAgreementTemplate(role) {
     if (!ensureGenerator()) return;
-    App.generateReferralAgreementDoc({ isTemplate: true, templateRole: role }, null, { preview: true });
+    App.generateReferralAgreementDoc({ isTemplate: true, templateRole: role }, null, { preview: true, lang: getSelectedAgentDocLang() });
   }
 
   function downloadAgreementTemplate(role) {
     if (!ensureGenerator()) return;
-    App.generateReferralAgreementDoc({ isTemplate: true, templateRole: role });
+    App.generateReferralAgreementDoc({ isTemplate: true, templateRole: role }, null, { lang: getSelectedAgentDocLang() });
   }
 
   function previewPartnerAgreement(partnerId) {
     if (!ensureGenerator()) return;
     const args = resolvePartnerAgreementArgs(partnerId);
     if (!args) { App.utils.showToast('Registro no encontrado.', 'error'); return; }
-    App.generateReferralAgreementDoc(args[0], args[1], { preview: true });
+    App.generateReferralAgreementDoc(args[0], args[1], { preview: true, lang: getSelectedAgentDocLang() });
   }
 
   function downloadPartnerAgreement(partnerId) {
     if (!ensureGenerator()) return;
     const args = resolvePartnerAgreementArgs(partnerId);
     if (!args) { App.utils.showToast('Registro no encontrado.', 'error'); return; }
-    App.generateReferralAgreementDoc(args[0], args[1]);
+    App.generateReferralAgreementDoc(args[0], args[1], { lang: getSelectedAgentDocLang() });
   }
 
   function copyPartnerSignLink(partnerId) {
@@ -1411,7 +1441,7 @@
     }
     if (typeof App.downloadSignedAgreementPdf === 'function') {
       const args = resolvePartnerAgreementArgs(partnerId);
-      await App.downloadSignedAgreementPdf(p, args && args[1]);
+      await App.downloadSignedAgreementPdf(p, args && args[1], { lang: getSelectedAgentDocLang() });
     } else {
       App.utils.showToast('Generador de PDF no disponible.', 'error');
     }

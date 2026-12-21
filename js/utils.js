@@ -1198,9 +1198,14 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
     ? `${user.firstName || ''} ${user.lastName || ''}`.trim()
     : (user.brokerNameManual || '');
 
+  const getSelectedLang = () => {
+    const sel = document.getElementById(`${prefix}-agreement-lang-select`);
+    if (sel && sel.value) return sel.value;
+    return (window.App && typeof window.App.getLanguage === 'function') ? window.App.getLanguage() : 'en';
+  };
   const downloadPdfAction = () => {
     if (typeof App.downloadSignedAgreementPdf === 'function') {
-      App.downloadSignedAgreementPdf(user);
+      App.downloadSignedAgreementPdf(user, null, { lang: getSelectedLang() });
     } else {
       App.utils.showToast('Generador de PDF no disponible.', 'error');
     }
@@ -1210,7 +1215,15 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
   App.utils._previewContractRegistry = App.utils._previewContractRegistry || {};
   App.utils._previewContractRegistry[prefix] = () => {
     if (typeof App.generateReferralAgreementDoc === 'function') {
-      App.generateReferralAgreementDoc(user, null, { preview: true });
+      App.generateReferralAgreementDoc(user, null, { preview: true, lang: getSelectedLang() });
+    }
+  };
+  App.utils._updateContractIframeLang = App.utils._updateContractIframeLang || {};
+  App.utils._updateContractIframeLang[prefix] = (newLang) => {
+    if (typeof App.buildAgreementModel === 'function') {
+      const m = App.buildAgreementModel(user, null, null, { lang: newLang });
+      const iframeEl = document.getElementById(`${prefix}-contract-iframe`);
+      if (iframeEl && m && m.html) iframeEl.srcdoc = m.html;
     }
   };
 
@@ -1383,9 +1396,25 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
                   <span class="lang-es">RE/MAX Inmomás / The Spain Connection suscribe mediante su Sello Electrónico Corporativo Oficial. Solo necesitamos tu firma electrónica abajo.</span>
                 </p>
               </div>
-              <button type="button" class="btn btn-outline btn-sm" onclick="App.utils._previewContractRegistry['${prefix}'] && App.utils._previewContractRegistry['${prefix}']()" style="white-space:nowrap;">
-                🔍 <span class="lang-en">Full Screen Preview</span><span class="lang-es">Ampliar Contrato</span>
-              </button>
+              <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                <select id="${prefix}-agreement-lang-select" class="form-select" aria-label="Agreement Language" style="margin-bottom:0; width:auto; min-width:170px; font-size:0.8rem; font-weight:600; padding:5px 26px 5px 8px; border-radius:6px;" onchange="App.utils._updateContractIframeLang['${prefix}'] && App.utils._updateContractIframeLang['${prefix}'](this.value)">
+                  ${((window.App && Array.isArray(window.App.AGREEMENT_LANG_OPTIONS)) ? window.App.AGREEMENT_LANG_OPTIONS : [
+                    { code: 'en', label: '🇺🇸 English (Global)' },
+                    { code: 'es', label: '🇪🇸 Español (ES)' },
+                    { code: 'fr', label: '🇨🇦 Français (CA)' },
+                    { code: 'en-ca', label: '🇨🇦 English (CA)' },
+                    { code: 'fr-eu', label: '🇫🇷 Français (EU)' },
+                    { code: 'nl', label: '🇳🇱 Nederlands' },
+                    { code: 'sv', label: '🇸🇪 Svenska' },
+                    { code: 'bg', label: '🇧🇬 Български' },
+                    { code: 'it', label: '🇮🇹 Italiano' },
+                    { code: 'ru', label: '🇷🇺 Русский' }
+                  ]).map(o => `<option value="${o.code}"${o.code === ((window.App && typeof window.App.getLanguage === 'function') ? window.App.getLanguage() : 'en') ? ' selected' : ''}>${o.label}</option>`).join('')}
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" onclick="App.utils._previewContractRegistry['${prefix}'] && App.utils._previewContractRegistry['${prefix}']()" style="white-space:nowrap;">
+                  🔍 <span class="lang-en">Full Screen Preview</span><span class="lang-es">Ampliar Contrato</span>
+                </button>
+              </div>
             </div>
 
             <!-- Live Contract Iframe Preview -->
@@ -2130,11 +2159,16 @@ App.utils.exportCurrentContractToWord = function(prefix = 'contract') {
     notes:            getVal(`${prefix}-notes`, saved.additionalNotes || saved.notes)
   };
 
+  const langSel = document.getElementById(`${prefix}-agreement-lang-select`);
+  const chosenLang = (langSel && langSel.value)
+    ? langSel.value
+    : ((window.App && typeof window.App.getLanguage === 'function') ? window.App.getLanguage() : 'en');
+
   App.generateReferralAgreementDoc({
     ...currentUser,
     agencyName: liveContractData.companyLegalName || currentUser.agencyName,
     contractCompanyData: liveContractData
-  });
+  }, null, { lang: chosenLang });
 };
 
 App.utils.handleSaveContractData = async function(user, prefix, onDone) {
