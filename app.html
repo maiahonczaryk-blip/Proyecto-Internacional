@@ -1267,6 +1267,21 @@
               </span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <select id="admin-agreements-lang-select" class="form-select" aria-label="Agreement Language" style="margin-bottom:0; width:auto; min-width:190px; font-size:0.84rem; font-weight:600; padding:7px 28px 7px 10px; border-radius:9px;">
+                <option value="en">🇺🇸 English (Global)</option>
+                <option value="es">🇪🇸 Español (ES)</option>
+                <option value="fr">🇨🇦 Français (CA)</option>
+                <option value="en-ca">🇨🇦 English (CA)</option>
+                <option value="fr-eu">🇫🇷 Français (EU)</option>
+                <option value="nl">🇳🇱 Nederlands</option>
+                <option value="sv">🇸🇪 Svenska</option>
+                <option value="bg">🇧🇬 Български</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="ru">🇷🇺 Русский</option>
+              </select>
+              <button type="button" id="admin-agreements-preview-btn" class="btn btn-outline" style="font-weight:700; display:inline-flex; align-items:center; gap:0.4rem; white-space:nowrap;" onclick="App.views.admin.previewSelectedAgreementDoc()">
+                👁️ <span class="lang-en">Preview</span><span class="lang-es">Ver Acuerdo</span>
+              </button>
               <button type="button" id="admin-agreements-sign-link-btn" class="btn btn-outline" style="display:none; border-color:#4f46e5; color:#312e81; background:#eef2ff; font-weight:700; align-items:center; gap:0.4rem; white-space:nowrap;" onclick="App.views.admin.copySelectedAgreementSignLink()">
                 🔗 <span class="lang-en">Copy Sign Link</span><span class="lang-es">Copiar Link de Firma</span>
               </button>

@@ -1009,9 +1009,14 @@
                    <p style="margin:0 0 0.5rem;"><strong>Contrato:</strong> ${isColab ? 'Acuerdo de Colaborador (10% a éxito)' : 'Acuerdo de Colaboración vía Agencia (25%)'}</p>
                    ${detail}
                    <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid #e5e7eb; display:flex; flex-direction:column; gap:6px;">
-                     <button type="button" class="btn btn-outline btn-sm" style="width:100%; border-color:${isColab ? '#5b21b6' : '#047857'}; color:${isColab ? '#5b21b6' : '#047857'}; background:${isColab ? '#f5f3ff' : '#ecfdf5'}; font-weight:700;" onclick="App.views.broker.exportRealtorAgreement('${r.id}')">
-                       ${isColab ? '🤝' : '🏠'} <span class="lang-en">Export ${isColab ? 'Collaborator (10%)' : 'Realtor (25%)'} Agreement (.doc)</span><span class="lang-es">Exportar Acuerdo de ${isColab ? 'Colaborador (10%)' : 'Agente vía Agencia (25%)'} (.doc)</span><span class="lang-fr">Exporter Accord (${isColab ? '10%' : '25%'}) (.doc)</span><span class="lang-en-ca">Export ${isColab ? 'Collaborator (10%)' : 'Realtor (25%)'} Agreement (.doc)</span>
-                     </button>
+                     <div style="display:flex; gap:6px;">
+                       <button type="button" class="btn btn-outline btn-sm" style="flex:1; border-color:${isColab ? '#5b21b6' : '#047857'}; color:${isColab ? '#5b21b6' : '#047857'}; background:${isColab ? '#f5f3ff' : '#ecfdf5'}; font-weight:700;" onclick="App.views.broker.previewRealtorAgreement('${r.id}')">
+                         👁️ <span class="lang-en">View</span><span class="lang-es">Ver</span>
+                       </button>
+                       <button type="button" class="btn btn-outline btn-sm" style="flex:1; border-color:${isColab ? '#5b21b6' : '#047857'}; color:${isColab ? '#5b21b6' : '#047857'}; background:${isColab ? '#f5f3ff' : '#ecfdf5'}; font-weight:700;" onclick="App.views.broker.exportRealtorAgreement('${r.id}')">
+                         ${isColab ? '🤝' : '🏠'} <span class="lang-en">.doc</span><span class="lang-es">.doc</span><span class="lang-fr">.doc</span><span class="lang-en-ca">.doc</span>
+                       </button>
+                     </div>
                      ${rStatus !== 'signed' ? `
                        <button type="button" class="btn btn-outline btn-sm" style="width:100%; border-color:#4f46e5; color:#312e81; background:#eef2ff; font-weight:700;" onclick="App.views.broker.copyTeamSignLink('${r.id}')">
                          🔗 <span class="lang-en">Copy Direct Sign Link</span><span class="lang-es">Copiar Enlace de Firma</span>
@@ -1265,8 +1270,8 @@
     }
   }
 
-  /* ── Export Team Realtor Agreement to Word ── */
-  function exportRealtorAgreement(realtorId) {
+  /* ── Export or Preview Team Realtor Agreement ── */
+  function exportRealtorAgreement(realtorId, options) {
     if (typeof App.generateReferralAgreementDoc !== 'function') {
       App.utils.showToast('Generador de documento Word no disponible.', 'error');
       return;
@@ -1278,13 +1283,17 @@
       return;
     }
     if (realtor.role === 'colaborador') {
-      App.generateReferralAgreementDoc(realtor);
+      App.generateReferralAgreementDoc(realtor, null, options);
       return;
     }
     // Use realtor's own contractCompanyData if submitted, otherwise fall back to Broker's company data
     const hasRealtorCompanyData = realtor.contractCompanyData && (realtor.contractCompanyData.companyLegalName || realtor.contractCompanyData.taxId);
     const primaryUserData = hasRealtorCompanyData ? realtor : (broker || realtor);
-    App.generateReferralAgreementDoc(primaryUserData, realtor);
+    App.generateReferralAgreementDoc(primaryUserData, realtor, options);
+  }
+
+  function previewRealtorAgreement(realtorId) {
+    exportRealtorAgreement(realtorId, { preview: true });
   }
 
   function copyTeamSignLink(realtorId) {
@@ -1324,6 +1333,7 @@
     showAddClientModal,
     handleAddClient,
     exportRealtorAgreement,
+    previewRealtorAgreement,
     copyTeamSignLink
   };
 

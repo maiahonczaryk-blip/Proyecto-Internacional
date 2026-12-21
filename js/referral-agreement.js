@@ -340,8 +340,21 @@
     return configs[role] || configs.broker;
   }
 
+  const AGREEMENT_LANG_OPTIONS = [
+    { code: 'en',    label: '🇺🇸 English (Global / US)' },
+    { code: 'es',    label: '🇪🇸 Español (España)' },
+    { code: 'fr',    label: '🇨🇦 Français (Canada)' },
+    { code: 'en-ca', label: '🇨🇦 English (Canada)' },
+    { code: 'fr-eu', label: '🇫🇷 Français (Europe)' },
+    { code: 'nl',    label: '🇳🇱 Nederlands (NL / BE)' },
+    { code: 'sv',    label: '🇸🇪 Svenska (Sverige)' },
+    { code: 'bg',    label: '🇧🇬 Български (BG)' },
+    { code: 'it',    label: '🇮🇹 Italiano (Italia)' },
+    { code: 'ru',    label: '🇷🇺 Русский (RU)' }
+  ];
+
   function resolveAgreementLang(explicitLang) {
-    const supported = ['fr-eu', 'fr', 'nl', 'ru', 'bg', 'it', 'sv'];
+    const supported = ['en-ca', 'fr-eu', 'en', 'es', 'fr', 'nl', 'ru', 'bg', 'it', 'sv'];
     const pick = (v) => {
       const s = String(v || '').trim().toLowerCase();
       return supported.includes(s) ? s : null;
@@ -365,9 +378,37 @@
   }
 
   function localizeAgreementConfig(baseCfg, lang) {
+    if (lang === 'es') {
+      const esClauses = baseCfg.clauses.map(cl => ({
+        ...cl,
+        en: cl.es,
+        es: cl.en
+      }));
+      const esShared = SHARED_CLAUSES.map(cl => ({
+        ...cl,
+        en: cl.es,
+        es: cl.en
+      }));
+      return {
+        cfg: {
+          ...baseCfg,
+          docTitleEn: baseCfg.docTitleEs,
+          docTitleEs: baseCfg.docTitleEn,
+          filePrefix: `${baseCfg.filePrefix}_ES`,
+          clauses: esClauses
+        },
+        shared: esShared,
+        lang: 'es'
+      };
+    }
     const i18n = window.App && window.App.agreementI18n && window.App.agreementI18n[lang];
     if (!i18n || !i18n.roles || !i18n.roles[baseCfg.role]) {
-      return { cfg: baseCfg, shared: SHARED_CLAUSES, lang: 'en' };
+      const normLang = (lang === 'en-ca') ? 'en-ca' : 'en';
+      return {
+        cfg: { ...baseCfg, filePrefix: `${baseCfg.filePrefix}_${normLang.toUpperCase()}` },
+        shared: SHARED_CLAUSES,
+        lang: normLang
+      };
     }
     const r = i18n.roles[baseCfg.role];
     const esPart = (s) => {
@@ -517,12 +558,13 @@
     }
   }
 
-  function buildAgreementModel(userData, agentData, signatureOverride) {
+  function buildAgreementModel(userData, agentData, signatureOverride, options) {
+    const opts = options || {};
     const isTemplate = Boolean(userData && userData.isTemplate);
     const sessionUser = (App.auth && typeof App.auth.getCurrentUser === 'function') ? App.auth.getCurrentUser() : null;
     const user = isTemplate ? {} : (userData || sessionUser || {});
     const targetRole = resolveTargetRole(userData, agentData, user);
-    const activeLang = resolveAgreementLang((userData && userData.agreementLang) || (signatureOverride && signatureOverride.agreementLang));
+    const activeLang = resolveAgreementLang(opts.lang || (userData && userData.agreementLang) || (signatureOverride && signatureOverride.agreementLang));
     const localized = localizeAgreementConfig(getDocRoleConfig(targetRole), activeLang);
     const cfg = localized.cfg;
     const sharedClauses = localized.shared;
@@ -1067,7 +1109,7 @@
 
     const opts = options || {};
     const sigRec = signatureRecord || (userData && userData.agreementSignature) || null;
-    const model = buildAgreementModel(userData, opts.agentData || null, sigRec);
+    const model = buildAgreementModel(userData, opts.agentData || null, sigRec, opts);
     const { cfg, fields, clauses, docRefCode } = model;
 
     const sha256 = (sigRec && sigRec.sha256)
@@ -1615,11 +1657,12 @@
     return { pdfBytes, blob, fileName, docRefCode, sha256, model };
   }
 
-  async function downloadSignedAgreementPdf(userData, agentData) {
+  async function downloadSignedAgreementPdf(userData, agentData, options) {
     try {
+      const opts = options || {};
       const sessionUser = (App.auth && typeof App.auth.getCurrentUser === 'function') ? App.auth.getCurrentUser() : null;
       const user = userData || sessionUser || {};
-      const res = await generateSignedAgreementPdf(user, user.agreementSignature || null, { agentData: agentData || null });
+      const res = await generateSignedAgreementPdf(user, user.agreementSignature || null, { agentData: agentData || null, lang: opts.lang || null });
       if (!res || !res.blob || typeof document === 'undefined') return res;
 
       const url = URL.createObjectURL(res.blob);
@@ -1644,13 +1687,35 @@
     }
   }
 
+  function buildAgreementLangSelectHtml(selectId, selectedLang) {
+    const active = resolveAgreementLang(selectedLang);
+    return `<select id="${selectId}" class="form-control" style="width:auto; min-width:210px; padding:5px 10px; font-size:0.84rem; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#fff; color:#1e293b;" onchange="App.switchAgreementPreviewLang && App.switchAgreementPreviewLang(this.value)">
+      ${AGREEMENT_LANG_OPTIONS.map(o => `<option value="${o.code}"${o.code === active ? ' selected' : ''}>${o.label}</option>`).join('')}
+    </select>`;
+  }
+
+  App.switchAgreementPreviewLang = function(newLang) {
+    const state = App._lastAgreementPreview;
+    if (!state) return;
+    const model = buildAgreementModel(state.userData, state.agentData, null, { lang: newLang });
+    state.lang = model.activeLang;
+    const frame = document.getElementById('agreement-preview-frame');
+    if (frame) frame.srcdoc = model.html;
+    const modalTitle = document.querySelector('.modal__title');
+    if (modalTitle) {
+      const titleText = model.activeLang === 'es' ? model.cfg.docTitleEs : model.cfg.docTitleEn;
+      modalTitle.textContent = `👁️ ${titleText}`;
+    }
+  };
+
   /**
    * generateReferralAgreementDoc(userData, agentData, options)
    * Generates Word (.doc) or preview modal (backwards compatible).
    */
   App.generateReferralAgreementDoc = function(userData, agentData, options) {
-    const model = buildAgreementModel(userData, agentData, null);
-    const { cfg, fields, docRefCode, html } = model;
+    const opts = options || {};
+    const model = buildAgreementModel(userData, agentData, null, opts);
+    const { cfg, fields, docRefCode, html, activeLang } = model;
     const isTemplate = fields.isTemplate;
 
     const slugSource = isTemplate
@@ -1663,18 +1728,27 @@
 
     const fileName = `${cfg.filePrefix}_${slugSource}_${new Date().toISOString().slice(0, 10)}.doc`;
 
-    if (options && options.preview) {
-      App._lastAgreementPreview = { userData, agentData };
+    if (opts.preview) {
+      App._lastAgreementPreview = { userData, agentData, lang: activeLang };
       const iframeId = 'agreement-preview-frame';
+      const modalTitleText = activeLang === 'es' ? cfg.docTitleEs : cfg.docTitleEn;
       if (App.utils && typeof App.utils.showModal === 'function') {
         App.utils.showModal({
-          title: `👁️ ${escHtml(cfg.docTitleEs)}`,
+          title: `👁️ ${escHtml(modalTitleText)}`,
           className: 'modal--wide',
-          body: `<iframe id="${iframeId}" title="Vista previa del acuerdo" style="width:100%; height:70vh; border:1px solid #e5e7eb; border-radius:8px; background:#fff;"></iframe>`,
+          body: `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.65rem; padding:0.55rem 0.75rem; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+              <label for="agreement-preview-lang-select" style="font-size:0.84rem; font-weight:700; color:#1e3a8a; margin:0;">
+                🌐 Idioma del Acuerdo / Agreement Language:
+              </label>
+              ${buildAgreementLangSelectHtml('agreement-preview-lang-select', activeLang)}
+            </div>
+            <iframe id="${iframeId}" title="Vista previa del acuerdo" style="width:100%; height:68vh; border:1px solid #e5e7eb; border-radius:8px; background:#fff;"></iframe>
+          `,
           footer: `
             <button type="button" class="btn btn-outline btn-sm" onclick="App.utils.closeModal()">Cerrar / Close</button>
-            <button type="button" class="btn btn-outline btn-sm" style="margin-left:0.5rem;" onclick="App.generateReferralAgreementDoc(App._lastAgreementPreview.userData, App._lastAgreementPreview.agentData)">⬇️ Word (.doc)</button>
-            <button type="button" class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="App.downloadSignedAgreementPdf(App._lastAgreementPreview.userData, App._lastAgreementPreview.agentData)">📄 PDF Oficial</button>
+            <button type="button" class="btn btn-outline btn-sm" style="margin-left:0.5rem;" onclick="App.generateReferralAgreementDoc(App._lastAgreementPreview.userData, App._lastAgreementPreview.agentData, { lang: App._lastAgreementPreview.lang })">⬇️ Word (.doc)</button>
+            <button type="button" class="btn btn-primary btn-sm" style="margin-left:0.5rem;" onclick="App.downloadSignedAgreementPdf(App._lastAgreementPreview.userData, App._lastAgreementPreview.agentData, { lang: App._lastAgreementPreview.lang })">📄 PDF Oficial</button>
           `
         });
         const frame = document.getElementById(iframeId);
@@ -1702,6 +1776,7 @@
     return { docRefCode, fileName };
   };
 
+  App.AGREEMENT_LANG_OPTIONS = AGREEMENT_LANG_OPTIONS;
   App.buildAgreementModel = buildAgreementModel;
   App.computeAgreementHash = computeAgreementHash;
   App.generateSignedAgreementPdf = generateSignedAgreementPdf;

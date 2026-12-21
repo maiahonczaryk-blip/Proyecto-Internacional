@@ -5308,10 +5308,22 @@
     }
   }
 
+  function getSelectedAdminAgreementLang() {
+    const sel = document.getElementById('admin-agreements-lang-select');
+    if (sel && sel.value) return sel.value;
+    return (window.App && typeof window.App.getLanguage === 'function') ? window.App.getLanguage() : 'en';
+  }
+
   function downloadSelectedAgreementDoc() {
     const sel = document.getElementById('admin-agreements-doc-selector');
     const val = sel ? sel.value : 'template:embajador';
-    exportUserAgreementToWord(val);
+    exportUserAgreementToWord(val, { lang: getSelectedAdminAgreementLang() });
+  }
+
+  function previewSelectedAgreementDoc() {
+    const sel = document.getElementById('admin-agreements-doc-selector');
+    const val = sel ? sel.value : 'template:embajador';
+    exportUserAgreementToWord(val, { preview: true, lang: getSelectedAdminAgreementLang() });
   }
 
   let currentPendingAgreementNotifs = [];
@@ -5319,6 +5331,14 @@
 
   async function initAgreementsView() {
     try {
+      const langSel = document.getElementById('admin-agreements-lang-select');
+      if (langSel && window.App && typeof window.App.getLanguage === 'function') {
+        const curLang = window.App.getLanguage();
+        if (Array.from(langSel.options).some(o => o.value === curLang)) {
+          langSel.value = curLang;
+        }
+      }
+
       // Load all users so we can enrich notifications with contractCompanyData & live user role
       const usersList = await App.auth.getAllUsers();
       allUsers = usersList;
@@ -5618,23 +5638,24 @@
     }).join('');
   }
 
-  function exportUserAgreementToWord(userIdOrTemplate) {
+  function exportUserAgreementToWord(userIdOrTemplate, options) {
     if (typeof App.generateReferralAgreementDoc !== 'function') {
       App.utils.showToast('El generador de documento Word no está disponible.', 'error');
       return;
     }
+    const opts = { ...(options || {}), lang: (options && options.lang) || getSelectedAdminAgreementLang() };
     const raw = String(userIdOrTemplate || 'template:broker');
     if (raw === 'template' || raw.startsWith('template:')) {
       const tplRole = raw.includes(':') ? raw.split(':')[1] : 'broker';
-      App.generateReferralAgreementDoc({ isTemplate: true, templateRole: tplRole });
+      App.generateReferralAgreementDoc({ isTemplate: true, templateRole: tplRole }, null, opts);
       return;
     }
     const user = (allUsers || []).find(u => u.id === raw) || (App.demoData && App.demoData.users ? App.demoData.users.find(u => u.id === raw) : null);
     if (!user) {
-      App.generateReferralAgreementDoc({ isTemplate: true, templateRole: 'broker' });
+      App.generateReferralAgreementDoc({ isTemplate: true, templateRole: 'broker' }, null, opts);
       return;
     }
-    App.generateReferralAgreementDoc(user);
+    App.generateReferralAgreementDoc(user, null, opts);
   }
 
   function copyContractData(userId) {
@@ -6651,6 +6672,7 @@
     initAgreementsView,
     onAgreementDocSelectorChange,
     downloadSelectedAgreementDoc,
+    previewSelectedAgreementDoc,
     handleAdminAgreementUpload,
     copyContractData,
     exportUserAgreementToWord,
