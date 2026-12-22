@@ -17,7 +17,7 @@ window.App = window.App || {};
 
 App.marketingLab = (function() {
 
-  const TEMPLATE_VERSION = '20261221_dalia3';
+  const TEMPLATE_VERSION = '20261222_blind1';
   const DEFAULT_WEBSITE = 'remaxinmomas.com';
   const VICENTE_REF_URL = 'https://thespainconnection.com/referral?ref=LOC-ALCOCEL-3UJ0';
 
@@ -176,64 +176,64 @@ App.marketingLab = (function() {
   const DALIA_DOSSIER_FILES = {
     es: {
       label: '🇪🇸 Español',
-      file: 'pdfs/Dossier_Dalia_Properties_ES.pdf',
-      fileName: 'Dossier_Dalia_Properties_ES',
+      file: 'pdfs/Dossier_Viviendas_Singulares_ES.pdf',
+      fileName: 'Dossier_Viviendas_Singulares_ES',
       cardLabelSpain: 'TU CONTACTO EN ESPAÑA',
       cardLabelPartner: 'TU ASESOR DE CONFIANZA',
       phoneLabel: 'Tel.'
     },
     en: {
       label: '🇺🇸 English',
-      file: 'pdfs/Dossier_Dalia_Properties_EN.pdf',
-      fileName: 'Dossier_Dalia_Properties_EN',
+      file: 'pdfs/Dossier_Viviendas_Singulares_EN.pdf',
+      fileName: 'Dossier_Viviendas_Singulares_EN',
       cardLabelSpain: 'YOUR CONTACT IN SPAIN',
       cardLabelPartner: 'YOUR TRUSTED ADVISOR',
       phoneLabel: 'Phone'
     },
     fr: {
       label: '🇫🇷 Français',
-      file: 'pdfs/Dossier_Dalia_Properties_FR.pdf',
-      fileName: 'Dossier_Dalia_Properties_FR',
+      file: 'pdfs/Dossier_Viviendas_Singulares_FR.pdf',
+      fileName: 'Dossier_Viviendas_Singulares_FR',
       cardLabelSpain: 'VOTRE CONTACT EN ESPAGNE',
       cardLabelPartner: 'VOTRE CONSEILLER DÉDIÉ',
       phoneLabel: 'Tél.'
     },
     nl: {
       label: '🇳🇱 Nederlands',
-      file: 'pdfs/Dossier_Dalia_Properties_NL.pdf',
-      fileName: 'Dossier_Dalia_Properties_NL',
+      file: 'pdfs/Dossier_Viviendas_Singulares_NL.pdf',
+      fileName: 'Dossier_Viviendas_Singulares_NL',
       cardLabelSpain: 'UW CONTACT IN SPANJE',
       cardLabelPartner: 'UW VERTROUWDE ADVISEUR',
       phoneLabel: 'Tel.'
     },
     ru: {
       label: '🇷🇺 Русский',
-      file: 'pdfs/Dossier_Dalia_Properties_RU.pdf',
-      fileName: 'Dossier_Dalia_Properties_RU',
+      file: 'pdfs/Dossier_Viviendas_Singulares_RU.pdf',
+      fileName: 'Dossier_Viviendas_Singulares_RU',
       cardLabelSpain: 'ВАШ КОНТАКТ В ИСПАНИИ',
       cardLabelPartner: 'ВАШ ПЕРСОНАЛЬНЫЙ КОНСУЛЬТАНТ',
       phoneLabel: 'Тел.'
     },
     bg: {
       label: '🇧🇬 Български',
-      file: 'pdfs/Dossier_Dalia_Properties_BG.pdf',
-      fileName: 'Dossier_Dalia_Properties_BG',
+      file: 'pdfs/Dossier_Viviendas_Singulares_BG.pdf',
+      fileName: 'Dossier_Viviendas_Singulares_BG',
       cardLabelSpain: 'ВАШИЯТ КОНТАКТ В ИСПАНИЯ',
       cardLabelPartner: 'ВАШИЯТ ДОВЕРЕН СЪВЕТНИК',
       phoneLabel: 'Тел.'
     },
     it: {
       label: '🇮🇹 Italiano',
-      file: 'pdfs/Dossier_Dalia_Properties_IT.pdf',
-      fileName: 'Dossier_Dalia_Properties_IT',
+      file: 'pdfs/Dossier_Viviendas_Singulares_IT.pdf',
+      fileName: 'Dossier_Viviendas_Singulares_IT',
       cardLabelSpain: 'IL TUO CONTATTO IN SPAGNA',
       cardLabelPartner: 'IL TUO CONSULENTE DEDICATO',
       phoneLabel: 'Tel.'
     },
     sv: {
       label: '🇸🇪 Svenska',
-      file: 'pdfs/Dossier_Dalia_Properties_SV.pdf',
-      fileName: 'Dossier_Dalia_Properties_SV',
+      file: 'pdfs/Dossier_Viviendas_Singulares_SV.pdf',
+      fileName: 'Dossier_Viviendas_Singulares_SV',
       cardLabelSpain: 'DIN KONTAKT I SPANIEN',
       cardLabelPartner: 'DIN RÅDGIVARE',
       phoneLabel: 'Tel.'
@@ -1091,7 +1091,7 @@ App.marketingLab = (function() {
       const dData = (!formOverrides || !String(formOverrides.website || '').trim() || String(formOverrides.website || '').trim() === DEFAULT_WEBSITE)
         ? Object.assign({}, data, { website: VICENTE_REF_URL })
         : data;
-      return generateNewBuildDossierPdf(dData, lang, DALIA_DOSSIER_FILES, { es: 'Dalia Properties', en: 'Dalia Properties' });
+      return generateNewBuildDossierPdf(dData, lang, DALIA_DOSSIER_FILES, { es: 'Viviendas Singulares', en: 'Curated Homes' });
     }
 
     if (docKind === 'atlantis_dossier') {
@@ -1432,12 +1432,12 @@ App.marketingLab = (function() {
                 </button>
               </div>
               <h3 style="margin:0 0 6px; font-size:1.05rem; font-weight:800; color:#0f172a;">
-                <span class="lang-en">Dalia Properties — Curated Homes Dossier</span>
-                <span class="lang-es">Dossier Dalia Properties — Viviendas Singulares</span>
+                <span class="lang-en">Curated Costa Blanca Homes Dossier</span>
+                <span class="lang-es">Dossier Viviendas Singulares — Costa Blanca</span>
               </h3>
               <p style="margin:0; font-size:0.82rem; color:#475569; line-height:1.45;">
-                <span class="lang-en">Portfolio of 7 renovated homes and sea-view villas for sale in Alicante, El Campello &amp; Altea (€449k–€2.7M) with photos, specs &amp; prices. Personalized with your card on Slide 10.</span>
-                <span class="lang-es">Selección de 7 viviendas reformadas y villas frente al mar en venta en Alicante, El Campello y Altea (449.000 €–2.700.000 €) con fotos, características y precios. Personalizado con tu tarjeta en la lámina 10.</span>
+                <span class="lang-en">Portfolio of 7 renovated homes and sea-view villas for sale in Alicante, El Campello &amp; Altea (€449k–€2.7M) with 4 photos, specs &amp; prices. Personalized on Slide 10.</span>
+                <span class="lang-es">Selección de 7 viviendas reformadas y villas frente al mar en venta en Alicante, El Campello y Altea (449.000 €–2.700.000 €) con 4 fotos, características y precios. Personalizado en la lámina 10.</span>
               </p>
               ${renderLangPills('dalia_dossier', DALIA_DOSSIER_FILES)}
             </div>
