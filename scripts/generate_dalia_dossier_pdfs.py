@@ -119,8 +119,8 @@ def footer(draw, im, page_num, total_pages, lang):
 
 UI = {
     "es": {
-        "file": "Dossier_Dalia_Properties_ES.pdf",
-        "cover_pill": "DALIA PROPERTIES · SELECCIÓN COSTA BLANCA",
+        "file": "Dossier_Viviendas_Singulares_ES.pdf",
+        "cover_pill": "SELECCIÓN EXCLUSIVA · COSTA BLANCA",
         "cover_t1": "Tu hogar junto",
         "cover_t2": "al Mediterráneo",
         "cover_sub": "Siete viviendas únicas en Alicante, El Campello y Altea: pisos reformados en el centro y villas con vistas al mar listas para entrar a vivir.",
@@ -136,11 +136,11 @@ UI = {
         "back_pill": "AGENDA UNA VISITA PRIVADA",
         "back_title": "¿Te gustaría conocer alguna de estas casas?",
         "back_sub": "Escríbeme o llámame para recibir planos, resolver dudas o concertar una visita privada.",
-        "footer": "Dalia Properties · Selección Costa Blanca · RE/MAX Inmomás & The Spain Connection"
+        "footer": "Selección Costa Blanca · RE/MAX Inmomás & The Spain Connection"
     },
     "en": {
-        "file": "Dossier_Dalia_Properties_EN.pdf",
-        "cover_pill": "DALIA PROPERTIES · COSTA BLANCA COLLECTION",
+        "file": "Dossier_Viviendas_Singulares_EN.pdf",
+        "cover_pill": "EXCLUSIVE COLLECTION · COSTA BLANCA",
         "cover_t1": "Your home by",
         "cover_t2": "the Mediterranean",
         "cover_sub": "Seven unique properties in Alicante, El Campello and Altea: renovated city residences and sea-view villas ready to move into.",
@@ -156,11 +156,11 @@ UI = {
         "back_pill": "BOOK A PRIVATE VIEWING",
         "back_title": "Would you like to visit any of these homes?",
         "back_sub": "Call or message me directly for floor plans, availability or a private in-person or video tour.",
-        "footer": "Dalia Properties · Costa Blanca Collection · RE/MAX Inmomás & The Spain Connection"
+        "footer": "Costa Blanca Collection · RE/MAX Inmomás & The Spain Connection"
     },
     "fr": {
-        "file": "Dossier_Dalia_Properties_FR.pdf",
-        "cover_pill": "DALIA PROPERTIES · SÉLECTION COSTA BLANCA",
+        "file": "Dossier_Viviendas_Singulares_FR.pdf",
+        "cover_pill": "SÉLECTION EXCLUSIVE · COSTA BLANCA",
         "cover_t1": "Votre maison face",
         "cover_t2": "à la Méditerranée",
         "cover_sub": "Sept biens uniques à Alicante, El Campello et Altea : appartements rénovés en centre-ville et villas vue mer prêtes à vivre.",
@@ -176,11 +176,11 @@ UI = {
         "back_pill": "PLANIFIEZ UNE VISITE PRIVÉE",
         "back_title": "Souhaitez-vous découvrir l'une de ces maisons ?",
         "back_sub": "Contactez-moi directement pour recevoir les plans ou organiser une visite privée.",
-        "footer": "Dalia Properties · Sélection Costa Blanca · RE/MAX Inmomás & The Spain Connection"
+        "footer": "Sélection Costa Blanca · RE/MAX Inmomás & The Spain Connection"
     },
     "nl": {
-        "file": "Dossier_Dalia_Properties_NL.pdf",
-        "cover_pill": "DALIA PROPERTIES · COSTA BLANCA SELECTIE",
+        "file": "Dossier_Viviendas_Singulares_NL.pdf",
+        "cover_pill": "EXCLUSIEVE SELECTIE · COSTA BLANCA",
         "cover_t1": "Uw thuis aan",
         "cover_t2": "de Middellandse Zee",
         "cover_sub": "Zeven unieke woningen in Alicante, El Campello en Altea: gerenoveerde stadswoningen en instapklare villa's met zeezicht.",
@@ -196,11 +196,11 @@ UI = {
         "back_pill": "PLAN EEN PRIVÉBEZICHTIGING",
         "back_title": "Wilt u een van deze woningen bezichtigen?",
         "back_sub": "Neem direct contact op voor plattegronden, beschikbaarheid of een privébezichtiging.",
-        "footer": "Dalia Properties · Costa Blanca Selectie · RE/MAX Inmomás & The Spain Connection"
+        "footer": "Costa Blanca Selectie · RE/MAX Inmomás & The Spain Connection"
     },
     "ru": {
-        "file": "Dossier_Dalia_Properties_RU.pdf",
-        "cover_pill": "DALIA PROPERTIES · КОЛЛЕКЦИЯ КОСТА-БЛАНКА",
+        "file": "Dossier_Viviendas_Singulares_RU.pdf",
+        "cover_pill": "ЭКСКЛЮЗИВНАЯ КОЛЛЕКЦИЯ · КОСТА-БЛАНКА",
         "cover_t1": "Ваш дом на берегу",
         "cover_t2": "Средиземного моря",
         "cover_sub": "Семь уникальных объектов в Аликанте, Эль-Кампельо и Альтее: дизайнерские апартаменты в центре и виллы с видом на море.",
@@ -216,11 +216,11 @@ UI = {
         "back_pill": "ЗАПИСАТЬСЯ НА ПРОСМОТР",
         "back_title": "Хотите посмотреть один из этих домов?",
         "back_sub": "Свяжитесь со мной напрямую для получения планировок и организации просмотра.",
-        "footer": "Dalia Properties · Коста-Бланка · RE/MAX Inmomás & The Spain Connection"
+        "footer": "Коста-Бланка · RE/MAX Inmomás & The Spain Connection"
     },
     "bg": {
-        "file": "Dossier_Dalia_Properties_BG.pdf",
-        "cover_pill": "DALIA PROPERTIES · КОЛЕКЦИЯ КОСТА БЛАНКА",
+        "file": "Dossier_Viviendas_Singulares_BG.pdf",
+        "cover_pill": "ЕКСКЛУЗИВНА СЕЛЕКЦИЯ · КОСТА БЛАНКА",
         "cover_t1": "Вашият дом край",
         "cover_t2": "Средиземно море",
         "cover_sub": "Седем уникални имота в Аликанте, Ел Кампельо и Алтеа: реновирани градски жилища и вили с морска панорама.",
@@ -236,11 +236,11 @@ UI = {
         "back_pill": "ЗАПАЗЕТЕ ЧАСТЕН ОГЛЕД",
         "back_title": "Искате ли да разгледате някой от тези имоти?",
         "back_sub": "Свържете се с мен директно за планове, наличност или частен видео оглед.",
-        "footer": "Dalia Properties · Коста Бланка · RE/MAX Inmomás & The Spain Connection"
+        "footer": "Коста Бланка · RE/MAX Inmomás & The Spain Connection"
     },
     "it": {
-        "file": "Dossier_Dalia_Properties_IT.pdf",
-        "cover_pill": "DALIA PROPERTIES · SELEZIONE COSTA BLANCA",
+        "file": "Dossier_Viviendas_Singulares_IT.pdf",
+        "cover_pill": "SELEZIONE ESCLUSIVA · COSTA BLANCA",
         "cover_t1": "La tua casa sul",
         "cover_t2": "Mar Mediterraneo",
         "cover_sub": "Sette proprietà uniche ad Alicante, El Campello e Altea: residenze ristrutturate in centro e ville fronte mare pronte da vivere.",
@@ -256,11 +256,11 @@ UI = {
         "back_pill": "PRENOTA UNA VISITA PRIVATA",
         "back_title": "Ti piacerebbe visitare una di queste case?",
         "back_sub": "Contattami direttamente per planimetrie, disponibilità o per fissare una visita privata.",
-        "footer": "Dalia Properties · Costa Blanca · RE/MAX Inmomás & The Spain Connection"
+        "footer": "Costa Blanca · RE/MAX Inmomás & The Spain Connection"
     },
     "sv": {
-        "file": "Dossier_Dalia_Properties_SV.pdf",
-        "cover_pill": "DALIA PROPERTIES · COSTA BLANCA URVAL",
+        "file": "Dossier_Viviendas_Singulares_SV.pdf",
+        "cover_pill": "EXKLUSIVT URVAL · COSTA BLANCA",
         "cover_t1": "Ditt hem vid",
         "cover_t2": "Medelhavet",
         "cover_sub": "Sju unika bostäder i Alicante, El Campello och Altea: renoverade stadslägenheter och inflyttningsklara villor med havsutsikt.",
@@ -276,7 +276,7 @@ UI = {
         "back_pill": "BOKA EN PRIVAT VISNING",
         "back_title": "Vill du se någon av dessa bostäder?",
         "back_sub": "Kontakta mig direkt för planritningar, tillgänglighet eller en privat visning.",
-        "footer": "Dalia Properties · Costa Blanca · RE/MAX Inmomás & The Spain Connection"
+        "footer": "Costa Blanca · RE/MAX Inmomás & The Spain Connection"
     }
 }
 
@@ -575,7 +575,7 @@ def slide_index(lang, total_pages):
     x = 90 + 3 * (cw + gx)
     y = 215 + 1 * (ch + gy)
     dr.rounded_rectangle([x, y, x + cw, y + ch], radius=10, fill=NAVY, outline=ORANGE, width=2)
-    dr.text((x + 28, y + 38), "Dalia Properties", font=serif(32, lang), fill=WHITE)
+    dr.text((x + 28, y + 38), "RE/MAX Inmomás", font=serif(32, lang), fill=WHITE)
     dr.text((x + 28, y + 84), "× The Spain Connection", font=fnt(20, 700), fill=ORANGE)
     dr.line([(x + 28, y + 122), (x + 110, y + 122)], fill=ORANGE, width=2)
     draw_wrapped(dr, x + 28, y + 144, u["idx_cta"], fnt(19, 450), SOFT, cw - 56, lh=1.45)
