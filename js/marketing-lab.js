@@ -17,7 +17,7 @@ window.App = window.App || {};
 
 App.marketingLab = (function() {
 
-  const TEMPLATE_VERSION = '20261222_blind1';
+  const TEMPLATE_VERSION = '20261222_blind2';
   const DEFAULT_WEBSITE = 'remaxinmomas.com';
   const VICENTE_REF_URL = 'https://thespainconnection.com/referral?ref=LOC-ALCOCEL-3UJ0';
 
@@ -301,6 +301,73 @@ App.marketingLab = (function() {
       label: '🇸🇪 Svenska',
       file: 'pdfs/Dossier_Habitat_Atlantis_SV.pdf',
       fileName: 'Dossier_Habitat_Atlantis_SV',
+      cardLabelSpain: 'DIN KONTAKT I SPANIEN',
+      cardLabelPartner: 'DIN RÅDGIVARE',
+      phoneLabel: 'Tel.'
+    }
+  };
+
+  const SAN_VICENTE_BAJO_FILES = {
+    es: {
+      label: '🇪🇸 Español',
+      file: 'pdfs/Dossier_Bajo_Jardin_San_Vicente_ES.pdf',
+      fileName: 'Dossier_Bajo_Jardin_San_Vicente_ES',
+      cardLabelSpain: 'TU CONTACTO EN ESPAÑA',
+      cardLabelPartner: 'TU ASESOR DE CONFIANZA',
+      phoneLabel: 'Tel.'
+    },
+    en: {
+      label: '🇺🇸 English',
+      file: 'pdfs/Dossier_Bajo_Jardin_San_Vicente_EN.pdf',
+      fileName: 'Dossier_Bajo_Jardin_San_Vicente_EN',
+      cardLabelSpain: 'YOUR CONTACT IN SPAIN',
+      cardLabelPartner: 'YOUR TRUSTED ADVISOR',
+      phoneLabel: 'Phone'
+    },
+    fr: {
+      label: '🇫🇷 Français',
+      file: 'pdfs/Dossier_Bajo_Jardin_San_Vicente_FR.pdf',
+      fileName: 'Dossier_Bajo_Jardin_San_Vicente_FR',
+      cardLabelSpain: 'VOTRE CONTACT EN ESPAGNE',
+      cardLabelPartner: 'VOTRE CONSEILLER DÉDIÉ',
+      phoneLabel: 'Tél.'
+    },
+    nl: {
+      label: '🇳🇱 Nederlands',
+      file: 'pdfs/Dossier_Bajo_Jardin_San_Vicente_NL.pdf',
+      fileName: 'Dossier_Bajo_Jardin_San_Vicente_NL',
+      cardLabelSpain: 'UW CONTACT IN SPANJE',
+      cardLabelPartner: 'UW VERTROUWDE ADVISEUR',
+      phoneLabel: 'Tel.'
+    },
+    ru: {
+      label: '🇷🇺 Русский',
+      file: 'pdfs/Dossier_Bajo_Jardin_San_Vicente_RU.pdf',
+      fileName: 'Dossier_Bajo_Jardin_San_Vicente_RU',
+      cardLabelSpain: 'ВАШ КОНТАКТ В ИСПАНИИ',
+      cardLabelPartner: 'ВАШ ПЕРСОНАЛЬНЫЙ КОНСУЛЬТАНТ',
+      phoneLabel: 'Тел.'
+    },
+    bg: {
+      label: '🇧🇬 Български',
+      file: 'pdfs/Dossier_Bajo_Jardin_San_Vicente_BG.pdf',
+      fileName: 'Dossier_Bajo_Jardin_San_Vicente_BG',
+      cardLabelSpain: 'ВАШИЯТ КОНТАКТ В ИСПАНИЯ',
+      cardLabelPartner: 'ВАШИЯТ ДОВЕРЕН СЪВЕТНИК',
+      phoneLabel: 'Тел.'
+    },
+    it: {
+      label: '🇮🇹 Italiano',
+      file: 'pdfs/Dossier_Bajo_Jardin_San_Vicente_IT.pdf',
+      fileName: 'Dossier_Bajo_Jardin_San_Vicente_IT',
+      cardLabelSpain: 'IL TUO CONTATTO IN SPAGNA',
+      cardLabelPartner: 'IL TUO CONSULENTE DEDICATO',
+      phoneLabel: 'Tel.'
+    },
+    sv: {
+      label: '🇸🇪 Svenska',
+      file: 'pdfs/Dossier_Bajo_Jardin_San_Vicente_SV.pdf',
+      fileName: 'Dossier_Bajo_Jardin_San_Vicente_SV',
       cardLabelSpain: 'DIN KONTAKT I SPANIEN',
       cardLabelPartner: 'DIN RÅDGIVARE',
       phoneLabel: 'Tel.'
@@ -1101,6 +1168,13 @@ App.marketingLab = (function() {
       return generateNewBuildDossierPdf(aData, lang, ATLANTIS_DOSSIER_FILES, { es: 'Habitat Atlantis', en: 'Habitat Atlantis' });
     }
 
+    if (docKind === 'san_vicente_bajo_dossier') {
+      const svData = (!formOverrides || !String(formOverrides.website || '').trim() || String(formOverrides.website || '').trim() === DEFAULT_WEBSITE)
+        ? Object.assign({}, data, { website: VICENTE_REF_URL })
+        : data;
+      return generateNewBuildDossierPdf(svData, lang, SAN_VICENTE_BAJO_FILES, { es: 'Bajo Jardin San Vicente', en: 'Garden Ground Floor San Vicente' });
+    }
+
     if (docKind.startsWith('pres_')) {
       const deckId = docKind.replace(/^pres_/, '');
       return generatePresentationPdf(data, deckId, lang);
@@ -1481,6 +1555,37 @@ App.marketingLab = (function() {
               </button>
             </div>
           </div>
+
+          <!-- Card B2C 5: Dossier Bajo con Jardín y Bodega — San Vicente -->
+          <div style="background:#fff; border:1px solid #e2e8f0; border-top:4px solid #FE8933; border-radius:14px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 4px 14px rgba(15,23,42,0.04);">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <span style="background:rgba(254,137,51,0.12); color:#c2410c; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:999px;">
+                  🏡 <span class="lang-en">7 slides · 16:9 Panoramic · 8 Languages</span><span class="lang-es">7 láminas · Panorámico 16:9 · 8 Idiomas</span>
+                </span>
+                <button type="button" data-base-preview="san_vicente_bajo_dossier" style="border:none; background:transparent; cursor:pointer; font-size:0.76rem; font-weight:600; color:#64748b; padding:0;">
+                  👁️ <span class="lang-en">Base PDF ↗</span><span class="lang-es">Ver Base ↗</span>
+                </button>
+              </div>
+              <h3 style="margin:0 0 6px; font-size:1.05rem; font-weight:800; color:#0f172a;">
+                <span class="lang-en">Garden Ground Floor &amp; Basement — San Vicente (€480k)</span>
+                <span class="lang-es">Bajo con Terrazas y Bodega — San Vicente (480.000 €)</span>
+              </h3>
+              <p style="margin:0; font-size:0.82rem; color:#475569; line-height:1.45;">
+                <span class="lang-en">Brand-new 3-bed ground-floor home (223.93 m² total usable) with 121 m² terraces, direct pool access, 40.85 m² connected basement &amp; garage. Personalized on Slide 7.</span>
+                <span class="lang-es">Bajo a estrenar de 3 dormitorios (223,93 m² útiles) con 121 m² de terrazas, salida directa a piscina, bodega de 40,85 m² y garaje. Personalizado en la lámina 7.</span>
+              </p>
+              ${renderLangPills('san_vicente_bajo_dossier', SAN_VICENTE_BAJO_FILES)}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; padding-top:8px; border-top:1px solid #f1f5f9;">
+              <button type="button" class="btn btn-primary btn-sm" data-doc-action="download" data-doc-kind="san_vicente_bajo_dossier" style="flex:1; justify-content:center; font-weight:700; padding:9px 14px; border-radius:9px;">
+                📥 <span class="lang-en">Download Personalized PDF</span><span class="lang-es">Descargar PDF Personalizado</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" data-doc-action="open" data-doc-kind="san_vicente_bajo_dossier" style="background:#fff; font-weight:600; padding:9px 13px; border-radius:9px;">
+                📄 <span class="lang-en">Open PDF</span><span class="lang-es">Abrir PDF</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1707,6 +1812,8 @@ App.marketingLab = (function() {
           baseUrl = (DALIA_DOSSIER_FILES[lang] || DALIA_DOSSIER_FILES.es).file;
         } else if (docKind === 'atlantis_dossier') {
           baseUrl = (ATLANTIS_DOSSIER_FILES[lang] || ATLANTIS_DOSSIER_FILES.es).file;
+        } else if (docKind === 'san_vicente_bajo_dossier') {
+          baseUrl = (SAN_VICENTE_BAJO_FILES[lang] || SAN_VICENTE_BAJO_FILES.es).file;
         } else if (docKind.startsWith('pres_')) {
           const deck = PRESENTATION_DECKS[docKind.replace(/^pres_/, '')];
           baseUrl = deck ? (deck.files[lang] || deck.files.es).file : '';
