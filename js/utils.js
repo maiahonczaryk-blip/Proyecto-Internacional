@@ -1477,14 +1477,14 @@ App.utils.renderContractDataSection = function(containerEl, user, prefix = 'cont
             <!-- Legal Consent Checkboxes -->
             <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.9rem; margin-bottom:1rem; display:grid; gap:0.65rem;">
               <label style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.82rem; color:#1e293b; cursor:pointer; line-height:1.45;">
-                <input type="checkbox" id="${prefix}-consent-terms" style="margin-top:3px; flex-shrink:0;">
+                <input type="checkbox" id="${prefix}-consent-terms" style="-webkit-appearance:checkbox !important; appearance:checkbox !important; width:18px; height:18px; min-width:18px; margin-top:2px; flex-shrink:0; accent-color:#4f46e5; cursor:pointer;">
                 <span>
                   <span class="lang-en">I confirm that I have read, understood, and accepted all clauses of this Collaboration &amp; Referral Agreement, and that I hold full legal authority to execute it on behalf of the entity/professional indicated above.</span>
                   <span class="lang-es">Declaro haber leído, comprendido y aceptado íntegramente todas las cláusulas de este Acuerdo de Colaboración y Referidos, contando con plena capacidad legal para suscribirlo.</span>
                 </span>
               </label>
               <label style="display:flex; align-items:flex-start; gap:0.6rem; font-size:0.82rem; color:#1e293b; cursor:pointer; line-height:1.45;">
-                <input type="checkbox" id="${prefix}-consent-esign" style="margin-top:3px; flex-shrink:0;">
+                <input type="checkbox" id="${prefix}-consent-esign" style="-webkit-appearance:checkbox !important; appearance:checkbox !important; width:18px; height:18px; min-width:18px; margin-top:2px; flex-shrink:0; accent-color:#4f46e5; cursor:pointer;">
                 <span>
                   <span class="lang-en">I expressly consent to electronic execution (eIDAS / LSSI-CE / ESIGN Act), recording of my Audit Certificate (UTC timestamp, IP, SHA-256 hash), and acknowledge that the Agreement becomes active upon Portal validation by RE/MAX Inmomás / The Spain Connection.</span>
                   <span class="lang-es">Acepto expresamente la contratación y firma electrónica (eIDAS / LSSI-CE / ESIGN Act), el registro de evidencia técnica (fecha UTC, IP y huella SHA-256) y que el Acuerdo entrará en vigor tras su validación en el Portal por RE/MAX Inmomás / The Spain Connection.</span>
@@ -1949,27 +1949,31 @@ App.utils.handlePartnerSignAgreement = async function(user, prefix, opts) {
   const typedText = (typedInput?.value || '').trim();
   const btn = document.getElementById(`${prefix}-sign-submit-btn`);
 
+  const isEs = (window.App && typeof window.App.getLanguage === 'function')
+    ? window.App.getLanguage() === 'es'
+    : document.body.classList.contains('lang-es');
+
   if (!signerName || !signerTitle) {
-    App.utils.showToast('Introduce tu nombre completo y cargo antes de firmar.', 'error');
+    App.utils.showToast(isEs ? 'Introduce tu nombre completo y cargo antes de firmar.' : 'Please enter your full legal name and role/title before signing.', 'error');
     return;
   }
   if (sigMode === 'draw' && !hasDrawnStroke) {
-    App.utils.showToast('Por favor, dibuja tu firma en el recuadro (o elige "Escribir Firma").', 'error');
+    App.utils.showToast(isEs ? 'Por favor, dibuja tu firma en el recuadro (o elige "Escribir Firma").' : 'Please draw your signature in the box (or choose "Type Signature").', 'error');
     return;
   }
   if (sigMode === 'type' && typedText.length < 3) {
-    App.utils.showToast('Escribe tu nombre completo en el campo de firma electrónica.', 'error');
+    App.utils.showToast(isEs ? 'Escribe tu nombre completo en el campo de firma electrónica.' : 'Please type your full name in the electronic signature field.', 'error');
     return;
   }
   if (!consentTerms || !consentEsign) {
-    App.utils.showToast('Debes marcar las dos casillas de aceptación legal y firma electrónica.', 'error');
+    App.utils.showToast(isEs ? 'Debes marcar las dos casillas de aceptación legal y firma electrónica.' : 'Please check both legal consent and electronic signature checkboxes.', 'error');
     return;
   }
 
   const oldHtml = btn ? btn.innerHTML : '';
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = '⏳ Registrando firma y generando certificado PDF...';
+    btn.innerHTML = isEs ? '⏳ Registrando firma y generando certificado PDF...' : '⏳ Recording signature & generating PDF certificate...';
   }
 
   try {
@@ -2107,7 +2111,7 @@ App.utils.handlePartnerSignAgreement = async function(user, prefix, opts) {
       window.App.notifications.onAgreementPartnerSigned(user, signatureRecord).catch(console.warn);
     }
 
-    App.utils.showToast('✍️ ¡Acuerdo firmado electrónicamente! Administración ha sido notificada para validarlo en 1 clic.', 'success');
+    App.utils.showToast(isEs ? '✍️ ¡Acuerdo firmado electrónicamente! Administración ha sido notificada para validarlo en 1 clic.' : '✍️ Agreement signed electronically! Administration has been notified for 1-click validation.', 'success');
     if (typeof onSuccessCallback === 'function') {
       onSuccessCallback();
     } else if (containerEl) {
@@ -2115,7 +2119,7 @@ App.utils.handlePartnerSignAgreement = async function(user, prefix, opts) {
     }
   } catch (err) {
     console.error('[PartnerSign] Error signing agreement:', err);
-    App.utils.showToast('Error al registrar la firma electrónica: ' + (err.message || err), 'error');
+    App.utils.showToast((isEs ? 'Error al registrar la firma electrónica: ' : 'Error recording electronic signature: ') + (err.message || err), 'error');
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = oldHtml;
